@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi obra · aP Soluciones en arquitectura e inmobiliaria</title>
+<meta name="theme-color" content="#131313">
+<link rel="icon" type="image/svg+xml" href="../img/logo-ap.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  .wrap{width:min(1320px,92vw);margin-inline:auto}
+  section{padding:clamp(4.5rem,9vw,7.5rem) 0;scroll-margin-top:70px}
+  .sec-label{display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--line);margin-bottom:clamp(2rem,4vw,3.4rem)}
+  .dark .sec-label{border-color:var(--line-w)}
+  .sec-label .mono:first-child::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;margin-right:.8rem;vertical-align:1px}
+  h2.big{font-size:clamp(2.2rem,5vw,4.6rem);font-weight:300;letter-spacing:-.05em;line-height:.98}
+  .dark{background:var(--ink);color:var(--paper)}
+  .head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;margin-bottom:clamp(2rem,4vw,3.2rem)}
+  .head-row p{max-width:42ch;color:var(--mute-2);line-height:1.65}
+  .dark .head-row p{color:rgba(244,244,244,.6)}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<style>
+  .top{position:fixed;inset:0 0 auto;z-index:60;color:var(--paper);transition:background .4s,color .4s,box-shadow .4s}
+  .top.solid{background:rgba(244,244,244,.9);backdrop-filter:blur(14px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:74px;gap:1rem}
+  .top nav{display:flex;gap:1.8rem}
+  .top nav a{opacity:.7;transition:opacity .3s;position:relative}
+  .top nav a.on,.top nav a:hover{opacity:1}
+  .top nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:1px;background:currentColor}
+  .me{display:flex;align-items:center;gap:.9rem}
+  .bell{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;opacity:.85}
+  .bell svg{width:17px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .bell b{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--wood);color:#fff;font-size:.6rem;display:grid;place-items:center;font-weight:600}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--wood);color:#fff;display:grid;place-items:center;font-weight:600;font-size:.85rem}
+  .me .who{line-height:1.2;font-size:.85rem}.me .who small{display:block;opacity:.6;font-size:.75rem}
+  .notif{position:absolute;right:4vw;top:70px;width:min(360px,92vw);background:var(--white);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(0,0,0,.35);opacity:0;transform:translateY(-10px);pointer-events:none;transition:.4s var(--out)}
+  .notif.on{opacity:1;transform:none;pointer-events:auto}
+  .notif div{padding:1rem 1.2rem;border-bottom:1px solid var(--line);font-size:.9rem;line-height:1.45}
+  .notif small{display:block;color:var(--mute);margin-top:.25rem;font-size:.75rem}
+  @media(max-width:1000px){.top nav{display:none}.me .who{display:none}}
+</style>
+<header class="top" id="top">
+  <div class="wrap">
+    <a href="../index.html" class="brand"><svg viewBox="260 430 750 490"><path class="logo-path" d="M343 475H430C500 475 515 525 515 610V745C515 840 470 873 400 873C330 873 301 820 301 745C301 670 330 635 405 635H860C930 635 959 600 959 561C959 522 930 487 860 487H626V768"/></svg><span class="bar"></span><span class="txt"><b>Soluciones</b>en arquitectura<span class="inm">e inmobiliaria</span></span></a>
+    <nav class="mono" id="nav">
+      <a href="#resumen" class="on">Resumen</a><a href="#etapas">Etapas</a><a href="#avance">Avance</a><a href="#planos">Planos</a><a href="#pagos">Pagos</a><a href="#acabados">Acabados</a><a href="#documentos">Notaría</a><a href="#bitacora">Bitácora</a>
+    </nav>
+    <div class="me">
+      <button class="bell" id="bell" aria-label="Notificaciones"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>3</b></button>
+      <span class="who">Familia Ramírez<small>AP-2026-014</small></span>
+      <span class="avatar">FR</span>
+      <a href="../login/index.html" class="mono" style="opacity:.7">Salir</a>
+    </div>
+  </div>
+  <div class="notif" id="notif">
+    <div>Se subieron 6 fotos nuevas de avance.<small>Hoy · Residente de obra</small></div>
+    <div>Por favor aprueba el color de pintura exterior.<small>Ayer · Acabados</small></div>
+    <div>Tu próximo pago vence el 15 de enero.<small>Hace 3 días · Administración</small></div>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<style>
+  .hero{position:relative;min-height:100svh;background:var(--ink);color:var(--paper);display:flex;align-items:flex-end;overflow:hidden;padding:0}
+  .hero > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62);animation:kb 20s ease-in-out infinite alternate}
+  @keyframes kb{to{transform:scale(1.08)}}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,19,19,.55),rgba(19,19,19,0) 30%,rgba(19,19,19,.25) 55%,rgba(19,19,19,.95))}
+  .hero .wrap{position:relative;z-index:2;padding-bottom:clamp(2rem,5vh,3.4rem)}
+  .hello{opacity:.75;margin-bottom:1rem}
+  .hero h1{font-size:clamp(3rem,9vw,9.5rem);font-weight:300;letter-spacing:-.06em;line-height:.86}
+  .hero-grid{display:grid;grid-template-columns:auto 1fr;gap:clamp(2rem,4vw,4rem);align-items:end;margin-top:2.4rem;padding-top:1.6rem;border-top:1px solid rgba(255,255,255,.22)}
+  .ring{position:relative;width:clamp(150px,15vw,200px);aspect-ratio:1}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:3}
+  .ring .bg{stroke:rgba(255,255,255,.15)}
+  .ring .fg{stroke:#fff;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s var(--ease) .4s}
+  .ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .ring .val b{display:block;font-size:clamp(2.6rem,4vw,3.6rem);font-weight:200;letter-spacing:-.05em;line-height:1}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+  .facts div{border-left:1px solid rgba(255,255,255,.22);padding-left:1.1rem}
+  .facts small{opacity:.6}
+  .facts b{display:block;font-size:clamp(1.3rem,2vw,1.9rem);font-weight:300;letter-spacing:-.03em;margin-top:.5rem}
+  .facts span{display:block;font-size:.85rem;opacity:.65;margin-top:.25rem}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}}
+</style>
+<section class="hero" id="resumen">
+  <img src="../img/blanca-4.webp" alt="Residencia Blanca">
+  <div class="wrap">
+    <p class="mono hello">Hola, Familia Ramírez · Tu obra hoy</p>
+    <h1>Residencia <span class="serif">Blanca.</span></h1>
+    <div class="hero-grid">
+      <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="ringFg" cx="50" cy="50" r="46" pathLength="1"/></svg>
+        <div class="val"><div><b id="pct">0%</b><span class="mono" style="opacity:.6">Avance total</span></div></div></div>
+      <div class="facts">
+        <div><small class="mono">Etapa actual</small><b>Acabados</b><span>Obra blanca · 60%</span></div>
+        <div><small class="mono">Semana de obra</small><b>34 <span class="serif" style="display:inline;opacity:1;font-size:inherit">de</span> 48</b><span>Al día con el programa</span></div>
+        <div><small class="mono">Entrega estimada</small><b>Abril 2027</b><span id="days">— días</span></div>
+        <div><small class="mono">Pagado</small><b>$2,905,000</b><span>70% de $4,150,000</span></div>
+      </div>
+    </div>
+    <p class="demo-tag" style="margin-top:1.4rem">Datos de ejemplo para presentación</p>
+  </div>
+</section>
+
+<!-- ===== ETAPAS / LÍNEA DE TIEMPO ===== -->
+<style>
+  .tl{position:relative;overflow-x:auto;scrollbar-width:none;padding-bottom:.5rem}
+  .tl::-webkit-scrollbar{display:none}
+  .tl-row{display:grid;grid-template-columns:repeat(10,minmax(150px,1fr));position:relative;min-width:1300px}
+  .tl-line{position:absolute;left:0;right:0;top:27px;height:1px;background:var(--line)}
+  .tl-fill{position:absolute;left:0;top:27px;height:2px;margin-top:-.5px;background:var(--ink);width:0;transition:width 2s var(--ease)}
+  .st{position:relative;padding-right:1rem;cursor:pointer;text-align:left}
+  .st .node{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;position:relative;z-index:1;transition:.4s var(--out);font-family:var(--mono);font-size:.72rem}
+  .st.done .node{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .st.now .node{border:2px solid var(--wood);color:var(--wood);box-shadow:0 0 0 8px rgba(169,116,79,.12)}
+  .st.now .node::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid var(--wood);animation:ping 2s infinite}
+  @keyframes ping{to{transform:scale(1.35);opacity:0}}
+  .st h4{font-size:1.02rem;font-weight:400;letter-spacing:-.02em;margin:1.2rem 0 .3rem;line-height:1.2}
+  .st small{color:var(--mute)}
+  .st.sel h4{text-decoration:underline;text-underline-offset:5px}
+  .st:hover .node{transform:scale(1.08)}
+  .tl-detail{margin-top:2.6rem;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,4vw,4rem);border-top:1px solid var(--line);padding-top:2.4rem}
+  .tl-detail h3{font-size:clamp(1.9rem,3.4vw,3rem);font-weight:300;letter-spacing:-.045em;line-height:1}
+  .tl-detail p{color:var(--mute-2);line-height:1.7;margin:1rem 0 1.4rem;max-width:48ch}
+  .tasks{list-style:none;border-top:1px solid var(--line)}
+  .tasks li{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.95rem 0;border-bottom:1px solid var(--line);font-size:.98rem}
+  .tasks li .ck{width:20px;height:20px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;flex-shrink:0;margin-right:.8rem;font-size:.7rem}
+  .tasks li.y .ck{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .tasks li span:first-child{display:flex;align-items:center}
+  .tl-img{aspect-ratio:4/3;overflow:hidden;background:var(--bone)}
+  .tl-img img{width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+  @media(max-width:900px){.tl-detail{grid-template-columns:1fr}}
+</style>
+<section id="etapas">
+  <div class="wrap">
+    <div class="sec-label"><span class="mono">Línea de tiempo</span><span class="mono">De la idea a la escritura</span></div>
+    <div class="head-row"><h2 class="big rv">Cada etapa, <span class="serif">a la vista.</span></h2><p class="rv">Toca una etapa para ver qué incluye, qué ya está listo y qué sigue. Desliza para ver todas.</p></div>
+    <div class="tl"><div class="tl-row" id="tlRow"><span class="tl-line"></span><span class="tl-fill" id="tlFill"></span></div></div>
+    <div class="tl-detail" id="tlDetail"></div>
+  </div>
+</section>
+
+<!-- ===== AVANCE POR PARTIDA + GALERÍA ===== -->
+<style>
+  .avance{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(2rem,5vw,5rem)}
+  .bars{list-style:none}
+  .bars li{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;padding:.9rem 0;border-bottom:1px solid var(--line-w)}
+  .bars li span{font-size:1rem}
+  .bars li b{font-weight:300;font-variant-numeric:tabular-nums}
+  .bars .tr{grid-column:1/-1;height:3px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+  .bars .tr i{position:absolute;inset:0;background:var(--paper);transform-origin:left;transform:scaleX(0);transition:transform 1.6s var(--ease)}
+  .bars li.part .tr i{background:var(--wood)}
+  .week{position:relative;aspect-ratio:4/3;overflow:hidden;cursor:zoom-in}
+  .week img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--out)}
+  .week:hover img{transform:scale(1.05)}
+  .week figcaption{position:absolute;left:1rem;bottom:1rem;right:1rem;display:flex;justify-content:space-between;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+  .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.5rem}
+  .thumbs button{aspect-ratio:1;overflow:hidden;opacity:.4;transition:opacity .3s;outline:1px solid transparent;outline-offset:2px}
+  .thumbs button.on{opacity:1;outline-color:var(--paper)}
+  .thumbs img{width:100%;height:100%;object-fit:cover}
+  .cam{display:flex;align-items:center;gap:.6rem;margin-top:1.4rem;opacity:.7}
+  .cam i{width:8px;height:8px;border-radius:50%;background:#E25C4B;animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  @media(max-width:900px){.avance{grid-template-columns:1fr}}
+</style>
+<section class="dark" id="avance">
+  <div class="wrap">
+    <div class="sec-label"><span class="mono">Avance de obra</span><span class="mono">Actualizado cada viernes</span></div>
+    <div class="head-row"><h2 class="big rv">Así va <span class="serif">tu casa.</span></h2><p class="rv">Porcentaje por partida según el residente de obra y la galería semanal de fotos tomadas en sitio.</p></div>
+    <div class="avance">
+      <ul class="bars" id="bars"></ul>
+      <div>
+        <figure class="week" id="week"><img id="weekImg" src="" alt=""><figcaption><span class="mono" id="weekCap"></span><span class="mono" id="weekN"></span></figcaption></figure>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="cam mono"><i></i>Cámara de obra · próximamente en vivo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PLANOS ===== -->
+<style>
+  .planos{display:grid;grid-template-columns:260px 1fr;gap:clamp(1.5rem,3vw,3rem)}
+  .ptabs{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  .ptabs button{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 0;border-bottom:1px solid var(--line);text-align:left;font-size:1.05rem;transition:padding .4s var(--out),color .3s;color:var(--mute-2)}
+  .ptabs button.on{color:var(--ink);padding-left:.8rem}
+  .ptabs button small{font-family:var(--mono);font-size:.65rem;opacity:.6}
+  .sheet{position:relative;background:#fff;border:1px solid var(--line);aspect-ratio:16/11;overflow:hidden;cursor:grab}
+  .sheet .canvas{position:absolute;inset:0;display:grid;place-items:center;transition:transform .3s var(--out);transform-origin:center}
+  .sheet img,.sheet svg.pl{max-width:92%;max-height:92%;object-fit:contain}
+  .sheet .stamp{position:absolute;right:0;bottom:0;background:var(--paper);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:.8rem 1rem;display:grid;grid-template-columns:auto auto;gap:.2rem 1.2rem;font-size:.75rem}
+  .sheet .stamp b{font-weight:500}
+  .zoom{position:absolute;left:1rem;top:1rem;display:flex;gap:.4rem;z-index:2}
+  .zoom button{width:38px;height:38px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:1.1rem}
+  .dl{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
+  .dl button{padding:.65rem 1rem;border:1px solid var(--line);border-radius:999px;font-size:.85rem;display:inline-flex;gap:.5rem;align-items:center;transition:.3s}
+  .dl button:hover{background:var(--ink);color:var(--paper)}
+  .pl text{font-family:var(--mono);font-size:11px;fill:#333}
+  .pl .w{fill:none;stroke:#222;stroke-width:5}
+  .pl .t{fill:none;stroke:#888;stroke-width:1}
+  @media(max-width:900px){.planos{grid-template-columns:1fr}.ptabs{flex-direction:row;overflow-x:auto;border:0;gap:.4rem}.ptabs button{border:1px solid var(--line);border-radius:999px;padding:.6rem 1rem!important;white-space:nowrap}.ptabs button small{display:none}.ptabs button.on{background:var(--ink);color:var(--paper)}}
+</style>
+<section id="planos">
+  <div class="wrap">
+    <div class="sec-label"><span class="mono">Planos arquitectónicos</span><span class="mono">Versión autorizada · rev. 03</span></div>
+    <div class="head-row"><h2 class="big rv">Tus planos, <span class="serif">siempre contigo.</span></h2><p class="rv">Consulta las plantas, fachadas e instalaciones autorizadas. Acércate con los botones o la rueda del mouse.</p></div>
+    <div class="planos">
+      <div class="ptabs" id="ptabs"></div>
+      <div>
+        <div class="sheet" id="sheet">
+          <div class="zoom"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button></div>
+          <div class="canvas" id="canvas"></div>
+          <div class="stamp mono"><span>Proyecto</span><b>Residencia Blanca</b><span>Hoja</span><b id="sheetN">A-01</b><span>Escala</span><b>1:100</b></div>
+        </div>
+        <div class="dl"><button class="demo-dl">↓ Descargar PDF</button><button class="demo-dl">↓ Archivo DWG</button><button class="demo-dl">✎ Solicitar cambio</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PAGOS ===== -->
+<style>
+  .pay{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(2rem,4vw,4rem)}
+  .pay-card{background:var(--ink);color:var(--paper);padding:clamp(1.6rem,3vw,2.6rem);display:flex;flex-direction:column;gap:1.6rem;position:relative;overflow:hidden}
+  .pay-card::after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;border:1px solid rgba(255,255,255,.1);right:-120px;top:-120px}
+  .pay-card .big{font-size:clamp(2.6rem,4.5vw,4rem);font-weight:200;letter-spacing:-.05em;line-height:1}
+  .stack{height:14px;display:flex;gap:3px}
+  .stack i{display:block;height:100%}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;font-size:.88rem}
+  .legend span{display:flex;gap:.5rem;align-items:center}
+  .legend span::before{content:"";width:10px;height:10px;background:var(--c)}
+  .next{border:1px solid var(--line-w);padding:1.1rem 1.2rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem}
+  table.pt{width:100%;border-collapse:collapse;font-size:.95rem}
+  table.pt th{font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;font-weight:400;color:var(--mute);text-align:left;padding:0 0 .8rem;border-bottom:1px solid var(--line)}
+  table.pt td{padding:1rem 0;border-bottom:1px solid var(--line)}
+  table.pt td:nth-child(3),table.pt th:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+  table.pt td:last-child,table.pt th:last-child{text-align:right}
+  @media(max-width:900px){.pay{grid-template-columns:1fr}table.pt td:nth-child(2),table.pt th:nth-child(2){display:none}}
+</style>
+<section id="pagos" style="background:var(--bone)">
+  <div class="wrap">
+    <div class="sec-label"><span class="mono">Estado de cuenta</span><span class="mono">Contrato AP-2026-014</span></div>
+    <div class="head-row"><h2 class="big rv">Tus pagos, <span class="serif">claros.</span></h2><p class="rv">Cada pago está ligado a un avance real de obra. Sin sorpresas ni cobros fuera de contrato.</p></div>
+    <div class="pay">
+      <div class="pay-card rv">
+        <div><span class="mono" style="opacity:.6">Valor del contrato</span><div class="big">$4,150,000</div><span class="mono" style="opacity:.5">MXN · IVA incluido</span></div>
+        <div class="stack" id="stack"></div>
+        <div class="legend" id="legend"></div>
+        <div class="next"><div><span class="mono" style="opacity:.6">Próximo pago · 15 ene 2027</span><div style="font-size:1.5rem;font-weight:300;margin-top:.3rem">$415,000</div><small style="opacity:.55">Estimación 6 · Acabados 60%</small></div><button class="btn light demo-pay">Pagar <i>→</i></button></div>
+      </div>
+      <div class="rv">
+        <table class="pt"><thead><tr><th>Concepto</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="payRows"></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACABADOS ===== -->
+<style>
+  .fin{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+  .sw{background:var(--white);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .5s var(--out),box-shadow .5s}
+  .sw:hover{transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(0,0,0,.35)}
+  .sw .tex{aspect-ratio:16/10;position:relative;overflow:hidden}
+  .sw .tex img{width:100%;height:100%;object-fit:cover}
+  .sw .body{padding:1.2rem 1.3rem 1.3rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+  .sw h4{font-size:1.25rem;font-weight:400;letter-spacing:-.02em}
+  .sw p{color:var(--mute-2);font-size:.9rem;line-height:1.5}
+  .sw .act{margin-top:auto;padding-top:.8rem;display:flex;justify-content:space-between;align-items:center}
+  .sw .act button{padding:.55rem 1rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.82rem}
+  @media(max-width:900px){.fin{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.fin{grid-template-columns:1fr}}
+</style>
+<section id="acabados">
+  <div class="wrap">
+    <div class="sec-label"><span class="mono">Acabados y materiales</span><span class="mono" id="finCount"></span></div>
+    <div class="head-row"><h2 class="big rv">Lo que <span class="serif">tú elegiste.</span></h2><p class="rv">Revisa cada material antes de que se coloque. Lo que está pendiente lo puedes aprobar desde aquí.</p></div>
+    <div class="fin" id="fin"></div>
+  </div>
+</section>
+
+<!-- ===== DOCUMENTOS / NOTARÍA ===== -->
+<style>
+  .docs{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(2rem,4vw,4rem)}
+  .doc{display:grid;grid-template-columns:44px 1fr auto;gap:1rem;align-items:center;padding:1.1rem 0;border-bottom:1px solid var(--line-w)}
+  .doc .ic{width:44px;height:54px;border:1px solid var(--line-w);display:grid;place-items:center;position:relative}
+  .doc .ic::after{content:"";position:absolute;right:-1px;top:-1px;border-style:solid;border-width:0 12px 12px 0;border-color:transparent var(--ink) rgba(255,255,255,.25) transparent}
+  .doc b{font-weight:400;font-size:1.05rem;display:block}
+  .doc small{opacity:.55;font-size:.82rem}
+  .dark .pill{border-color:var(--line-w)}
+  .dark .pill.ink{color:var(--paper)}
+  .notaria{border:1px solid var(--line-w);padding:clamp(1.4rem,3vw,2.2rem)}
+  .notaria h3{font-size:1.9rem;font-weight:300;letter-spacing:-.04em;line-height:1.05;margin:.6rem 0 1.6rem}
+  .ns{display:grid;grid-template-columns:28px 1fr;gap:1rem;position:relative;padding-bottom:1.5rem}
+  .ns:not(:last-child)::before{content:"";position:absolute;left:13.5px;top:28px;bottom:0;width:1px;background:var(--line-w)}
+  .ns i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line-w);display:grid;place-items:center;font-style:normal;font-size:.7rem;font-family:var(--mono)}
+  .ns.y i{background:var(--paper);color:var(--ink)}
+  .ns.n i{border-color:var(--wood);color:var(--wood)}
+  .ns b{font-weight:400;display:block}
+  .ns small{opacity:.55}
+  @media(max-width:900px){.docs{grid-template-columns:1fr}}
+</style>
+<section class="dark" id="documentos">
+  <div class="wrap">
+    <div class="sec-label"><span class="mono">Documentos y notaría</span><span class="mono">Expediente digital</span></div>
+    <div class="head-row"><h2 class="big rv">Todo en regla, <span class="serif">hasta la escritura.</span></h2><p class="rv">Tu expediente completo: contrato, licencia, planos firmados y el seguimiento del trámite notarial.</p></div>
+    <div class="docs">
+      <div id="docs"></div>
+      <aside class="notaria rv">
+        <span class="mono" style="opacity:.6">Trámite notarial</span>
+        <h3>Escrituración <span class="serif">programada</span> para mayo 2027</h3>
+        <div id="notaria"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BITÁCORA ===== -->
+<style>
+  .log{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(2rem,4vw,4rem);align-items:start}
+  .post{display:grid;grid-template-columns:48px 1fr;gap:1rem;padding:1.6rem 0;border-bottom:1px solid var(--line)}
+  .post .av{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:.8rem;font-weight:600}
+  .post .av.me{background:var(--wood)}
+  .post header{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+  .post header b{font-weight:500}
+  .post header small{color:var(--mute)}
+  .post p{line-height:1.65;color:#333}
+  .post .pics{display:flex;gap:.5rem;margin-top:.9rem}
+  .post .pics img{width:110px;height:80px;object-fit:cover}
+  .reply{position:sticky;top:100px;background:var(--white);border:1px solid var(--line);padding:1.6rem}
+  .reply textarea{width:100%;min-height:120px;border:0;border-bottom:1px solid var(--line);resize:vertical;font-size:1.05rem;font-weight:300;padding:.6rem 0;background:transparent;margin:1rem 0 1.2rem}
+  .reply textarea:focus{outline:0;border-color:var(--ink)}
+  .team{margin-top:1.6rem;border-top:1px solid var(--line)}
+  .team div{display:flex;justify-content:space-between;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  .team small{color:var(--mute);display:block}
+  .team a{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.3s}
+  .team a:hover{background:var(--ink);color:var(--paper)}
+  @media(max-width:900px){.log{grid-template-columns:1fr}.reply{position:static}}
+</style>
+<section id="bitacora">
+  <div class="wrap">
+    <div class="sec-label"><span class="mono">Bitácora de obra</span><span class="mono">Comunicación directa</span></div>
+    <div class="head-row"><h2 class="big rv">Lo que pasó <span class="serif">esta semana.</span></h2><p class="rv">Notas del residente y del arquitecto. Puedes preguntar o comentar y te responden aquí mismo.</p></div>
+    <div class="log">
+      <div id="posts"></div>
+      <aside class="reply">
+        <span class="mono">Escribe a tu equipo</span>
+        <textarea id="msg" placeholder="¿Podemos ver la muestra de madera el sábado?"></textarea>
+        <button class="btn" id="send">Enviar <i>→</i></button>
+        <div class="team" id="team"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<style>
+  footer{background:var(--ink);color:var(--paper);padding:3rem 0 2rem}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+  .lb{position:fixed;inset:0;z-index:90;background:rgba(10,10,10,.96);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.4s;cursor:zoom-out}
+  .lb.on{opacity:1;visibility:visible}
+  .lb img{max-width:92vw;max-height:88svh}
+  .toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:.9rem 1.3rem;border-radius:999px;font-size:.9rem;transition:.5s var(--out);z-index:95;pointer-events:none;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<footer>
+  <div class="wrap">
+    <a href="../index.html" class="brand"><svg viewBox="260 430 750 490"><path class="logo-path" d="M343 475H430C500 475 515 525 515 610V745C515 840 470 873 400 873C330 873 301 820 301 745C301 670 330 635 405 635H860C930 635 959 600 959 561C959 522 930 487 860 487H626V768"/></svg><span class="bar"></span><span class="txt"><b>Soluciones</b>en arquitectura<span class="inm">e inmobiliaria</span></span></a>
+    <span class="mono" style="opacity:.5">Portal de clientes · Datos de ejemplo</span>
+    <a href="../login/index.html" class="mono">Cerrar sesión →</a>
+  </div>
+</footer>
+<div class="lb" id="lb"><img id="lbImg" alt=""></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>"$"+n.toLocaleString("es-MX");
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600);};
+const AVANCE=72;
+
+/* ---------- etapas ---------- */
+const ETAPAS=[
+ {n:"Anteproyecto",f:"Feb 2026",s:"done",img:"../img/plano-planta-baja.webp",d:"Programa arquitectónico, zonificación y primeras propuestas de fachada hasta aprobar el concepto.",t:[["Levantamiento del terreno",1],["Programa de necesidades",1],["Propuesta de distribución",1],["Concepto aprobado",1]]},
+ {n:"Proyecto ejecutivo",f:"Mar 2026",s:"done",img:"../img/casa-cochera.webp",d:"Planos arquitectónicos, estructurales e instalaciones; renders finales y presupuesto cerrado.",t:[["Planos arquitectónicos",1],["Cálculo estructural",1],["Instalaciones",1],["Renders finales",1]]},
+ {n:"Licencias y permisos",f:"Abr 2026",s:"done",img:"../img/plano-planta-baja.webp",d:"Alineamiento y número oficial, factibilidades y licencia de construcción municipal.",t:[["Alineamiento y número oficial",1],["Factibilidad de agua",1],["Licencia de construcción",1]]},
+ {n:"Cimentación",f:"May 2026",s:"done",img:"../img/obra-2.webp",d:"Trazo, excavación, plantilla, zapatas corridas y cadenas de desplante.",t:[["Trazo y nivelación",1],["Excavación",1],["Zapatas y contratrabes",1],["Impermeabilización de cimientos",1]]},
+ {n:"Obra negra",f:"Jun – Sep 2026",s:"done",img:"../img/obra-1.webp",d:"Muros de block, castillos, cadenas y losas de entrepiso y azotea.",t:[["Muros planta baja",1],["Losa de entrepiso",1],["Muros planta alta",1],["Losa de azotea",1]]},
+ {n:"Obra gris",f:"Oct – Nov 2026",s:"done",img:"../img/verde-3.webp",d:"Aplanados, ranurado e instalaciones eléctricas, hidráulicas y sanitarias ocultas.",t:[["Aplanados interiores",1],["Instalación eléctrica",1],["Hidrosanitaria",1],["Impermeabilizante en azotea",1]]},
+ {n:"Acabados",f:"Dic 2026 – Mar 2027",s:"now",img:"../img/piedra-3.webp",d:"Pisos, recubrimientos, muro de piedra, escalera, plafones, carpintería y pintura.",t:[["Pisos de mármol",1],["Muro de piedra laja",1],["Escalera y barandal de vidrio",1],["Plafón de madera en doble altura",0],["Carpintería de cocina",0],["Pintura final",0]]},
+ {n:"Exteriores",f:"Mar 2027",s:"todo",img:"../img/blanca-1.webp",d:"Fachada, cancelería, iluminación exterior, jardinería y cochera.",t:[["Cancelería y vidrios",0],["Iluminación de fachada",0],["Jardín y riego",0]]},
+ {n:"Entrega",f:"Abr 2027",s:"todo",img:"../img/blanca-2.webp",d:"Limpieza fina, revisión punto por punto contigo y entrega de llaves, manuales y garantías.",t:[["Recorrido de revisión",0],["Atención de detalles",0],["Entrega de llaves",0]]},
+ {n:"Escrituración",f:"May 2027",s:"todo",img:"../img/blanca-3.webp",d:"Avalúo, certificados, firma ante notario e inscripción en el Registro Público.",t:[["Avalúo",0],["Firma ante notario",0],["Inscripción en el Registro Público",0]]}
+];
+$("#tlRow").insertAdjacentHTML("beforeend",ETAPAS.map((e,i)=>`<button class="st ${e.s}" data-i="${i}"><span class="node">${e.s==="done"?"✓":String(i+1).padStart(2,"0")}</span><h4>${e.n}</h4><small class="mono">${e.f}</small></button>`).join(""));
+function showStage(i){
+  const e=ETAPAS[i];$$(".st").forEach(s=>s.classList.toggle("sel",+s.dataset.i===i));
+  const done=e.t.filter(t=>t[1]).length;
+  $("#tlDetail").innerHTML=`<div><span class="mono" style="color:var(--mute)">Etapa ${String(i+1).padStart(2,"0")} · ${e.f}</span><h3 style="margin-top:.8rem">${e.n} <span class="serif">${e.s==="done"?"terminada.":e.s==="now"?"en curso.":"por venir."}</span></h3><p>${e.d}</p>
+  <ul class="tasks">${e.t.map(t=>`<li class="${t[1]?"y":""}"><span><span class="ck">${t[1]?"✓":""}</span>${t[0]}</span><span class="pill ${t[1]?"ok":e.s==="now"?"warn":"ink"}">${t[1]?"Listo":e.s==="now"?"En proceso":"Pendiente"}</span></li>`).join("")}</ul>
+  <p class="mono" style="margin-top:1rem;color:var(--mute)">${done} de ${e.t.length} actividades</p></div>
+  <div class="tl-img"><img src="${e.img}" alt="${e.n}"></div>`;
+}
+$$(".st").forEach(s=>s.addEventListener("click",()=>showStage(+s.dataset.i)));
+showStage(6);
+
+/* ---------- avance por partida + galería ---------- */
+const PART=[["Cimentación y estructura",100],["Albañilería",100],["Instalación hidrosanitaria",95],["Instalación eléctrica",88],["Aplanados y yesos",96],["Pisos y recubrimientos",62],["Muro de piedra y fachadas",70],["Escalera y barandales",80],["Carpintería",25],["Pintura",15],["Cancelería",10],["Jardinería",0]];
+$("#bars").innerHTML=PART.map(p=>`<li class="${p[1]<100?"part":""}"><span>${p[0]}</span><b>${p[1]}%</b><span class="tr"><i data-v="${p[1]/100}"></i></span></li>`).join("");
+const WEEKS=[["../img/piedra-1.webp","Escalera y barandal","Sem 34"],["../img/piedra-5.webp","Doble altura y plafón","Sem 34"],["../img/piedra-4.webp","Muro de piedra laja","Sem 33"],["../img/piedra-3.webp","Nicho del recibidor","Sem 32"],["../img/verde-5.webp","Alacena y cocina","Sem 31"],["../img/blanca-1.webp","Fachada principal","Sem 30"]];
+$("#thumbs").innerHTML=WEEKS.map((w,i)=>`<button data-i="${i}" class="${i?"":"on"}"><img src="${w[0]}" alt=""></button>`).join("");
+function week(i){const w=WEEKS[i];$("#weekImg").src=w[0];$("#weekCap").textContent=w[1];$("#weekN").textContent=w[2];$$("#thumbs button").forEach((b,k)=>b.classList.toggle("on",k===i));}
+$$("#thumbs button").forEach(b=>b.addEventListener("click",()=>week(+b.dataset.i)));week(0);
+$("#week").addEventListener("click",()=>{$("#lbImg").src=$("#weekImg").src;$("#lb").classList.add("on");});
+$("#lb").addEventListener("click",()=>$("#lb").classList.remove("on"));
+
+/* ---------- planos ---------- */
+const altaSVG=`<svg class="pl" viewBox="0 0 520 640"><g class="t"><line x1="40" y1="20" x2="40" y2="620"/><line x1="300" y1="20" x2="300" y2="620"/><line x1="480" y1="20" x2="480" y2="620"/><line x1="20" y1="60" x2="500" y2="60"/><line x1="20" y1="330" x2="500" y2="330"/><line x1="20" y1="600" x2="500" y2="600"/></g>
+<g>${[[40,"A"],[300,"B"],[480,"C"]].map(a=>`<circle cx="${a[0]}" cy="20" r="12" fill="#fff" stroke="#222"/><text x="${a[0]-4}" y="24">${a[1]}</text>`).join("")}${[[60,"1"],[330,"2"],[600,"3"]].map(a=>`<circle cx="500" cy="${a[0]}" r="12" fill="#fff" stroke="#222"/><text x="496" y="${a[0]+4}">${a[1]}</text>`).join("")}</g>
+<rect class="w" x="40" y="60" width="440" height="540"/><line class="w" x1="300" y1="60" x2="300" y2="330"/><line class="w" x1="40" y1="330" x2="480" y2="330"/><line class="w" x1="200" y1="330" x2="200" y2="600"/><line class="w" x1="300" y1="430" x2="480" y2="430"/>
+<text x="110" y="200">RECÁMARA PRINCIPAL</text><text x="110" y="216">4.80 × 5.10</text><text x="345" y="200">VESTIDOR</text><text x="345" y="216">+ BAÑO</text><text x="80" y="470">RECÁMARA 2</text><text x="225" y="390">DOBLE</text><text x="225" y="406">ALTURA</text><text x="350" y="520">RECÁMARA 3</text><text x="350" y="385">BAÑO</text>
+<path d="M300 330 A40 40 0 0 1 260 370" fill="none" stroke="#999"/><path d="M200 470 A40 40 0 0 0 240 510" fill="none" stroke="#999"/>
+<line x1="200" y1="340" x2="300" y2="420" stroke="#bbb"/><line x1="300" y1="340" x2="200" y2="420" stroke="#bbb"/>
+<text x="180" y="632" style="font-size:13px">PLANTA ALTA ARQUITECTÓNICA</text></svg>`;
+const elecSVG=`<svg class="pl" viewBox="0 0 520 640"><rect class="w" x="40" y="60" width="440" height="540"/><line class="w" x1="300" y1="60" x2="300" y2="330"/><line class="w" x1="40" y1="330" x2="480" y2="330"/><line class="w" x1="200" y1="330" x2="200" y2="600"/>
+${[[120,130],[220,130],[120,250],[220,250],[390,150],[390,260],[110,420],[110,530],[340,400],[420,400],[340,520],[420,520],[250,460]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="none" stroke="#A9744F" stroke-width="2"/><line x1="${p[0]-6}" y1="${p[1]-6}" x2="${p[0]+6}" y2="${p[1]+6}" stroke="#A9744F" stroke-width="2"/>`).join("")}
+<path d="M120 130 Q170 100 220 130 M120 250 Q170 280 220 250 M390 150 Q420 205 390 260 M110 420 Q80 475 110 530 M340 400 Q380 370 420 400 M340 520 Q380 550 420 520" fill="none" stroke="#A9744F" stroke-dasharray="4 4"/>
+<rect x="455" y="300" width="20" height="26" fill="#222"/><text x="400" y="295">TABLERO</text>
+<text x="60" y="625">○ LUMINARIA LED EMPOTRADA   - - - CIRCUITO   ■ CENTRO DE CARGA</text><text x="170" y="40" style="font-size:13px">INSTALACIÓN ELÉCTRICA · PA</text></svg>`;
+const PLANOS=[["Planta baja","A-01",`<img src="../img/plano-planta-baja.webp" alt="Planta baja">`],["Planta alta","A-02",altaSVG],["Fachada principal","A-05",`<img src="../img/blanca-4.webp" alt="Fachada" style="max-width:100%;max-height:100%">`],["Instalación eléctrica","IE-02",elecSVG],["Interiores","D-03",`<img src="../img/piedra-5.webp" alt="Interior" style="max-height:100%">`]];
+$("#ptabs").innerHTML=PLANOS.map((p,i)=>`<button data-i="${i}" class="${i?"":"on"}">${p[0]}<small>${p[1]}</small></button>`).join("");
+let z=1;const cv=$("#canvas");
+function plano(i){$$("#ptabs button").forEach((b,k)=>b.classList.toggle("on",k===i));cv.innerHTML=PLANOS[i][2];$("#sheetN").textContent=PLANOS[i][1];z=1;cv.style.transform="";}
+$$("#ptabs button").forEach(b=>b.addEventListener("click",()=>plano(+b.dataset.i)));plano(0);
+const setZ=v=>{z=Math.min(3,Math.max(1,v));cv.style.transform=`scale(${z})`;};
+$("#zin").onclick=()=>setZ(z+.4);$("#zout").onclick=()=>setZ(z-.4);
+$("#sheet").addEventListener("wheel",e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)<1)return;e.preventDefault();setZ(z-e.deltaY*.002);},{passive:false});
+$("#sheet").addEventListener("mousemove",e=>{if(z<=1)return;const r=e.currentTarget.getBoundingClientRect();cv.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;});
+$$(".demo-dl").forEach(b=>b.addEventListener("click",()=>toast("Disponible en la versión final del portal")));
+
+/* ---------- pagos ---------- */
+const TOTAL=4150000;
+const PAGOS=[["Anticipo · firma de contrato","05 feb 2026",1245000,"ok"],["Estimación 1 · Cimentación","30 may 2026",415000,"ok"],["Estimación 2 · Obra negra PB","15 jul 2026",415000,"ok"],["Estimación 3 · Losa de azotea","30 sep 2026",415000,"ok"],["Estimación 4 · Obra gris","20 nov 2026",415000,"ok"],["Estimación 5 · Acabados 30%","15 dic 2026",0,"skip"],["Estimación 6 · Acabados 60%","15 ene 2027",415000,"warn"],["Estimación 7 · Exteriores","15 mar 2027",415000,"ink"],["Finiquito · Entrega de llaves","Abr 2027",415000,"ink"]].filter(p=>p[3]!=="skip");
+const paid=PAGOS.filter(p=>p[3]==="ok").reduce((a,p)=>a+p[2],0);
+$("#payRows").innerHTML=PAGOS.map(p=>`<tr><td>${p[0]}</td><td class="mono" style="color:var(--mute)">${p[1]}</td><td>${money(p[2])}</td><td><span class="pill ${p[3]}">${p[3]==="ok"?"Pagado":p[3]==="warn"?"Próximo":"Programado"}</span></td></tr>`).join("");
+const parts=[["Pagado",paid,"var(--paper)"],["Próximo",415000,"var(--wood)"],["Por pagar",TOTAL-paid-415000,"rgba(255,255,255,.2)"]];
+$("#stack").innerHTML=parts.map(p=>`<i style="flex:${p[1]};background:${p[2]}"></i>`).join("");
+$("#legend").innerHTML=parts.map(p=>`<span style="--c:${p[2]}">${p[0]} · ${money(p[1])}</span>`).join("");
+$(".demo-pay").addEventListener("click",()=>toast("Te enviaremos la referencia de pago por WhatsApp (demo)"));
+
+/* ---------- acabados ---------- */
+const FIN=[["Piso de mármol travertino","Planta baja · 60×120 cm, pulido","../img/piedra-3.webp","ok"],["Muro de piedra laja negra","Recibidor y sala · iluminación al piso","../img/piedra-4.webp","ok"],["Plafón de madera tzalam","Doble altura · retícula de vigas","../img/piedra-5.webp","warn"],["Barandal de vidrio templado","Escalera y pasillo · 12 mm con botones","../img/piedra-1.webp","ok"],["Pintura exterior blanco ostión","Fachada · acabado mate elastomérico","../img/blanca-3.webp","warn"],["Cocina en madera oscura","Alacenas a techo · jaladeras acero","../img/verde-5.webp","warn"]];
+function renderFin(){
+  $("#fin").innerHTML=FIN.map((f,i)=>`<article class="sw rv in"><div class="tex"><img src="${f[2]}" alt="${f[0]}" loading="lazy"></div><div class="body"><h4>${f[0]}</h4><p>${f[1]}</p><div class="act"><span class="pill ${f[3]}">${f[3]==="ok"?"Aprobado":"Por aprobar"}</span>${f[3]==="ok"?"":`<button data-i="${i}">Aprobar</button>`}</div></div></article>`).join("");
+  $("#finCount").textContent=FIN.filter(f=>f[3]==="ok").length+" de "+FIN.length+" aprobados";
+  $$("#fin button").forEach(b=>b.addEventListener("click",()=>{FIN[b.dataset.i][3]="ok";renderFin();toast("Acabado aprobado. Avisamos al residente.");}));
+}
+renderFin();
+
+/* ---------- documentos + notaría ---------- */
+const DOCS=[["Contrato de obra a precio alzado","Firmado · 05 feb 2026","ok","Firmado"],["Licencia de construcción","Vigente hasta abr 2027","ok","Vigente"],["Planos autorizados con firma del DRO","Revisión 03","ok","Disponible"],["Memoria de cálculo estructural","PDF · 48 páginas","ok","Disponible"],["Avalúo bancario","Programado para feb 2027","warn","En proceso"],["Póliza de garantía y manuales","Se entrega con las llaves","ink","Al entregar"],["Escritura pública","Notaría · mayo 2027","ink","Pendiente"]];
+$("#docs").innerHTML=DOCS.map(d=>`<div class="doc rv"><span class="ic mono" style="font-size:.55rem">PDF</span><div><b>${d[0]}</b><small>${d[1]}</small></div><span class="pill ${d[2]}">${d[3]}</span></div>`).join("");
+const NOT=[["Entrega de documentos personales","Identificaciones, RFC, acta de matrimonio","y"],["Avalúo del inmueble","Perito valuador autorizado","n"],["Certificado de libertad de gravamen","Registro Público de la Propiedad",""],["Cálculo de impuestos y derechos","ISAI y gastos notariales",""],["Firma de la escritura","Ante notario público",""],["Inscripción en el Registro Público","Entrega de testimonio",""]];
+$("#notaria").innerHTML=NOT.map((n,i)=>`<div class="ns ${n[2]}"><i>${n[2]==="y"?"✓":i+1}</i><div><b>${n[0]}</b><small>${n[1]}</small></div></div>`).join("");
+
+/* ---------- bitácora ---------- */
+const POSTS=[
+ {a:"LM",who:"Ing. Luis Medina",rol:"Residente de obra",t:"Hoy",x:"Quedó colocado el barandal de vidrio templado de la escalera. La próxima semana arrancamos con el plafón de madera en la doble altura; necesitamos que apruebes el tono.",p:["../img/piedra-1.webp","../img/piedra-5.webp"]},
+ {a:"FR",me:1,who:"Familia Ramírez",rol:"Tú",t:"Ayer",x:"¡Se ve increíble el muro de piedra! ¿Las luces del piso se pueden controlar aparte?"},
+ {a:"aP",who:"Arquitecto responsable",rol:"aP Soluciones",t:"Ayer",x:"Sí, van en un circuito independiente con su propio apagador junto a la entrada. Lo dejamos marcado en el plano IE-02.",p:["../img/piedra-2.webp"]},
+ {a:"LM",who:"Ing. Luis Medina",rol:"Residente de obra",t:"Hace 5 días",x:"Terminamos la colocación del mármol en planta baja. Se protegió con cartón para los trabajos que siguen.",p:["../img/piedra-3.webp"]}
+];
+const renderPosts=()=>$("#posts").innerHTML=POSTS.map(p=>`<article class="post"><span class="av ${p.me?"me":""}">${p.a}</span><div><header><span><b>${p.who}</b> <span class="mono" style="color:var(--mute);font-size:.62rem">${p.rol}</span></span><small>${p.t}</small></header><p></p>${p.p?`<div class="pics">${p.p.map(s=>`<img src="${s}" alt="" loading="lazy">`).join("")}</div>`:""}</div></article>`).join("");
+function paintPosts(){renderPosts();$$("#posts .post p").forEach((el,i)=>el.textContent=POSTS[i].x);$$("#posts .pics img").forEach(im=>im.addEventListener("click",()=>{$("#lbImg").src=im.src;$("#lb").classList.add("on");}));}
+paintPosts();
+$("#send").addEventListener("click",()=>{const v=$("#msg").value.trim();if(!v){$("#msg").focus();return;}POSTS.unshift({a:"FR",me:1,who:"Familia Ramírez",rol:"Tú",t:"Ahora",x:v});$("#msg").value="";paintPosts();toast("Mensaje enviado a tu equipo");});
+$("#team").innerHTML=[["Arquitecto responsable","Diseño y supervisión"],["Ing. Luis Medina","Residente de obra"],["Atención a clientes","Pagos y documentos"]].map(t=>`<div><span>${t[0]}<small>${t[1]}</small></span><a href="#" aria-label="WhatsApp" class="wa">↗</a></div>`).join("");
+$$(".wa").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();toast("Abre WhatsApp con tu equipo (demo)");}));
+
+/* ---------- hero ---------- */
+const entrega=new Date(2027,3,15),hoy=new Date();
+$("#days").textContent=Math.max(0,Math.ceil((entrega-hoy)/864e5))+" días restantes";
+setTimeout(()=>{$("#ringFg").style.strokeDashoffset=1-AVANCE/100;
+  const t0=performance.now();(function c(t){const k=Math.min(1,(t-t0)/2400);$("#pct").textContent=Math.round(AVANCE*(1-Math.pow(1-k,3)))+"%";if(k<1)requestAnimationFrame(c);})(t0);
+},300);
+
+/* ---------- scroll ---------- */
+const doneCount=ETAPAS.filter(e=>e.s==="done").length;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;
+  if(el.id==="bars")$$("#bars i").forEach((b,i)=>setTimeout(()=>b.style.transform=`scaleX(${b.dataset.v})`,i*80));
+  else if(el.id==="tlRow")$("#tlFill").style.width=((doneCount+.5)/ETAPAS.length*100)+"%";
+  else el.classList.add("in");
+  io.unobserve(el);}),{threshold:.15});
+$$(".rv").forEach(el=>io.observe(el));io.observe($("#bars"));io.observe($("#tlRow"));
+const secs=$$("main section, body > section");
+addEventListener("scroll",()=>{
+  $("#top").classList.toggle("solid",scrollY>innerHeight*.85);
+  let cur="resumen";$$("section[id]").forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.35)cur=s.id;});
+  $$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur));
+},{passive:true});
+$("#bell").addEventListener("click",e=>{e.stopPropagation();$("#notif").classList.toggle("on");$("#bell b").style.display="none";});
+document.addEventListener("click",()=>$("#notif").classList.remove("on"));
+}
+</script>
+</body>
+</html>

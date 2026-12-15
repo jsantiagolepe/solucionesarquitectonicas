@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acceso · aP Soluciones en arquitectura e inmobiliaria</title>
+<meta name="theme-color" content="#131313">
+<link rel="icon" type="image/svg+xml" href="../img/logo-ap.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  body{background:var(--ink);min-height:100svh}
+  .split{display:grid;grid-template-columns:1.25fr 1fr;min-height:100svh}
+
+  /* ---- lado visual ---- */
+  .visual{position:relative;overflow:hidden;background:var(--ink);color:var(--paper)}
+  .visual .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.6s var(--ease)}
+  .visual .sl.on{opacity:1}
+  .visual .sl img{width:100%;height:100%;object-fit:cover;filter:brightness(.72);transform:scale(1.12);transition:transform 9s cubic-bezier(.2,.6,.3,1)}
+  .visual .sl.on img{transform:scale(1)}
+  .visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,19,19,.6),rgba(19,19,19,0) 30%,rgba(19,19,19,0) 55%,rgba(19,19,19,.9))}
+  .v-top,.v-bot{position:absolute;left:clamp(1.5rem,4vw,3.5rem);right:clamp(1.5rem,4vw,3.5rem);z-index:3}
+  .v-top{top:2rem;display:flex;justify-content:space-between;align-items:center}
+  .v-top a.back{display:inline-flex;gap:.6rem;align-items:center;opacity:.8;transition:opacity .3s}
+  .v-top a.back:hover{opacity:1}
+  .v-bot{bottom:clamp(2rem,5vh,3.5rem)}
+  .v-bot h1{font-size:clamp(2.6rem,5.6vw,6rem);font-weight:300;letter-spacing:-.055em;line-height:.92;max-width:11ch}
+  .v-meta{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.22);gap:1rem}
+  .dots{display:flex;gap:.4rem}
+  .dots i{width:22px;height:2px;background:rgba(255,255,255,.3);transition:.5s}
+  .dots i.on{background:#fff;width:44px}
+  .axes{position:absolute;z-index:3;top:6rem;left:clamp(1.5rem,4vw,3.5rem);right:clamp(1.5rem,4vw,3.5rem);display:flex;justify-content:space-between;pointer-events:none}
+  .axes span{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.8)}
+  .geo{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.5}
+  .geo line{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s var(--ease) .3s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* ---- panel ---- */
+  .panel{position:relative;background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:clamp(2rem,5vw,5rem)}
+  .panel::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.35;pointer-events:none;mask-image:radial-gradient(circle at 80% 10%,#000,transparent 70%)}
+  .box{position:relative;width:min(440px,100%);margin-inline:auto}
+  .mark{width:74px;margin-bottom:2.4rem}
+  .mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s var(--ease) .2s forwards}
+  .box h2{font-size:clamp(2.2rem,3.6vw,3.2rem);font-weight:300;letter-spacing:-.05em;line-height:1}
+  .box > p{color:var(--mute-2);margin:.9rem 0 2.2rem;line-height:1.6}
+
+  .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:999px;background:var(--bone);margin-bottom:2.2rem}
+  .seg .knob{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:var(--ink);transition:transform .6s var(--out)}
+  .seg.admin .knob{transform:translateX(100%)}
+  .seg button{position:relative;z-index:1;padding:.85rem .5rem;border-radius:999px;font-size:.92rem;font-weight:500;display:flex;align-items:center;justify-content:center;gap:.55rem;transition:color .4s}
+  .seg button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .seg button.on{color:var(--paper)}
+
+  .forms{position:relative;overflow:hidden}
+  .forms form{transition:opacity .5s var(--out),transform .6s var(--out)}
+  .forms form.off{position:absolute;inset:0 0 auto;opacity:0;transform:translateX(30px);pointer-events:none}
+  .forms form.off.left{transform:translateX(-30px)}
+  .field{position:relative;margin-bottom:1.5rem}
+  .field label{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:.5rem}
+  .field input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);font-size:1.15rem;font-weight:300;padding:.5rem 2.4rem .8rem 0;border-radius:0;transition:border-color .3s}
+  .field input:focus{outline:0;border-color:var(--ink)}
+  .field .eye{position:absolute;right:0;bottom:.55rem;width:36px;height:36px;display:grid;place-items:center;opacity:.55}
+  .field .eye:hover{opacity:1}
+  .field .eye svg{width:19px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .row{display:flex;justify-content:space-between;align-items:center;margin:-.2rem 0 2rem;font-size:.88rem}
+  .check{display:flex;align-items:center;gap:.55rem;cursor:pointer}
+  .check input{accent-color:var(--ink);width:16px;height:16px}
+  .row a{border-bottom:1px solid var(--line)}
+  .submit{width:100%;justify-content:space-between;padding:1.1rem 1.2rem 1.1rem 1.6rem;font-size:1rem}
+  .hint{margin-top:1.6rem;padding:1rem 1.1rem;border:1px dashed var(--line);display:flex;gap:.8rem;align-items:flex-start;font-size:.85rem;color:var(--mute-2);line-height:1.5}
+  .hint b{font-weight:500;color:var(--ink)}
+  .foot{position:absolute;left:clamp(2rem,5vw,5rem);right:clamp(2rem,5vw,5rem);bottom:1.6rem;display:flex;justify-content:space-between;color:var(--mute)}
+
+  /* ---- transición de entrada ---- */
+  #go{position:fixed;inset:0;z-index:50;background:var(--ink);color:var(--paper);display:grid;place-items:center;clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--ease)}
+  #go.on{clip-path:inset(0 0 0 0)}
+  #go .in{text-align:center}
+  #go svg{width:120px;margin:0 auto 1.6rem}
+  #go path{stroke-dasharray:1;stroke-dashoffset:1}
+  #go.on path{animation:draw 1.4s var(--ease) .5s forwards}
+  #go p{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:300;letter-spacing:-.04em}
+  #go .bar{width:180px;height:1px;background:rgba(255,255,255,.2);margin:1.4rem auto 0;position:relative;overflow:hidden}
+  #go .bar i{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+  #go.on .bar i{animation:fill 2s var(--ease) .4s forwards}
+  @keyframes fill{to{transform:scaleX(1)}}
+  .toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:.9rem 1.3rem;border-radius:999px;font-size:.9rem;transition:.5s var(--out);z-index:40;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .split{grid-template-columns:1fr}
+    .visual{height:42svh;min-height:300px}
+    .v-bot h1{font-size:clamp(2.2rem,9vw,3.4rem)}
+    .axes{display:none}
+    .panel{padding:2.6rem 6vw 5rem}
+    .mark{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="split">
+  <aside class="visual">
+    <div id="slides"></div>
+    <svg class="geo" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="420" y1="40" x2="880" y2="20" pathLength="1"/><line x1="420" y1="40" x2="700" y2="360" pathLength="1"/>
+      <line x1="880" y1="20" x2="700" y2="360" pathLength="1"/><line x1="600" y1="0" x2="900" y2="300" pathLength="1"/>
+      <line x1="640" y1="520" x2="900" y2="480" pathLength="1"/><line x1="640" y1="520" x2="900" y2="760" pathLength="1"/>
+    </svg>
+    <div class="axes" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+    <div class="v-top">
+      <a href="../index.html" class="brand" aria-label="Volver al inicio">
+        <svg viewBox="260 430 750 490"><path class="logo-path" d="M343 475H430C500 475 515 525 515 610V745C515 840 470 873 400 873C330 873 301 820 301 745C301 670 330 635 405 635H860C930 635 959 600 959 561C959 522 930 487 860 487H626V768"/></svg>
+        <span class="bar"></span><span class="txt"><b>Soluciones</b>en arquitectura<span class="inm">e inmobiliaria</span></span>
+      </a>
+      <a href="../index.html" class="back mono">← Sitio</a>
+    </div>
+    <div class="v-bot">
+      <h1 id="vTitle">Tu casa, <span class="serif">en tiempo real.</span></h1>
+      <div class="v-meta">
+        <span class="mono" id="vCap">Portal de clientes</span>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="panel">
+    <div class="box">
+      <svg class="mark" viewBox="260 430 750 490"><path class="logo-path" pathLength="1" d="M343 475H430C500 475 515 525 515 610V745C515 840 470 873 400 873C330 873 301 820 301 745C301 670 330 635 405 635H860C930 635 959 600 959 561C959 522 930 487 860 487H626V768"/></svg>
+      <h2 id="hTitle">Bienvenido <span class="serif">de vuelta.</span></h2>
+      <p id="hSub">Consulta el avance de tu obra, tus planos y tus pagos desde un solo lugar.</p>
+
+      <div class="seg" id="seg" role="tablist">
+        <span class="knob"></span>
+        <button class="on" data-m="cliente" role="tab">
+          <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Soy cliente
+        </button>
+        <button data-m="admin" role="tab">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Administrador
+        </button>
+      </div>
+
+      <div class="forms">
+        <form id="fCliente" data-go="../cliente/index.html" data-msg="Abriendo tu obra…">
+          <div class="field"><label class="mono" for="c1">Número de contrato <span>AP-####</span></label><input id="c1" value="AP-2026-014" autocomplete="username"></div>
+          <div class="field"><label class="mono" for="c2">Contraseña</label><input id="c2" type="password" value="residencia2026" autocomplete="current-password"><button type="button" class="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div class="row"><label class="check"><input type="checkbox" checked> Recordarme</label><a href="#" class="forgot">¿Olvidaste tu contraseña?</a></div>
+          <button class="btn submit" type="submit">Entrar a mi obra <i>→</i></button>
+        </form>
+        <form id="fAdmin" class="off" data-go="../admin/index.html" data-msg="Cargando panel…">
+          <div class="field"><label class="mono" for="a1">Usuario</label><input id="a1" value="arq.admin" autocomplete="username"></div>
+          <div class="field"><label class="mono" for="a2">Contraseña</label><input id="a2" type="password" value="aP-estudio" autocomplete="current-password"><button type="button" class="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div class="row"><label class="check"><input type="checkbox" checked> Mantener sesión</label><a href="#" class="forgot">Soporte</a></div>
+          <button class="btn submit" type="submit">Entrar al panel <i>→</i></button>
+        </form>
+      </div>
+
+      <div class="hint">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg>
+        <span><b>Modo presentación.</b> Los datos ya vienen llenos: solo presiona el botón para ver la pantalla.</span>
+      </div>
+    </div>
+    <div class="foot mono"><span>© <span id="yr"></span> aP</span><span>Conexión segura</span></div>
+  </main>
+</div>
+
+<div id="go"><div class="in">
+  <svg viewBox="260 430 750 490"><path class="logo-path" pathLength="1" d="M343 475H430C500 475 515 525 515 610V745C515 840 470 873 400 873C330 873 301 820 301 745C301 670 330 635 405 635H860C930 635 959 600 959 561C959 522 930 487 860 487H626V768"/></svg>
+  <p id="goMsg">Abriendo tu obra…</p><div class="bar"><i></i></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const SL={
+  cliente:[{img:"../img/casa-cochera.webp",cap:"Portal de clientes"},{img:"../img/piedra-3.webp",cap:"Interiores en obra"},{img:"../img/verde-2.webp",cap:"Obra terminada"}],
+  admin:[{img:"../img/plano-planta-baja.webp",cap:"Panel del estudio"},{img:"../img/verde-1.webp",cap:"Obras en curso"},{img:"../img/obra-2.webp",cap:"Casas en venta"}]
+};
+const TXT={
+  cliente:{v:'Tu casa, <span class="serif">en tiempo real.</span>',h:'Bienvenido <span class="serif">de vuelta.</span>',p:'Consulta el avance de tu obra, tus planos y tus pagos desde un solo lugar.'},
+  admin:{v:'El estudio, <span class="serif">bajo control.</span>',h:'Panel del <span class="serif">estudio.</span>',p:'Obras, casas en venta, clientes, cuadrillas, materiales y comisiones en un mismo tablero.'}
+};
+let mode="cliente",idx=0,timer;
+function build(){
+  $("#slides").innerHTML=SL[mode].map((s,i)=>`<div class="sl${i===0?" on":""}"><img src="${s.img}" alt=""></div>`).join("");
+  $("#dots").innerHTML=SL[mode].map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("");
+  idx=0;$("#vCap").textContent=SL[mode][0].cap;clearInterval(timer);timer=setInterval(next,5200);
+}
+function next(){
+  const s=$$(".sl"),d=$$("#dots i");s[idx].classList.remove("on");d[idx].classList.remove("on");
+  idx=(idx+1)%s.length;s[idx].classList.add("on");d[idx].classList.add("on");$("#vCap").textContent=SL[mode][idx].cap;
+}
+function setMode(m){
+  if(m===mode)return;mode=m;
+  $("#seg").classList.toggle("admin",m==="admin");
+  $$("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  $("#fCliente").classList.toggle("off",m!=="cliente");$("#fCliente").classList.toggle("left",m!=="cliente");
+  $("#fAdmin").classList.toggle("off",m!=="admin");
+  $("#vTitle").innerHTML=TXT[m].v;$("#hTitle").innerHTML=TXT[m].h;$("#hSub").textContent=TXT[m].p;
+  build();
+}
+$$("#seg button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.m)));
+$$(".eye").forEach(b=>b.addEventListener("click",()=>{const i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";}));
+$$(".forgot").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=$("#toast");t.textContent="Te enviaremos un enlace por WhatsApp (demo)";t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2400);}));
+$$(".forms form").forEach(f=>f.addEventListener("submit",e=>{
+  e.preventDefault();$("#goMsg").textContent=f.dataset.msg;$("#go").classList.add("on");
+  setTimeout(()=>location.href=f.dataset.go,2500);
+}));
+if(location.hash==="#admin")setMode("admin");
+$("#yr").textContent=new Date().getFullYear();
+build();
+}
+</script>
+</body>
+</html>
