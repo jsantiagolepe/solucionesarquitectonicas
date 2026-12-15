@@ -942,6 +942,7 @@
           <a href="#" id="mailLink"><span id="mailTxt">Correo</span><span>→</span></a>
         </div>
       </div>
+      <div class="c-right">
       <form id="form" class="rv d1" novalidate>
         <div class="field"><label class="mono" for="fName">Nombre</label><input id="fName" required placeholder="¿Cómo te llamas?"></div>
         <div class="field"><label class="mono">Tipo de proyecto</label>
@@ -956,6 +957,48 @@
         <div class="field"><label class="mono" for="fMsg">Mensaje</label><textarea id="fMsg" placeholder="Terreno de 8 × 20 m, quiero una casa de dos niveles…"></textarea></div>
         <button class="send" type="submit">Enviar por WhatsApp <i>→</i></button>
       </form>
+      <style>
+        .office{margin-top:clamp(2.4rem,4vw,3.2rem);border:1px solid var(--line-w);display:grid;grid-template-columns:1fr 1.15fr;min-height:250px}
+        .office .info{padding:1.5rem 1.5rem 1.4rem;display:flex;flex-direction:column;gap:.9rem}
+        .office .info h4{font-size:1.55rem;font-weight:300;letter-spacing:-.035em;line-height:1.05}
+        .office .rows{display:flex;flex-direction:column;border-top:1px solid var(--line-w)}
+        .office .rows div{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line-w);font-size:.88rem}
+        .office .rows span:first-child{color:rgba(244,244,244,.45)}
+        .office .rows span:last-child{text-align:right}
+        .office .acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:auto}
+        .office .acts a{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border-radius:999px;font-size:.85rem;border:1px solid var(--line-w);transition:.35s var(--out)}
+        .office .acts a.pri{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+        .office .acts a:hover{gap:.8rem}
+        .office .map{position:relative;overflow:hidden;background:#1C1C1C;border-left:1px solid var(--line-w)}
+        .office .map iframe{position:absolute;inset:-60px 0 -60px 0;width:100%;height:calc(100% + 120px);border:0;filter:grayscale(1) invert(.9) contrast(.88) brightness(.95);transition:filter .8s var(--out)}
+        .office .map:hover iframe{filter:grayscale(.2) invert(0) contrast(1)}
+        .office .pin{position:absolute;left:50%;top:50%;z-index:2;pointer-events:none;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;transition:opacity .5s}
+        .office .map:hover .pin{opacity:0}
+        .office .pin b{width:46px;height:46px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--paper);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+        .office .pin b svg{width:26px;transform:rotate(45deg);color:var(--ink)}
+        .office .pin::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:1px solid var(--paper);animation:pinPing 2s infinite}
+        @keyframes pinPing{from{transform:scale(.6);opacity:1}to{transform:scale(3);opacity:0}}
+        .office .coord{position:absolute;left:.8rem;bottom:.8rem;z-index:2;background:rgba(19,19,19,.8);backdrop-filter:blur(6px);padding:.35rem .6rem;font-size:.6rem;pointer-events:none}
+                @media (max-width:560px){.office{grid-template-columns:1fr}.office .map{min-height:240px;border-left:0;border-top:1px solid var(--line-w)}}
+      </style>
+      <div class="office rv d2" id="office">
+        <div class="info">
+          <span class="mono" style="color:rgba(244,244,244,.5)">Nuestra oficina</span>
+          <h4>Te esperamos <span class="serif">en el estudio.</span></h4>
+          <div class="rows">
+            <div><span>Ciudad</span><span id="ofCity"></span></div>
+            <div><span>Horario</span><span id="ofHours"></span></div>
+            <div><span>Visitas</span><span>Con cita previa</span></div>
+          </div>
+          <div class="acts"><a class="pri" id="ofRoute" target="_blank" rel="noopener">Cómo llegar <span>→</span></a><a id="ofMaps" target="_blank" rel="noopener">Abrir en Maps</a></div>
+        </div>
+        <div class="map">
+          <iframe id="ofMap" title="Ubicación de la oficina" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <span class="pin"><b><svg viewBox="260 430 750 490"><path class="logo-path" style="stroke-width:70" d="M343 475H430C500 475 515 525 515 610V745C515 840 470 873 400 873C330 873 301 820 301 745C301 670 330 635 405 635H860C930 635 959 600 959 561C959 522 930 487 860 487H626V768"/></svg></b></span>
+          <span class="coord mono" id="ofCoord"></span>
+        </div>
+      </div>
+      </div>
     </div>
   </div>
 </section>
@@ -994,7 +1037,9 @@ const CONFIG = {
   whatsapp: "520000000000",            // ← número con lada país, sin + ni espacios (ej. 523121234567)
   facebook: "https://www.facebook.com/", // ← URL de la fanpage
   email: "contacto@ejemplo.com",       // ← correo del arquitecto
-  ciudad: "Colima, México"             // ← ciudad
+  ciudad: "Colima, México",            // ← ciudad
+  oficina: { lat: 19.264293063554632, lng: -103.70248826076146,   // ← ubicación de la oficina
+             horario: "Lun – Vie · 9:00 a 18:00" }                // ← horario de atención
 };
 
 /* Para agregar un proyecto: copia un bloque y pon sus fotos en /img.
@@ -1042,6 +1087,12 @@ const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 $("#ticker").innerHTML = [...TICKER,...TICKER,...TICKER,...TICKER].map(t=>`<span>${t}</span>`).join("");
 $("#yr").textContent = new Date().getFullYear();
 $("#city").textContent = CONFIG.ciudad;
+(function(){ const o=CONFIG.oficina, ll=o.lat+","+o.lng;
+  $("#ofCity").textContent=CONFIG.ciudad; $("#ofHours").textContent=o.horario;
+  $("#ofCoord").textContent=Math.abs(o.lat).toFixed(4)+"° N · "+Math.abs(o.lng).toFixed(4)+"° O";
+  $("#ofMap").src="https://www.google.com/maps?q="+ll+"&z=16&hl=es&output=embed";
+  $("#ofRoute").href="https://www.google.com/maps/dir/?api=1&destination="+ll;
+  $("#ofMaps").href="https://www.google.com/maps/search/?api=1&query="+ll; })();
 $("#waLink").href = `https://wa.me/${CONFIG.whatsapp}`;
 $("#fbLink").href = CONFIG.facebook;
 $("#mailLink").href = `mailto:${CONFIG.email}`; $("#mailTxt").textContent = CONFIG.email;
