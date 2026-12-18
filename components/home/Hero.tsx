@@ -1,0 +1,66 @@
+import Image from "next/image";
+import { HERO } from "@/data/proyectos";
+import { pad } from "@/lib/format";
+
+const TICKER = [
+  "Diseño arquitectónico", "Casas en venta en Colima", "Proyecto ejecutivo", "Preventa",
+  "Visualización 3D", "Construcción", "Interiorismo", "Créditos Infonavit y bancarios",
+];
+
+export function Hero() {
+  return (
+    <>
+      <section className="hero" id="inicio" style={{ padding: 0 }}>
+        <div className="slides" id="slides">
+          {HERO.map((s, i) => (
+            <div key={s.img} className={`slide${i === 0 ? " active" : ""}`} data-name={s.name}>
+              <Image src={s.img} alt={`${s.name}, proyecto de aP Soluciones en arquitectura`} fill priority={i === 0} sizes="100vw" />
+            </div>
+          ))}
+        </div>
+        <div className="hero-shade" />
+        <div className="geo" aria-hidden="true">
+          <svg viewBox="0 0 900 900" preserveAspectRatio="xMaxYMin slice" id="geo">
+            {[[120,60,860,40],[120,60,560,380],[860,40,560,380],[300,0,720,260],[640,-20,900,420],[480,560,900,520],[480,560,900,860],[760,420,900,700]].map(([x1,y1,x2,y2], k) => (
+              <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} pathLength={1} />
+            ))}
+          </svg>
+        </div>
+        <div className="axes" aria-hidden="true">
+          {["A", "B", "C", "D", "E"].map((a) => <span key={a} className="axis">{a}</span>)}
+        </div>
+        <div className="hero-content">
+          <div className="wrap">
+            <p className="mono hero-kicker">Arquitectos en Colima · Diseño, construcción y venta de casas</p>
+            <h1>
+              <span className="ln"><span>Diseñamos</span></span>{" "}
+              <span className="ln"><span>espacios que</span></span>{" "}
+              <span className="ln"><span className="serif">se habitan.</span></span>
+            </h1>
+            <div className="hero-foot">
+              <p>
+                Arquitectos en Colima: diseñamos, construimos y vendemos casas de líneas limpias, luz cálida y
+                materiales honestos. Del primer trazo a tus escrituras.
+              </p>
+              <div className="slide-meta">
+                <div className="slide-name mono"><span id="sIdx">Proyecto 01</span><b id="sName">{HERO[0].name}</b></div>
+                <div className="slide-count mono">
+                  <span id="sNum">01</span><span className="s-bar"><i id="sBar" /></span><span id="sTot">{pad(HERO.length)}</span>
+                </div>
+                <div className="s-nav">
+                  <button id="sPrev" aria-label="Proyecto anterior" type="button">←</button>
+                  <button id="sNext" aria-label="Proyecto siguiente" type="button">→</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="ticker" aria-hidden="true">
+        <div className="track">
+          {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, k) => <span key={k}>{t}</span>)}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,43 @@
+/* =========================================================
+   CONFIGURACIÓN DEL SITIO — datos de contacto y SEO
+   ========================================================= */
+export const SITE = {
+  name: "aP Soluciones en arquitectura e inmobiliaria",
+  shortName: "aP Soluciones",
+  // Cambia NEXT_PUBLIC_SITE_URL en Vercel cuando se use el dominio .com
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://solucionesarquitectonicas.vercel.app").replace(/\/$/, ""),
+  description:
+    "Arquitectos en Colima: diseñamos, construimos y vendemos casas contemporáneas. Proyecto ejecutivo, renders 3D, construcción por contrato y casas en venta y preventa con crédito Infonavit o bancario.",
+  whatsapp: "520000000000", // ← número con lada país, sin + ni espacios (ej. 523121234567)
+  facebook: "https://www.facebook.com/", // ← URL de la fanpage
+  email: "contacto@ejemplo.com", // ← correo del arquitecto
+  ciudad: "Colima, México",
+  address: { locality: "Colima", region: "Colima", country: "MX" },
+  oficina: {
+    lat: 19.264293063554632,
+    lng: -103.70248826076146,
+    horario: "Lun – Vie · 9:00 a 18:00", // ← horario de atención (por confirmar)
+  },
+} as const;
+
+export const waLink = (text?: string) =>
+  `https://wa.me/${SITE.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+
+export const mapsLinks = () => {
+  const ll = `${SITE.oficina.lat},${SITE.oficina.lng}`;
+  return {
+    embed: `https://www.google.com/maps?q=${ll}&z=16&hl=es&output=embed`,
+    route: `https://www.google.com/maps/dir/?api=1&destination=${ll}`,
+    search: `https://www.google.com/maps/search/?api=1&query=${ll}`,
+  };
+};
+
+export const NAV = [
+  { href: "/#proyectos", label: "Proyectos" },
+  { href: "/casas", label: "En venta" },
+  { href: "/#estudio", label: "Estudio" },
+  { href: "/#proceso", label: "Proceso" },
+  { href: "/#portal", label: "Portal" },
+  { href: "/#servicios", label: "Servicios" },
+  { href: "/#contacto", label: "Contacto" },
+];

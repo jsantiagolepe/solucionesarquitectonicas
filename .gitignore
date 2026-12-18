@@ -1,2 +1,12 @@
-.DS_Store
+# dependencias
+node_modules
+# build de Next
+.next
+out
+# Vercel y sistema
 .vercel
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+# variables de entorno
+.env*.local

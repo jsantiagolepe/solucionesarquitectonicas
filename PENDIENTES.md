@@ -1,0 +1,106 @@
+# Pendientes · aP Soluciones en arquitectura e inmobiliaria
+
+Lista de trabajo para hacer **la mejor página de arquitectura e inmobiliaria de Colima** y que Google la encuentre rápido.
+Se van tachando uno por uno (`[x]`). Orden sugerido: de arriba hacia abajo.
+
+> Sitio actual: https://solucionesarquitectonicas.vercel.app (el dominio .com se conecta al final, fase 5).
+
+---
+
+## ✅ Fase 0 · Migración a Next.js (hecho)
+
+- [x] Sitio migrado de HTML estático a **Next.js 16** con el mismo diseño
+- [x] Una **página propia por casa** en `/casas/[slug]` (antes todas vivían en el JavaScript de la portada)
+- [x] Página **/casas** “Casas en venta en Colima” con filtros
+- [x] HTML generado en el servidor (Google lee todo el contenido sin ejecutar JavaScript)
+- [x] Títulos, descripciones y URL canónica por página
+- [x] `sitemap.xml` (incluye las fotos de cada casa) y `robots.txt`
+- [x] Datos estructurados (schema.org): negocio local, ficha de cada casa con precio, migas de pan
+- [x] Imagen para compartir en WhatsApp/Facebook (`/og.jpg`) y la primera foto en cada casa
+- [x] Fuentes servidas desde el propio sitio e imágenes optimizadas automáticamente (AVIF/WebP)
+- [x] `/login`, `/cliente` y `/admin` marcadas como **no indexables**
+- [x] Redirecciones de las direcciones viejas (`/login/index.html` → `/login`, etc.)
+- [x] Rama `sitio-estatico` en git con la versión HTML anterior, por si se necesita
+- [x] Lighthouse inicial (local): **SEO 100**, accesibilidad 95, buenas prácticas 96–100, velocidad 89 (portada) / 95 (ficha)
+
+---
+
+## Fase 1 · Datos reales (antes de mostrarla como terminada)
+
+Todo se edita en `data/site.ts`, `data/casas.ts` y `data/proyectos.ts`.
+
+- [ ] Número de **WhatsApp** real (formato `52` + 10 dígitos)
+- [ ] **Correo** y **Facebook** reales del arquitecto
+- [ ] **Horario** real de la oficina (hoy dice “Lun – Vie · 9:00 a 18:00”, inventado)
+- [ ] **Precios, medidas y zonas reales** de cada casa en venta (hoy son de ejemplo)
+- [ ] **Nombre real del fraccionamiento o colonia** de cada casa (clave para búsquedas locales)
+- [ ] Nombres reales de los proyectos del carrusel
+- [ ] Fotos de Residencia Blanca **sin adornos navideños**
+- [ ] Renders y fotos **originales en alta resolución** (los actuales miden 960 px)
+- [ ] Quitar las leyendas “datos de ejemplo” cuando todo sea real
+
+---
+
+## Fase 2 · Backend con NestJS
+
+Objetivo: subir casas y fotos desde un panel (incluso desde el celular) y que la página se actualice sola.
+
+- [ ] Crear el proyecto **NestJS + PostgreSQL + Prisma** (repo aparte: `solucionesarquitectonicas-api`)
+- [ ] Modelos: `Casa`, `Foto`, `Proyecto`, `Cliente`, `Obra`, `Etapa`, `Pago`, `Documento`, `Mensaje`, `Prospecto`, `Usuario` (roles admin / cliente)
+- [ ] **Subida de fotos** a un almacenamiento de imágenes (Cloudinary o Cloudflare R2/S3), con compresión automática — nunca guardar fotos en el repo
+- [ ] API pública: `GET /casas`, `GET /casas/:slug`, `GET /proyectos`
+- [ ] Panel admin real: alta, edición y baja de casas y fotos; cambiar estado (disponible / preventa / apartada / vendida)
+- [ ] **Login real** con JWT para administrador y clientes
+- [ ] Conectar Next.js a la API: páginas de casas regeneradas al publicar (ISR / revalidación bajo demanda)
+- [ ] El formulario de contacto guarda el **prospecto en el CRM** además de abrir WhatsApp
+- [ ] Convertir `/cliente` y `/admin` de demo a componentes React con datos reales
+- [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos
+- [ ] Avisos automáticos por WhatsApp con **n8n** (fotos nuevas, pagos, cambio de etapa)
+- [ ] (Futuro) App móvil en **React Native** usando la misma API
+
+---
+
+## Fase 3 · SEO técnico y velocidad
+
+- [ ] Dar de alta el sitio en **Google Search Console** y enviar `sitemap.xml`
+- [ ] Dar de alta en **Bing Webmaster Tools**
+- [ ] Páginas propias por proyecto: `/proyectos/[slug]` con texto, fotos y datos
+- [ ] Páginas por zona cuando haya varias casas: “Casas en venta en [fraccionamiento], Colima”
+- [ ] Textos `alt` de fotos con datos reales (zona, tipo de foto)
+- [ ] Corregir lo que marcó Lighthouse: contraste de textos grises, orden de encabezados (h1 → h2 → h3) y tamaño mínimo de letra en etiquetas pequeñas
+- [ ] Medir el efecto de la pantalla de entrada (splash) en la velocidad; acortarla si hace falta
+- [ ] Activar **Vercel Analytics** y **Speed Insights**
+- [ ] Revisar la velocidad real en celular (PageSpeed Insights) cuando esté en línea
+
+---
+
+## Fase 4 · SEO local y contenido (lo que más posiciona en Colima)
+
+- [ ] Crear y verificar el **Perfil de Empresa en Google** (Google Maps) con la ubicación de la oficina, horario, fotos y categorías “Arquitecto” e “Inmobiliaria”
+- [ ] Pedir **reseñas en Google** a clientes reales
+- [ ] Usar exactamente el mismo nombre, dirección y teléfono en la página, Google y Facebook
+- [ ] **Blog** con búsquedas locales, por ejemplo:
+  - [ ] “¿Cuánto cuesta construir una casa en Colima en 2027?”
+  - [ ] “Casas en venta con crédito Infonavit en Colima”
+  - [ ] “Qué es la preventa y por qué conviene”
+  - [ ] “Permisos y licencia de construcción en Colima”
+- [ ] **Testimonios reales** de clientes (nunca inventados)
+- [ ] Publicar cada casa en Facebook/Instagram enlazando a su ficha `/casas/[slug]`
+- [ ] Publicar en portales (Inmuebles24, Lamudi, Vivanuncios) enlazando a la página
+
+---
+
+## Fase 5 · Dominio propio (.com)
+
+- [ ] Comprar el dominio (.com o .com.mx)
+- [ ] Conectarlo en Vercel → Settings → Domains y marcarlo como principal (Vercel redirige el .vercel.app)
+- [ ] Cambiar la variable `NEXT_PUBLIC_SITE_URL` en Vercel al nuevo dominio y volver a publicar
+- [ ] Actualizar Search Console y el Perfil de Empresa en Google con el nuevo dominio
+- [ ] Correo profesional con el dominio (contacto@…)
+
+---
+
+## Cuentas y seguridad
+
+- [ ] Activar la verificación en dos pasos (2FA) en **Vercel**
+- [ ] Revisar quién tiene acceso al repositorio y a Vercel

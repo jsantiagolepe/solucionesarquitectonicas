@@ -1,0 +1,18 @@
+import type { MetadataRoute } from "next";
+import { SITE } from "@/data/site";
+import { CASAS } from "@/data/casas";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+  return [
+    { url: `${SITE.url}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE.url}/casas`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    ...CASAS.map((c) => ({
+      url: `${SITE.url}/casas/${c.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: c.st === "sold" ? 0.4 : 0.8,
+      images: c.images.map((i) => `${SITE.url}${i}`),
+    })),
+  ];
+}
