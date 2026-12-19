@@ -3,6 +3,10 @@
    y convierte los textos del formulario a lo que espera la API. */
 
 import type { Casa, Cliente, ClienteEstado, Modelo, Obra, ObraEtapa, Proyecto, SaleStatus } from "./tipos";
+import {
+  FECHA_OK, pagoAForm, partidaAForm, sumaPagado, validarDocumentos, validarEtapas, validarPagos, validarPartidas,
+  type DocumentoForm, type EtapaForm, type PagoForm, type PartidaForm,
+} from "./portal-forms";
 
 /** "Casa Marco Verde" → "casa-marco-verde" (sin acentos, para la URL). */
 export function slugify(texto: string): string {
@@ -145,11 +149,13 @@ export interface ObraForm {
   title: string; slug: string; client: string; contract: string; stage: ObraEtapa; progress: string;
   budget: string; spent: string; resident: string; delivery: string; location: string; notes: string;
   photos: string[]; order: string;
+  startDate: string; endDate: string; etapas: EtapaForm[]; partidas: PartidaForm[];
 }
 
 export const obraVacia = (orden: number): ObraForm => ({
   title: "", slug: "", client: "", contract: "", stage: "Proyecto", progress: "0", budget: "", spent: "",
   resident: "", delivery: "", location: "", notes: "", photos: [], order: String(orden),
+  startDate: "", endDate: "", etapas: [], partidas: [],
 });
 
 export const obraAForm = (o: Obra): ObraForm => ({
@@ -157,6 +163,7 @@ export const obraAForm = (o: Obra): ObraForm => ({
   progress: String(o.progress ?? 0), budget: o.budget ? String(o.budget) : "", spent: o.spent ? String(o.spent) : "",
   resident: o.resident ?? "", delivery: o.delivery ?? "", location: o.location ?? "", notes: o.notes ?? "",
   photos: o.photos ?? [], order: String(o.order ?? 0),
+  startDate: o.startDate ?? "", endDate: o.endDate ?? "", etapas: o.etapas ?? [], partidas: (o.partidas ?? []).map(partidaAForm),
 });
 
 export function validarObra(f: ObraForm): Validacion<Record<string, unknown>> {
@@ -170,6 +177,12 @@ export function validarObra(f: ObraForm): Validacion<Record<string, unknown>> {
   if (!SLUG_OK.test(slug)) errores.push("La clave (slug) solo puede tener minúsculas, números y guiones.");
   if (progress < 0 || progress > 100) errores.push("El avance va de 0 a 100 %.");
   if (budget < 0 || spent < 0) errores.push("Los montos no pueden ser negativos.");
+  const startDate = texto(f.startDate);
+  const endDate = texto(f.endDate);
+  if ((startDate && !FECHA_OK.test(startDate)) || (endDate && !FECHA_OK.test(endDate))) errores.push("Revisa las fechas de inicio y entrega.");
+  if (startDate && endDate && endDate <= startDate) errores.push("La entrega debe ser después del inicio.");
+  const etapas = validarEtapas(f.etapas, errores);
+  const partidas = validarPartidas(f.partidas, errores);
   if (errores.length) return { errores };
   return {
     errores,
@@ -177,6 +190,7 @@ export function validarObra(f: ObraForm): Validacion<Record<string, unknown>> {
       title, slug, client: texto(f.client), contract: texto(f.contract).toUpperCase(), stage: f.stage,
       progress: Math.round(progress), budget, spent, resident: texto(f.resident), delivery: texto(f.delivery),
       location: texto(f.location), notes: texto(f.notes), photos: lista(f.photos), order: Math.round(numero(f.order) ?? 0),
+      startDate, endDate, etapas, partidas,
     },
   };
 }
@@ -268,11 +282,12 @@ export interface ClienteForm {
   name: string; contract: string; email: string; phone: string; address: string; rfc: string;
   obraId: string; modelo: string; contractAmount: string; paid: string; seller: string;
   status: ClienteEstado; notes: string;
+  payments: PagoForm[]; documents: DocumentoForm[];
 }
 
 export const clienteVacio = (contrato: string): ClienteForm => ({
   name: "", contract: contrato, email: "", phone: "", address: "", rfc: "", obraId: "", modelo: "",
-  contractAmount: "", paid: "", seller: "", status: "En obra", notes: "",
+  contractAmount: "", paid: "", seller: "", status: "En obra", notes: "", payments: [], documents: [],
 });
 
 export const clienteAForm = (c: Cliente): ClienteForm => ({
@@ -280,6 +295,7 @@ export const clienteAForm = (c: Cliente): ClienteForm => ({
   rfc: c.rfc ?? "", obraId: c.obraId ?? "", modelo: c.modelo ?? "",
   contractAmount: c.contractAmount ? String(c.contractAmount) : "", paid: c.paid ? String(c.paid) : "",
   seller: c.seller ?? "", status: c.status ?? "En obra", notes: c.notes ?? "",
+  payments: (c.payments ?? []).map(pagoAForm), documents: c.documents ?? [],
 });
 
 export const CONTRATO_OK = /^[A-Z0-9][A-Z0-9-]{2,39}$/;
@@ -292,7 +308,10 @@ export function validarCliente(f: ClienteForm): Validacion<Record<string, unknow
   const contract = texto(f.contract).toUpperCase();
   const email = texto(f.email).toLowerCase();
   const monto = numero(f.contractAmount) ?? 0;
-  const pagado = numero(f.paid) ?? 0;
+  const payments = validarPagos(f.payments, errores);
+  const documents = validarDocumentos(f.documents, errores);
+  // Con pagos capturados, lo abonado sale de ellos (igual que en el backend).
+  const pagado = payments.length ? sumaPagado(payments) : numero(f.paid) ?? 0;
   if (name.length < 2) errores.push("Escribe el nombre del cliente.");
   if (!CONTRATO_OK.test(contract)) errores.push("El contrato solo lleva letras, números y guiones (ej. AP-2027-001).");
   if (email && !CORREO_OK.test(email)) errores.push("El correo no es válido.");
@@ -304,7 +323,7 @@ export function validarCliente(f: ClienteForm): Validacion<Record<string, unknow
     datos: {
       name, contract, email, phone: texto(f.phone), address: texto(f.address), rfc: texto(f.rfc).toUpperCase(),
       obraId: f.obraId || null, modelo: texto(f.modelo), contractAmount: monto, paid: pagado, seller: texto(f.seller),
-      status: f.status, notes: texto(f.notes),
+      status: f.status, notes: texto(f.notes), payments, documents,
     },
   };
 }

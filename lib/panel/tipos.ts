@@ -71,7 +71,24 @@ export interface Obra {
   notes?: string;
   photos?: string[];
   order?: number;
+  startDate?: string;
+  endDate?: string;
+  etapas?: Etapa[];
+  partidas?: Partida[];
 }
+
+/* ---- Portal del cliente (lo edita el panel, lo ve el cliente) ---- */
+export const ETAPA_ESTADOS = [["done", "Terminada"], ["now", "En curso"], ["todo", "Por venir"]] as const;
+export type EtapaEstado = (typeof ETAPA_ESTADOS)[number][0];
+export interface Tarea { name: string; done: boolean }
+export interface Etapa { name: string; dates: string; status: EtapaEstado; description: string; photo: string; tasks: Tarea[] }
+export interface Partida { name: string; progress: number }
+export const PAGO_ESTADOS = [["pagado", "Pagado"], ["proximo", "Próximo"], ["programado", "Programado"]] as const;
+export type PagoEstado = (typeof PAGO_ESTADOS)[number][0];
+export interface Pago { concept: string; date: string; amount: number; status: PagoEstado }
+export const DOC_TONOS = [["ok", "Verde (listo)"], ["warn", "Ámbar (en proceso)"], ["ink", "Neutro (pendiente)"]] as const;
+export type DocTono = (typeof DOC_TONOS)[number][0];
+export interface Documento { name: string; detail: string; status: string; tone: DocTono; url: string }
 
 export interface Modelo {
   _id: string;
@@ -132,6 +149,8 @@ export interface Cliente {
   seller: string;
   status: ClienteEstado;
   notes: string;
+  payments: Pago[];
+  documents: Documento[];
   username: string | null;
   accessEnabled: boolean;
   lastLoginAt: string | null;

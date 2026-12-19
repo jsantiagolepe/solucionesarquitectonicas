@@ -5,6 +5,7 @@ import { borrarObra, guardarObra } from "@/app/(portal)/admin/actions";
 import { money, sobreEjercida } from "@/lib/panel/metricas";
 import { obraAForm, obraVacia, slugify, validarObra, type ObraForm } from "@/lib/panel/forms";
 import { OBRA_ETAPAS, type Obra } from "@/lib/panel/tipos";
+import { EtapasEditor, PartidasEditor } from "./PortalEditors";
 import Drawer from "./Drawer";
 import { Campo, Errores, Fotos, Radios } from "./campos";
 import { Foto, Vacio } from "./ui";
@@ -72,6 +73,9 @@ export default function ObrasBoard({ obras, nueva }: { obras: Obra[]; nueva: boo
   );
 }
 
+// Etapa del panel → posición en la plantilla de la línea de tiempo.
+const ETAPA_PLANTILLA: Record<Obra["stage"], number> = { Proyecto: 1, "Obra negra": 4, "Obra gris": 5, Acabados: 6, Entregada: 9 };
+
 function ObraEditor({ obra, orden, onClose }: { obra: Obra | null; orden: number; onClose: () => void }) {
   const [f, setF] = useState<ObraForm>(obra ? obraAForm(obra) : obraVacia(orden));
   const [errores, setErrores] = useState<string[]>([]);
@@ -115,6 +119,13 @@ function ObraEditor({ obra, orden, onClose }: { obra: Obra | null; orden: number
         <Campo label="Ubicación"><input value={f.location} onChange={(e) => set("location", e.target.value)} placeholder="Fraccionamiento, calle…" /></Campo>
         <Campo label="Notas"><textarea value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Campo>
         <Fotos value={f.photos} onChange={(v) => set("photos", v)} carpeta="obras" label="Fotos de la obra" />
+        <div className="pe-sep"><span className="mono">Portal del cliente</span><small>Lo que ve el cliente ligado a esta obra en /cliente</small></div>
+        <div className="fr">
+          <Campo label="Inicio de obra" hint="Para la “semana de obra”."><input type="date" value={f.startDate} onChange={(e) => set("startDate", e.target.value)} /></Campo>
+          <Campo label="Entrega estimada (fecha)" hint="Para los días restantes."><input type="date" value={f.endDate} onChange={(e) => set("endDate", e.target.value)} /></Campo>
+        </div>
+        <EtapasEditor value={f.etapas} onChange={(v) => set("etapas", v)} etapaActual={ETAPA_PLANTILLA[f.stage]} />
+        <PartidasEditor value={f.partidas} onChange={(v) => set("partidas", v)} />
         <Errores errores={errores} />
         {msg && <div className={msg.ok ? "okmsg" : "errs"}>{msg.text}</div>}
       </div>

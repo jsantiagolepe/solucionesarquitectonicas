@@ -78,7 +78,10 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] Acceso al portal: usuario y contraseña (bcrypt en el backend; la contraseña solo se ve al crearla), mensaje listo para copiar o mandar por WhatsApp, activar/desactivar, cambiar contraseña y quitar acceso. Al desactivar o cambiar, las sesiones abiertas del cliente se cierran
 - [x] `/login` → "Soy cliente" real (30 días de sesión, cookie httpOnly) y `/cliente` con SU obra: etapa, avance, entrega, residente, fotos y estado de cuenta. El backend solo le devuelve su contrato (sin presupuesto, gasto ni notas internas)
 - [x] La demo completa del portal quedó en `/cliente/demo`
-- [ ] Portal del cliente, siguiente paso: pagos uno por uno (con recibo), planos/documentos, bitácora de obra con fotos por fecha y avisos
+- [x] `/cliente` con el diseño de la propuesta (19 dic 2026): anillo de avance, etapa actual, semana de obra, entrega y días restantes, pagado; línea de tiempo de etapas con actividades; "Así va tu casa" por partida con fotos; pagos uno por uno con próximo pago; documentos con enlace
+- [x] Panel: en cada obra, fechas de inicio y entrega, etapas (con plantilla) y avance por partida; en cada cliente, pagos (lo abonado se calcula solo) y documentos
+- [ ] Portal, siguiente paso: planos con zoom, aprobación de acabados por el cliente, bitácora/mensajes, avisos (campana) y recibos de pago
+- [ ] Subir PDFs directo desde el panel (hoy los documentos llevan enlace de Drive/Dropbox)
 - [ ] Recuperar contraseña sin el estudio (hoy se la cambia el admin y se la manda por WhatsApp)
 
 **Parte 4 · Lo que sigue en el panel (hoy con datos de ejemplo)**

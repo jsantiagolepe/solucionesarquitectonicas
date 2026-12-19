@@ -9,6 +9,8 @@ import {
 } from "@/lib/panel/forms";
 import { corto, iniciales, money, suma } from "@/lib/panel/metricas";
 import { CLIENTE_ESTADOS, type Cliente, type Obra } from "@/lib/panel/tipos";
+import { sumaPagado } from "@/lib/panel/portal-forms";
+import { DocumentosEditor, PagosEditor } from "./PortalEditors";
 import Drawer from "./Drawer";
 import { Campo, Errores, Radios } from "./campos";
 import { Kpi, Vacio } from "./ui";
@@ -126,7 +128,8 @@ function ClienteEditor({ cliente, obras, contrato, aviso, onCreado, onClose }: {
   const [errores, setErrores] = useState<string[]>([]);
   const { pendiente, msg, correr } = useAccion();
   const set = <K extends keyof ClienteForm>(k: K, v: ClienteForm[K]) => setF((x) => ({ ...x, [k]: v }));
-  const saldo = Math.max(0, (Number(f.contractAmount.replace(/[^\d.]/g, "")) || 0) - (Number(f.paid.replace(/[^\d.]/g, "")) || 0));
+  const pagadoPagos = sumaPagado(f.payments.map((p) => ({ amount: Number(p.amount.replace(/[^\d.]/g, "")) || 0, status: p.status })));
+  const saldo = Math.max(0, (Number(f.contractAmount.replace(/[^\d.]/g, "")) || 0) - (f.payments.length ? pagadoPagos : Number(f.paid.replace(/[^\d.]/g, "")) || 0));
 
   function guardar() {
     const v = validarCliente(f);
@@ -173,11 +176,14 @@ function ClienteEditor({ cliente, obras, contrato, aviso, onCreado, onClose }: {
           </div>
           <div className="fr">
             <Campo label="Monto del contrato (MXN)"><input inputMode="numeric" value={f.contractAmount} onChange={(e) => set("contractAmount", e.target.value)} /></Campo>
-            <Campo label="Abonado (MXN)" hint={`Saldo: ${money(saldo)}`}><input inputMode="numeric" value={f.paid} onChange={(e) => set("paid", e.target.value)} /></Campo>
+            <Campo label="Abonado (MXN)" hint={f.payments.length ? "Se calcula de los pagos marcados como pagados." : `Saldo: ${money(saldo)}`}><input inputMode="numeric" value={f.payments.length ? String(pagadoPagos) : f.paid} onChange={(e) => set("paid", e.target.value)} disabled={f.payments.length > 0} /></Campo>
           </div>
           <Radios label="Estado" value={f.status} options={CLIENTE_ESTADOS} onChange={(v) => set("status", v)} />
           <Campo label="Notas internas" hint="El cliente no las ve."><textarea value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Campo>
         </section>
+        <div className="pe-sep"><span className="mono">Portal del cliente</span><small>Pagos y documentos que ve en /cliente</small></div>
+        <PagosEditor value={f.payments} onChange={(v) => set("payments", v)} total={Number(f.contractAmount.replace(/[^\d.]/g, "")) || 0} />
+        <DocumentosEditor value={f.documents} onChange={(v) => set("documents", v)} />
         <Errores errores={errores} />
         {msg ? <div className={msg.ok ? "okmsg" : "errs"}>{msg.text}</div> : aviso && <div className="okmsg">{aviso}</div>}
         {cliente ? <AccesoPortal cliente={cliente} /> : <p className="note">Guarda el cliente para darle usuario y contraseña del portal.</p>}

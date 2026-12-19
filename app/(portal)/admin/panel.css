@@ -391,3 +391,50 @@ table.t select{border:1px solid var(--line);border-radius:999px;padding:.35rem .
 .entrega-acts > a.wa:hover{background:#1fb457;border-color:#1fb457;color:#fff}
 .entrega-acts svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .entrega-acts .falta{align-self:center;font-size:.78rem;color:rgba(244,244,244,.5);padding:0 .4rem}
+
+/* Editores del portal del cliente (etapas, partidas, pagos, documentos) */
+.pe{display:grid;gap:1rem}
+.pe-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.pe-head h2{font-size:1.05rem;font-weight:400;letter-spacing:-.01em}
+.pe-head p{color:var(--mute);font-size:.82rem;margin-top:.25rem;line-height:1.4}
+.pe-acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.chip-btn.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip-btn:disabled{opacity:.4;pointer-events:none}
+.pe input,.pe select,.pe textarea{border:1px solid var(--line);background:var(--paper);padding:.55rem .7rem;font-size:.88rem;font-weight:300;border-radius:0;min-width:0;width:100%}
+.pe input:focus,.pe select:focus,.pe textarea:focus{outline:0;border-color:var(--ink);background:var(--white)}
+.pe input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--ink)}
+.pe input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--wood)}
+.pe .x{width:32px;height:32px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:var(--white);color:var(--mute);cursor:pointer;font-size:1rem;line-height:1}
+.pe .x:hover{color:var(--bad);border-color:var(--bad)}
+.pe-etapas{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.pe-etapas > li{border-bottom:1px solid var(--line)}
+.pe-sum{width:100%;display:grid;grid-template-columns:2.2rem 1fr auto auto 2.6rem 1.4rem;align-items:center;gap:.7rem;padding:.75rem .2rem;background:none;border:0;text-align:left;cursor:pointer;font:inherit}
+.pe-sum b{font-weight:400}
+.pe-sum small{color:var(--mute);font-size:.78rem}
+.pe-sum .n{color:var(--mute);font-size:.7rem}
+.pe-sum .car{font-size:1.1rem;color:var(--mute);text-align:center}
+.pe-etapas > li.on .pe-sum{color:var(--ink)}
+.pe-body{display:grid;gap:.9rem;padding:.4rem .2rem 1.2rem}
+.pe-tasks{list-style:none;padding:0;margin:0 0 .5rem;display:grid;gap:.4rem}
+.pe-tasks li{display:grid;grid-template-columns:18px 1fr 32px;gap:.6rem;align-items:center}
+.pe-rows{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.pe-rows li{display:grid;gap:.5rem;align-items:center}
+.pe-part{grid-template-columns:1.3fr 1fr 3rem 32px}
+.pe-pago{grid-template-columns:10rem 1fr 8.5rem 32px;padding-bottom:.6rem;border-bottom:1px dashed var(--line)}
+.pe-pago > input:first-child{grid-column:1/4}
+.pe-pago .x{grid-column:4;grid-row:1}
+.pe-doc{grid-template-columns:1.3fr 1.2fr .8fr 9rem 32px}
+.pe-doc .url{grid-column:1/5}
+.pe-doc .x{grid-column:5;grid-row:1}
+.pe-doc{padding-bottom:.6rem;border-bottom:1px dashed var(--line)}
+@media(max-width:700px){
+  .pe-sum{grid-template-columns:2rem 1fr auto 1.2rem}.pe-sum small{display:none}
+  .pe-pago,.pe-doc{grid-template-columns:1fr 1fr 32px}
+  .pe-pago > input:first-child,.pe-doc input:first-child{grid-column:1/3}
+  .pe-pago select{grid-column:1/3}
+  .pe-doc .url{grid-column:1/3}.pe-doc .x,.pe-pago .x{grid-column:3;grid-row:1}
+}
+.pe-sep{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1rem;padding-top:1.4rem;border-top:2px solid var(--ink)}
+.pe-sep .mono{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase}
+.pe-sep small{color:var(--mute);font-size:.8rem}
+.ff input:disabled{opacity:.7;cursor:not-allowed}
