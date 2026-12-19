@@ -64,6 +64,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
         <Kpi label="Obras sin oficial" value={activas.filter((o) => !asignadas.has(o._id)).length} sub="Nadie sube sus fotos" />
       </div>
 
+      <div className="of-cuerpo">
       {vista === "oficiales" ? (
         <>
           {oficiales.length === 0 ? (
@@ -133,6 +134,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
           )}
         </>
       )}
+      </div>
 
       {editando && (
         <OficialEditor key={editando} oficial={actual} obras={obras} avances={avances} onCreado={(id) => setEditando(id)} onClose={() => setEditando(null)} />

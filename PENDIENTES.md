@@ -84,7 +84,18 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Subir PDFs directo desde el panel (hoy los documentos llevan enlace de Drive/Dropbox)
 - [ ] Recuperar contraseña sin el estudio (hoy se la cambia el admin y se la manda por WhatsApp)
 
-**Parte 4 · Lo que sigue en el panel (hoy con datos de ejemplo)**
+**Parte 4 · Oficiales de obra y bitácora de fotos (hecho, 19 dic 2026)**
+- [x] Panel → Operación → **Oficiales** (arriba de Cuadrillas): alta, edición, baja, obras asignadas, acceso al portal (usuario y contraseña) y su actividad
+- [x] **Bitácora de fotos** en el mismo apartado: cada subida con la hora en que se tomó (EXIF de la foto o la fecha del archivo) y la hora en que se subió (la pone el servidor); avisa si una foto se subió días después o sin fecha; ocultar al cliente, quitar fotos, eliminar
+- [x] El **admin también puede subir fotos** (a nombre del estudio) cuando el oficial no pudo
+- [x] Portal de oficiales `/oficial` (pestaña "Oficial" en `/login`): sus obras, tomar foto con la cámara o elegir de la galería, comentario opcional; puede corregir su comentario el mismo día y borrar lo que subió por error en las 2 horas siguientes
+- [x] El cliente ve las fotos en "Así va tu casa" y en "Lo que pasó en tu obra" con semana de obra y hora; la página se actualiza sola cada 30 s y avisa cuando hay fotos nuevas
+- [x] Bitácora de ejemplo de Residencia Blanca (semanas 28 a 33) con fotos de detalle sacadas de las fotos reales de la obra
+- [ ] **App móvil de oficiales con GPS**: guardar dónde se tomó cada foto y mostrarla en un mapa (hoy las fotos se suben sin ubicación: el navegador la quita)
+- [ ] Recordatorio automático (WhatsApp/n8n) al oficial que no ha subido fotos en la semana
+- [ ] Al eliminar una obra, decidir qué pasa con su bitácora (hoy se conserva)
+
+**Parte 5 · Lo que sigue en el panel (hoy con datos de ejemplo)**
 - [ ] Embudo de ventas (prospectos) → el formulario de contacto guarda el prospecto
 - [ ] Comisiones por asesor y venta
 - [ ] Cuadrillas, proveedores y materiales (con precios y bodega)

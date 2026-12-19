@@ -491,3 +491,4 @@ table.t select{border:1px solid var(--line);border-radius:999px;padding:.35rem .
 .bt-err{color:var(--bad);font-size:.82rem;align-self:center}
 .bt-lb{position:fixed;inset:0;z-index:200;background:rgba(10,10,10,.94);display:grid;place-items:center;cursor:zoom-out}
 .bt-lb img{max-width:94vw;max-height:90vh}
+.of-cuerpo{margin-top:1.4rem}
