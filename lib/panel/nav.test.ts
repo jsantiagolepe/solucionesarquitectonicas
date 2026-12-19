@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { calcularMuro } from "./demo";
+import { NAV, navActivo } from "./nav";
+
+describe("menú del panel", () => {
+  it("primero el estudio, luego operación, casas en venta y configuración", () => {
+    expect(NAV.map((g) => g.label)).toEqual(["Estudio", "Operación", "Casas en venta", "Configuración"]);
+  });
+
+  it("obras (estudio) y casas en venta están separadas", () => {
+    const grupo = (href: string) => NAV.find((g) => g.items.some((i) => i.href === href))?.label;
+    expect(grupo("/admin/obras")).toBe("Estudio");
+    expect(grupo("/admin/casas")).toBe("Casas en venta");
+  });
+
+  it("marca la ruta más específica", () => {
+    expect(navActivo("/admin")).toBe("/admin");
+    expect(navActivo("/admin/casas")).toBe("/admin/casas");
+    expect(navActivo("/admin/casas/nueva")).toBe("/admin/casas/nueva");
+    expect(navActivo("/admin/casas/6ad03583e0b2b55e60e8184d")).toBe("/admin/casas");
+    expect(navActivo("/admin/buscar")).toBeNull();
+  });
+
+  it("hrefs únicos", () => {
+    const hrefs = NAV.flatMap((g) => g.items.map((i) => i.href));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+
+  it("calculadora de muro", () => {
+    const r = calcularMuro(120);
+    expect(r.piezas).toBe(1575);
+    expect(r.cemento).toBe(20);
+    expect(r.costo).toBeGreaterThan(0);
+    expect(calcularMuro(-5).piezas).toBe(0);
+  });
+});

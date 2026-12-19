@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import PanelShell from "@/components/panel/PanelShell";
+import { alertas } from "@/lib/panel/metricas";
+import { panelLista, requireAdmin } from "@/lib/panel/session";
+import type { Casa, Modelo, Obra } from "@/lib/panel/tipos";
+import "./panel.css";
+
+// Privado: no se indexa y cada título termina con el nombre del panel.
+export const metadata: Metadata = {
+  title: { default: "Panel · aP Soluciones", template: "%s · Panel aP Soluciones" },
+  robots: { index: false, follow: false },
+};
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // El backend valida la sesión; sin sesión válida esto manda a /login.
+  const user = await requireAdmin();
+  const [obras, modelos, casas] = await Promise.all([
+    panelLista<Obra>("/obras"),
+    panelLista<Modelo>("/modelos"),
+    panelLista<Casa>("/todas"),
+  ]);
+  const avisos = alertas(obras.datos, casas.datos, modelos.datos).length;
+  return (
+    <PanelShell
+      user={user}
+      conteos={{ obras: obras.datos.length, modelos: modelos.datos.length, casas: casas.datos.length }}
+      avisos={avisos}
+    >
+      {children}
+    </PanelShell>
+  );
+}

@@ -1,9 +1,26 @@
 import type { Metadata } from "next";
-import LoginDemo from "@/components/portal/LoginDemo";
+import { cookies } from "next/headers";
+import LoginView from "@/components/portal/LoginView";
+import { API_URL } from "@/lib/api";
+import { PANEL_COOKIE } from "@/lib/panel/session";
 import "./login.css";
 
 export const metadata: Metadata = { title: "Acceso · aP Soluciones en arquitectura e inmobiliaria" };
 
-export default function Page() {
-  return <LoginDemo />;
+// El ID de cliente de Google lo da el backend (la web no guarda configuración
+// de acceso). Si el backend no responde, el acceso de admin avisa.
+async function googleClientId(): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_URL}/auth/config`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { googleClientId?: string };
+    return typeof body.googleClientId === "string" && body.googleClientId.endsWith(".apps.googleusercontent.com") ? body.googleClientId : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+  const [clientId, sp, jar] = await Promise.all([googleClientId(), searchParams, cookies()]);
+  return <LoginView googleClientId={clientId} conSesion={jar.has(PANEL_COOKIE)} error={sp.e ?? null} />;
 }
