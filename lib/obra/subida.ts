@@ -55,14 +55,15 @@ export interface Progreso {
 export async function subirAvance(op: {
   obraId: string;
   comentario: string;
+  partida?: string;
   fotos: FotoPorSubir[];
-  crearAvance: (obraId: string, comentario: string) => Promise<Resultado>;
+  crearAvance: (obraId: string, comentario: string, partida: string) => Promise<Resultado>;
   rutaFoto: string;
   onProgreso?: (p: Progreso) => void;
   enviar?: typeof fetch;
 }): Promise<{ ok: boolean; avanceId?: string; subidas: number; errores: string[] }> {
   const enviar = op.enviar ?? fetch;
-  const abierto = await op.crearAvance(op.obraId, op.comentario);
+  const abierto = await op.crearAvance(op.obraId, op.comentario, op.partida || "General");
   if (!abierto.ok || !abierto.id) return { ok: false, subidas: 0, errores: [abierto.message || "No se pudo abrir el avance."] };
   const errores: string[] = [];
   let subidas = 0;

@@ -24,6 +24,7 @@ export interface ObraDeOficial {
   ultimaSubida?: string | null;
   fotosSemana?: number;
   startDate?: string;
+  partidas?: string[];
 }
 
 export interface MiPortalOficial {

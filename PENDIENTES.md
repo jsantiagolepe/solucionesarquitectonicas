@@ -171,3 +171,9 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 
 - [ ] Activar la verificación en dos pasos (2FA) en **Vercel**
 - [ ] Revisar quién tiene acceso al repositorio y a Vercel
+
+## Fotos por partida (dic 2026)
+- Cada subida de fotos lleva una partida (Albañilería, Carpintería…) o "General" si no se elige. El backend la valida contra las partidas de la obra; si no existe, queda en General.
+- Obras nuevas nacen con 10 partidas por defecto; en el editor de la obra se agregan o quitan.
+- Oficial y admin pueden corregir la partida de un registro. El cliente filtra la galería por partida y ve cuántas fotos tiene cada barra de "Así va tu casa".
+- En la Mac, después del `git pull`: `npm run soluciones:seed` en backColimaApp asigna partida a los avances de ejemplo.

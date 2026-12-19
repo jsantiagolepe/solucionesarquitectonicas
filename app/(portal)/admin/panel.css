@@ -509,3 +509,5 @@ table.t select{border:1px solid var(--line);border-radius:999px;padding:.35rem .
 .us-op input{accent-color:var(--ink)}
 .pill.super{color:var(--wood);border-color:rgba(169,116,79,.4)}
 @media(max-width:700px){.us-tipo{grid-template-columns:1fr 1fr}}
+.bt-partida{border:1px solid var(--line);border-radius:999px;background:var(--white);padding:.42rem .8rem;font:inherit;font-size:.8rem}
+.bt-meta .sa-tag{font-size:.72rem}

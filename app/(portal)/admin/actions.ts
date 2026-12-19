@@ -205,16 +205,17 @@ export async function quitarAccesoOficial(id: string): Promise<Resultado> {
 /* ---------------- Bitácora de fotos (admin) ---------------- */
 
 /** Abre un avance a nombre del admin; las fotos se suben después por /api/panel/avance-foto. */
-export async function crearAvanceAdmin(obraId: string, comentario: string): Promise<Resultado> {
+export async function crearAvanceAdmin(obraId: string, comentario: string, partida = "General"): Promise<Resultado> {
   if (!idOk(obraId)) return { ok: false, message: "Elige la obra." };
-  return mutar("/avances", "POST", { obraId, comentario: comentario.slice(0, 1000) });
+  return mutar("/avances", "POST", { obraId, comentario: comentario.slice(0, 1000), partida: partida.slice(0, 80) });
 }
 
-export async function actualizarAvance(id: string, cambios: { comentario?: string; visible?: boolean }): Promise<Resultado> {
+export async function actualizarAvance(id: string, cambios: { comentario?: string; visible?: boolean; partida?: string }): Promise<Resultado> {
   if (!idOk(id)) return invalido;
   const datos: Record<string, unknown> = {};
   if (typeof cambios.comentario === "string") datos.comentario = cambios.comentario.slice(0, 1000);
   if (typeof cambios.visible === "boolean") datos.visible = cambios.visible;
+  if (typeof cambios.partida === "string") datos.partida = cambios.partida.slice(0, 80);
   return con(false, mutar(`/avances/${id}`, "PATCH", datos));
 }
 

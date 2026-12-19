@@ -19,3 +19,13 @@ a.doc.link:hover b{text-decoration:underline;text-underline-offset:4px}
 .post .pics img{cursor:zoom-in}
 .mo-toma{display:block;margin-top:.6rem;color:var(--mute);font-size:.78rem}
 .log .reply{top:96px}
+/* Fotos por partida */
+.mo-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem}
+.mo-chips button{border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:999px;padding:.45rem .85rem;font:inherit;font-size:.8rem;cursor:pointer;opacity:.75;transition:.25s}
+.mo-chips button:hover{opacity:1}
+.mo-chips button.on{background:var(--wood);border-color:var(--wood);opacity:1;color:#fff}
+.bars li.con-fotos{cursor:pointer}
+.bars li.con-fotos:hover span:first-child{text-decoration:underline;text-underline-offset:4px}
+.bars li small{opacity:.55;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase}
+.bars li.sel span:first-child{color:var(--wood)}
+.mo-tag{display:inline-block;font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .55rem;border:1px solid rgba(169,116,79,.45);color:var(--wood);border-radius:999px;vertical-align:middle;margin-right:.3rem}

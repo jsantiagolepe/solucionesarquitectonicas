@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fechaFoto, fechaHora, firmaBitacora, fotosDe, relativo, semanaDeObra } from "@/lib/obra/bitacora";
+import { fechaFoto, fechaHora, firmaBitacora, fotosDe, fotosPorPartida, partidaDe, relativo, semanaDeObra } from "@/lib/obra/bitacora";
 import { LOGO_D } from "@/components/Logo";
 import { waLink } from "@/data/site";
 import type { MiObra } from "@/lib/portal/session";
@@ -41,10 +41,15 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
   // Galería: primero lo que suben los oficiales (lo más nuevo), luego las fotos de la obra.
   const avances = o?.avances ?? [];
   const deBitacora = fotosDe(avances);
-  const galeria = [
-    ...deBitacora.map(({ foto }) => ({ url: foto.url, cap: o ? `${semanaDeObra(fechaFoto(foto), o.startDate) ? `Sem ${semanaDeObra(fechaFoto(foto), o.startDate)} · ` : ""}${fechaHora(fechaFoto(foto))}` : "" })),
-    ...(o?.photos ?? []).map((url) => ({ url, cap: o?.title ?? "" })),
+  // Cada foto de la bitácora va con su partida (Albañilería, Carpintería… o General).
+  const [verPartida, setVerPartida] = useState("");
+  const porPartida = fotosPorPartida(avances);
+  const todas = [
+    ...deBitacora.map(({ foto, avance }) => ({ url: foto.url, partida: partidaDe(avance), cap: o ? `${partidaDe(avance)} · ${semanaDeObra(fechaFoto(foto), o.startDate) ? `Sem ${semanaDeObra(fechaFoto(foto), o.startDate)} · ` : ""}${fechaHora(fechaFoto(foto))}` : "" })),
+    ...(o?.photos ?? []).map((url) => ({ url, partida: "", cap: o?.title ?? "" })),
   ];
+  const galeria = verPartida ? todas.filter((f) => f.partida === verPartida) : todas;
+  const elegirPartida = (p: string) => { setVerPartida(p); setFoto(0); };
   const fotos = o?.photos ?? [];
   const pagos = resumenPagos(c.contractAmount, c.paid, c.payments);
   const sem = o ? semanas(o.startDate, o.endDate) : null;
@@ -210,12 +215,20 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
               {o.partidas.length > 0 && (
                 <ul className="bars" id="bars">
                   {o.partidas.map((p) => (
-                    <li key={p.name} className={p.progress < 100 ? "part" : ""}><span>{p.name}</span><b>{p.progress}%</b><span className="tr"><i data-v={p.progress / 100} /></span></li>
+                    <li key={p.name} className={`${p.progress < 100 ? "part" : ""}${porPartida.get(p.name) ? " con-fotos" : ""}${verPartida === p.name ? " sel" : ""}`} onClick={porPartida.get(p.name) ? () => elegirPartida(verPartida === p.name ? "" : p.name) : undefined}>
+                      <span>{p.name}{porPartida.get(p.name) ? <small className="mono"> · {porPartida.get(p.name)} fotos</small> : null}</span><b>{p.progress}%</b><span className="tr"><i data-v={p.progress / 100} /></span>
+                    </li>
                   ))}
                 </ul>
               )}
-              {galeria.length > 0 ? (
+              {todas.length > 0 ? (
                 <div>
+                  {porPartida.size > 0 && (
+                    <div className="mo-chips">
+                      <button type="button" className={!verPartida ? "on" : ""} onClick={() => elegirPartida("")}>Todas · {todas.length}</button>
+                      {[...porPartida].map(([p, n]) => <button key={p} type="button" className={verPartida === p ? "on" : ""} onClick={() => elegirPartida(p)}>{p} · {n}</button>)}
+                    </div>
+                  )}
                   <figure className="week" onClick={() => setLb(galeria[foto]?.url ?? null)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={galeria[foto]?.url} alt={`Foto ${foto + 1} de la obra`} />
@@ -319,7 +332,7 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
                       <span className="av">{a.autor.tipo === "admin" ? "aP" : iniciales(a.autor.nombre.replace(/^Arq\.?\s*/i, ""))}</span>
                       <div>
                         <header>
-                          <span><b>{a.autor.tipo === "admin" ? "aP Soluciones" : a.autor.nombre}</b> <span className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>{a.autor.tipo === "admin" ? "Estudio" : "Oficial de obra"}</span></span>
+                          <span><span className="mo-tag">{partidaDe(a)}</span> <b>{a.autor.tipo === "admin" ? "aP Soluciones" : a.autor.nombre}</b> <span className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>{a.autor.tipo === "admin" ? "Estudio" : "Oficial de obra"}</span></span>
                           <small>{sem ? `Sem ${sem} · ` : ""}{fechaHora(a.createdAt)}</small>
                         </header>
                         {a.comentario && <p>{a.comentario}</p>}

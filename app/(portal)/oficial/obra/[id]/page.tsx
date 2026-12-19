@@ -35,7 +35,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <section className="of-card">
           <h2>Fotos de hoy</h2>
           <SubirAvance
-            obras={[{ _id: obra._id, title: obra.title }]}
+            obras={[{ _id: obra._id, title: obra.title, partidas: obra.partidas ?? [] }]}
             obraInicial={obra._id}
             crearAvance={crearAvanceOficial}
             rutaFoto="/api/oficial/foto"
@@ -44,7 +44,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </section>
         <section className="of-sec">
           <h2>Bitácora de la obra <small className="mono">{avances.length} {avances.length === 1 ? "registro" : "registros"}</small></h2>
-          <BitacoraObra avances={avances} inicio={obra.startDate} />
+          <BitacoraObra avances={avances} inicio={obra.startDate} partidas={obra.partidas ?? []} />
         </section>
       </main>
     </>

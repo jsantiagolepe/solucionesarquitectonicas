@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LIMITE_FOTOS, antiguedad, subirAvance, tomaDe, type FotoPorSubir, type Progreso } from "@/lib/obra/subida";
+import { PARTIDA_GENERAL } from "@/lib/obra/bitacora";
 import type { Resultado } from "@/lib/panel/tipos";
 import "./subir-avance.css";
 
@@ -13,9 +14,10 @@ const hora = (d: Date) => d.toLocaleString("es-MX", { day: "numeric", month: "sh
 /** Tomar o elegir fotos de obra, ver cuándo se tomó cada una, comentar y subir.
     Lo usan el portal de oficiales y el panel (cuando el oficial no pudo). */
 export default function SubirAvance({ obras, obraInicial, crearAvance, rutaFoto, nota }: {
-  obras: { _id: string; title: string }[];
+  /** `partidas`: las de la obra (Albañilería, Carpintería…); siempre se agrega "General". */
+  obras: { _id: string; title: string; partidas?: string[] }[];
   obraInicial?: string;
-  crearAvance: (obraId: string, comentario: string) => Promise<Resultado>;
+  crearAvance: (obraId: string, comentario: string, partida: string) => Promise<Resultado>;
   rutaFoto: string;
   nota?: string;
 }) {
@@ -23,6 +25,8 @@ export default function SubirAvance({ obras, obraInicial, crearAvance, rutaFoto,
   const [obraId, setObraId] = useState(obraInicial ?? (obras.length === 1 ? obras[0]._id : ""));
   const [fotos, setFotos] = useState<Vista[]>([]);
   const [comentario, setComentario] = useState("");
+  const [partida, setPartida] = useState(PARTIDA_GENERAL);
+  const partidas = [PARTIDA_GENERAL, ...(obras.find((o) => o._id === obraId)?.partidas ?? []).filter((p) => p !== PARTIDA_GENERAL)];
   const [progreso, setProgreso] = useState<Progreso | null>(null);
   const [resultado, setResultado] = useState<{ ok: boolean; texto: string; errores: string[] } | null>(null);
   const camara = useRef<HTMLInputElement>(null);
@@ -62,17 +66,18 @@ export default function SubirAvance({ obras, obraInicial, crearAvance, rutaFoto,
     if (!fotos.length && !comentario.trim()) { setResultado({ ok: false, texto: "Agrega al menos una foto o un comentario.", errores: [] }); return; }
     setResultado(null);
     setProgreso({ hechas: 0, total: fotos.length, errores: [] });
-    const r = await subirAvance({ obraId, comentario: comentario.trim(), fotos, crearAvance, rutaFoto, onProgreso: setProgreso });
+    const r = await subirAvance({ obraId, comentario: comentario.trim(), partida, fotos, crearAvance, rutaFoto, onProgreso: setProgreso });
     setProgreso(null);
     if (r.subidas > 0 || (r.ok && !fotos.length)) {
       fotos.forEach((f) => URL.revokeObjectURL(f.preview));
       setFotos([]);
       setComentario("");
+      setPartida(PARTIDA_GENERAL);
       router.refresh();
     }
     setResultado(
       r.ok
-        ? { ok: true, texto: fotos.length ? `Listo: ${r.subidas} ${r.subidas === 1 ? "foto subida" : "fotos subidas"}. El cliente ya las ve en su portal.` : "Listo: comentario publicado.", errores: [] }
+        ? { ok: true, texto: fotos.length ? `Listo: ${r.subidas} ${r.subidas === 1 ? "foto subida" : "fotos subidas"} a ${partida}. El cliente ya las ve en su portal.` : `Listo: comentario publicado en ${partida}.`, errores: [] }
         : { ok: false, texto: r.subidas ? `Se subieron ${r.subidas} de ${fotos.length}. Vuelve a intentar con las que faltan.` : "No se pudo subir.", errores: r.errores },
     );
   }
@@ -85,7 +90,7 @@ export default function SubirAvance({ obras, obraInicial, crearAvance, rutaFoto,
       {obras.length > 1 && !obraInicial && (
         <label className="sa-obra">
           <span className="mono">Obra</span>
-          <select value={obraId} onChange={(e) => setObraId(e.target.value)} disabled={subiendo}>
+          <select value={obraId} onChange={(e) => { setObraId(e.target.value); setPartida(PARTIDA_GENERAL); }} disabled={subiendo}>
             <option value="">Elige la obra…</option>
             {obras.map((o) => <option key={o._id} value={o._id}>{o.title}</option>)}
           </select>
@@ -123,6 +128,17 @@ export default function SubirAvance({ obras, obraInicial, crearAvance, rutaFoto,
         </ul>
       )}
       {viejas > 0 && <p className="sa-aviso">{viejas === 1 ? "Una foto no se tomó" : `${viejas} fotos no se tomaron`} al momento. Se sube igual, pero en la bitácora se verá la fecha real en que se tomó.</p>}
+
+      {obraId && (
+        <div className="sa-partida">
+          <span className="mono">¿De qué son las fotos?</span>
+          <div className="sa-chips" role="radiogroup" aria-label="Partida">
+            {partidas.map((p) => (
+              <button key={p} type="button" role="radio" aria-checked={partida === p} className={partida === p ? "on" : ""} onClick={() => setPartida(p)} disabled={subiendo}>{p}</button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <label className="sa-com">
         <span className="mono">Comentario (opcional)</span>

@@ -6,7 +6,7 @@ import {
   guardarOficial, quitarAccesoOficial, quitarFotoAvance,
 } from "@/app/(portal)/admin/actions";
 import SubirAvance from "@/components/obra/SubirAvance";
-import { brecha, fechaHora, fotosRecientes, relativo } from "@/lib/obra/bitacora";
+import { PARTIDA_GENERAL, brecha, fechaHora, fotosRecientes, partidaDe, partidasDeObra, relativo } from "@/lib/obra/bitacora";
 import { mensajeAccesoOficial, oficialAForm, oficialVacio, validarOficial, type OficialForm } from "@/lib/panel/forms";
 import { iniciales } from "@/lib/panel/metricas";
 import type { Avance, Obra, Oficial, UsuarioPanel } from "@/lib/panel/tipos";
@@ -27,6 +27,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
   const [subiendo, setSubiendo] = useState(false);
   const [filtroObra, setFiltroObra] = useState("");
   const [filtroAutor, setFiltroAutor] = useState("");
+  const [filtroPartida, setFiltroPartida] = useState("");
   const [ahora] = useState(() => Date.now());
 
   const obraDe = useMemo(() => new Map(obras.map((o) => [o._id, o])), [obras]);
@@ -37,7 +38,8 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
   const oficialDeObra = (id: string) => oficiales.filter((o) => o.active && o.obraIds.includes(id)).map((o) => o.name);
   const actual = editando && editando !== "nuevo" ? oficiales.find((o) => o._id === editando) ?? null : null;
 
-  const lista = avances.filter((a) => (!filtroObra || a.obraId === filtroObra) && (!filtroAutor || (filtroAutor === "admin" ? a.autor.tipo === "admin" : a.autor.id === filtroAutor)));
+  const lista = avances.filter((a) => (!filtroObra || a.obraId === filtroObra) && (!filtroAutor || (filtroAutor === "admin" ? a.autor.tipo === "admin" : a.autor.id === filtroAutor)) && (!filtroPartida || partidaDe(a) === filtroPartida));
+  const partidasFiltro = [PARTIDA_GENERAL, ...new Set(filtroObra ? partidasDeObra(obraDe.get(filtroObra)) : avances.map(partidaDe).filter((p) => p !== PARTIDA_GENERAL))];
 
   return (
     <>
@@ -115,7 +117,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
       ) : (
         <>
           <div className="bt-filtros">
-            <select value={filtroObra} onChange={(e) => setFiltroObra(e.target.value)} aria-label="Filtrar por obra">
+            <select value={filtroObra} onChange={(e) => { setFiltroObra(e.target.value); setFiltroPartida(""); }} aria-label="Filtrar por obra">
               <option value="">Todas las obras</option>
               {obras.map((o) => <option key={o._id} value={o._id}>{o.title}</option>)}
             </select>
@@ -123,6 +125,10 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
               <option value="">Todos</option>
               {oficiales.map((o) => <option key={o._id} value={o._id}>{o.name}</option>)}
               <option value="admin">El estudio (panel)</option>
+            </select>
+            <select value={filtroPartida} onChange={(e) => setFiltroPartida(e.target.value)} aria-label="Filtrar por partida">
+              <option value="">Todas las partidas</option>
+              {partidasFiltro.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
             <span className="mono">{lista.length} {lista.length === 1 ? "registro" : "registros"}</span>
           </div>
@@ -144,7 +150,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
         <Drawer title="Subir fotos de avance" onClose={() => setSubiendo(false)}>
           <div className="body">
             <p className="note">Se registran a nombre del estudio. Úsalo cuando el oficial no pudo subirlas; la fecha de toma se lee de cada foto.</p>
-            <SubirAvance key={filtroObra} obras={obras.filter((o) => o.stage !== "Entregada")} obraInicial={filtroObra || undefined} crearAvance={crearAvanceAdmin} rutaFoto="/api/panel/avance-foto" />
+            <SubirAvance key={filtroObra} obras={obras.filter((o) => o.stage !== "Entregada").map((o) => ({ _id: o._id, title: o.title, partidas: partidasDeObra(o) }))} obraInicial={filtroObra || undefined} crearAvance={crearAvanceAdmin} rutaFoto="/api/panel/avance-foto" />
           </div>
         </Drawer>
       )}
@@ -164,6 +170,7 @@ function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
           <span>{a.autor.nombre || "—"} · {a.autor.tipo === "admin" ? "Estudio" : "Oficial"}</span>
         </div>
         <div className="bt-meta">
+          <span className="sa-tag">{partidaDe(a)}</span>
           {oculto && <span className="pill warn">Oculto al cliente</span>}
           <span className="mono">{fechaHora(a.createdAt)}</span>
         </div>
@@ -192,6 +199,9 @@ function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
       )}
       <footer className="chips">
         <button className="chip-btn" disabled={pendiente} onClick={() => { const c = prompt("Comentario", a.comentario); if (c !== null) correr(() => actualizarAvance(a._id, { comentario: c })); }}>Editar comentario</button>
+        <select className="bt-partida" value={partidaDe(a)} disabled={pendiente} onChange={(e) => correr(() => actualizarAvance(a._id, { partida: e.target.value }))} aria-label="Partida de las fotos">
+          {[PARTIDA_GENERAL, ...partidasDeObra(obra)].filter((p, i, xs) => xs.indexOf(p) === i).map((p) => <option key={p} value={p}>{p}</option>)}
+        </select>
         <button className="chip-btn" disabled={pendiente} onClick={() => correr(() => actualizarAvance(a._id, { visible: oculto }))}>{oculto ? "Mostrar al cliente" : "Ocultar al cliente"}</button>
         <button className="chip-btn bad" disabled={pendiente} onClick={() => confirm("¿Eliminar este registro y sus fotos? No se puede deshacer.") && correr(() => borrarAvance(a._id))}>Eliminar</button>
         {msg && !msg.ok && <span className="bt-err">{msg.text}</span>}

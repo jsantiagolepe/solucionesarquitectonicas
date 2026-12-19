@@ -31,9 +31,17 @@ async function llamar(path: string, method: "POST" | "PATCH" | "DELETE", body?: 
 }
 
 /** Abre un avance (las fotos se suben después por /api/oficial/foto). */
-export async function crearAvanceOficial(obraId: string, comentario: string): Promise<Resultado> {
+export async function crearAvanceOficial(obraId: string, comentario: string, partida = "General"): Promise<Resultado> {
   if (!idOk(obraId)) return { ok: false, message: "Obra no válida." };
-  return llamar("/avances", "POST", { obraId, comentario: comentario.slice(0, 1000) });
+  return llamar("/avances", "POST", { obraId, comentario: comentario.slice(0, 1000), partida: partida.slice(0, 80) });
+}
+
+/** Corregir de qué partida son las fotos (mismo plazo que el comentario). */
+export async function cambiarPartidaOficial(id: string, partida: string): Promise<Resultado> {
+  if (!idOk(id)) return { ok: false, message: "Registro no válido." };
+  const r = await llamar(`/avances/${id}`, "PATCH", { partida: partida.slice(0, 80) });
+  if (r.ok) revalidatePath("/oficial", "layout");
+  return r;
 }
 
 export async function editarComentarioOficial(id: string, comentario: string): Promise<Resultado> {

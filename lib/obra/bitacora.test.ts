@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Avance } from "@/lib/panel/tipos";
 import { brecha, fechaHora, fotosDe, fotosRecientes, relativo, semanaDeObra } from "./bitacora";
+import { fotosPorPartida, partidaDe, partidasDeObra } from "./bitacora";
 import { antiguedad, subirAvance, tomaDe } from "./subida";
 
 const ahora = new Date("2026-12-19T18:00:00Z").getTime();
@@ -65,5 +66,23 @@ describe("subida de fotos", () => {
     expect(r).toEqual({ ok: true, avanceId: "av", subidas: 0, errores: [] });
     r = await subirAvance({ obraId: "o", comentario: "", fotos: [], crearAvance: async () => ({ ok: false, message: "Esta obra no está asignada a tu cuenta." }), rutaFoto: "/x", enviar: enviar as typeof fetch });
     expect(r).toEqual({ ok: false, subidas: 0, errores: ["Esta obra no está asignada a tu cuenta."] });
+  });
+});
+
+describe("partidas de la bitácora", () => {
+  const av = (partida: string | undefined, n: number) => ({ _id: Math.random().toString(), obraId: "o", comentario: "", partida, fotos: Array.from({ length: n }, (_, i) => ({ url: `u${i}`, tomadaEn: null, origen: "desconocido", subidaEn: null })), createdAt: null, autor: { tipo: "oficial", id: "x", nombre: "" } }) as never;
+  it("sin partida cuenta como General", () => {
+    expect(partidaDe({})).toBe("General");
+    expect(partidaDe({ partida: "Carpintería" })).toBe("Carpintería");
+  });
+  it("una obra sin partidas usa las de siempre", () => {
+    expect(partidasDeObra({ partidas: [] })).toContain("Albañilería");
+    expect(partidasDeObra({ partidas: [{ name: "Alberca" }] })).toEqual(["Alberca"]);
+  });
+  it("cuenta fotos por partida e ignora comentarios sin fotos", () => {
+    const m = fotosPorPartida([av("Albañilería", 2), av(undefined, 1), av("Albañilería", 1), av("Pintura", 0)]);
+    expect(m.get("Albañilería")).toBe(3);
+    expect(m.get("General")).toBe(1);
+    expect(m.has("Pintura")).toBe(false);
   });
 });

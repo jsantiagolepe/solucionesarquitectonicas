@@ -175,6 +175,7 @@ export interface Avance {
   _id: string;
   autor: { tipo: "oficial" | "admin"; nombre: string; id?: string };
   comentario: string;
+  partida?: string; // partida de la obra ("Albañilería"…) o "General"
   fotos: FotoAvance[];
   createdAt: string | null;
   obraId?: string;

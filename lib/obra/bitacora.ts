@@ -1,6 +1,22 @@
 /* Cálculos de la bitácora de fotos (sin React, para probarlos). */
 
+import { PLANTILLA_PARTIDAS } from "@/lib/panel/portal-forms";
 import type { Avance, FotoAvance } from "@/lib/panel/tipos";
+
+export const PARTIDA_GENERAL = "General";
+
+/** Partidas de una obra (las de siempre si todavía no tiene): igual que el backend. */
+export const partidasDeObra = (obra: { partidas?: { name: string }[] } | null | undefined): string[] =>
+  obra?.partidas?.length ? obra.partidas.map((p) => p.name) : PLANTILLA_PARTIDAS;
+
+export const partidaDe = (a: Pick<Avance, "partida">) => a.partida || PARTIDA_GENERAL;
+
+/** Fotos por partida (para "Así va tu casa"). */
+export function fotosPorPartida(avances: Avance[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const a of avances) if (a.fotos.length) m.set(partidaDe(a), (m.get(partidaDe(a)) ?? 0) + a.fotos.length);
+  return m;
+}
 
 const DIA = 864e5;
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];

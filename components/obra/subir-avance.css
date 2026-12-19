@@ -30,3 +30,10 @@
 .sa-err ul{margin:.4rem 0 0 1rem}
 .sa-subir{justify-content:center;width:100%;border:0;cursor:pointer;font:inherit;font-weight:500}
 .sa-subir:disabled{opacity:.45;cursor:not-allowed}
+.sa-partida{display:grid;gap:.5rem}
+.sa-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.sa-chips button{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:.55rem .95rem;font:inherit;font-size:.88rem;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.sa-chips button:first-child{border-style:dashed}
+.sa-chips button.on{background:var(--wood);border-color:var(--wood);color:#fff}
+.sa-chips button:disabled{opacity:.5}
+.sa-tag{display:inline-block;font-size:.72rem;padding:.18rem .6rem;border-radius:999px;border:1px solid rgba(169,116,79,.45);color:var(--wood);white-space:nowrap}

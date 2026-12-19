@@ -4,7 +4,7 @@
 
 import type { Casa, Cliente, ClienteEstado, Modelo, Obra, ObraEtapa, Oficial, Proyecto, SaleStatus } from "./tipos";
 import {
-  FECHA_OK, pagoAForm, partidaAForm, sumaPagado, validarDocumentos, validarEtapas, validarPagos, validarPartidas,
+  FECHA_OK, PLANTILLA_PARTIDAS, pagoAForm, partidaAForm, sumaPagado, validarDocumentos, validarEtapas, validarPagos, validarPartidas,
   type DocumentoForm, type EtapaForm, type PagoForm, type PartidaForm,
 } from "./portal-forms";
 
@@ -155,7 +155,8 @@ export interface ObraForm {
 export const obraVacia = (orden: number): ObraForm => ({
   title: "", slug: "", client: "", contract: "", stage: "Proyecto", progress: "0", budget: "", spent: "",
   resident: "", delivery: "", location: "", notes: "", photos: [], order: String(orden),
-  startDate: "", endDate: "", etapas: [], partidas: [],
+  // Toda obra nueva nace con las partidas de siempre; se agregan o quitan después.
+  startDate: "", endDate: "", etapas: [], partidas: PLANTILLA_PARTIDAS.map((name) => ({ name, progress: "0" })),
 });
 
 export const obraAForm = (o: Obra): ObraForm => ({
