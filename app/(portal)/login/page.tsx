@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import LoginView from "@/components/portal/LoginView";
 import { API_URL } from "@/lib/api";
 import { PANEL_COOKIE } from "@/lib/panel/session";
+import { CLIENTE_COOKIE } from "@/lib/portal/session";
 import "./login.css";
 
 export const metadata: Metadata = { title: "Acceso · aP Soluciones en arquitectura e inmobiliaria" };
@@ -22,5 +23,5 @@ async function googleClientId(): Promise<string | null> {
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const [clientId, sp, jar] = await Promise.all([googleClientId(), searchParams, cookies()]);
-  return <LoginView googleClientId={clientId} conSesion={jar.has(PANEL_COOKIE)} error={sp.e ?? null} />;
+  return <LoginView googleClientId={clientId} conSesion={jar.has(PANEL_COOKIE)} conCliente={jar.has(CLIENTE_COOKIE)} error={sp.e ?? null} />;
 }

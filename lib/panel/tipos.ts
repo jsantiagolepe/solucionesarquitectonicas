@@ -113,6 +113,31 @@ export interface Colonia {
   geoVerified?: boolean;
 }
 
+export const CLIENTE_ESTADOS = ["En obra", "Atrasado", "Entregado"] as const;
+export type ClienteEstado = (typeof CLIENTE_ESTADOS)[number];
+
+export interface Cliente {
+  _id: string;
+  name: string;
+  contract: string;
+  email: string;
+  phone: string;
+  address: string;
+  rfc: string;
+  obraId: string | null;
+  modelo: string;
+  contractAmount: number;
+  paid: number;
+  balance: number;
+  seller: string;
+  status: ClienteEstado;
+  notes: string;
+  username: string | null;
+  accessEnabled: boolean;
+  lastLoginAt: string | null;
+  createdAt: string | null;
+}
+
 /** Respuesta de las mutaciones del backend y de las acciones del panel. */
 export interface Resultado {
   ok: boolean;

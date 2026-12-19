@@ -39,6 +39,7 @@ button{background:none;border:0;cursor:pointer}
 .pill.warn{color:var(--warn);border-color:rgba(184,135,58,.35)}
 .pill.bad{color:var(--bad);border-color:rgba(169,74,63,.3)}
 .pill.ink{color:var(--ink)}
+.pill.off{color:var(--mute)}
 .demo-tag{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;opacity:.5}
 .rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--out),transform 1s var(--out)}
 .rv.in{opacity:1;transform:none}

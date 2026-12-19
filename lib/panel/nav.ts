@@ -11,7 +11,7 @@ export interface NavItem {
   href: string;
   label: string;
   icon: IconName;
-  count?: "obras" | "modelos" | "casas";
+  count?: "obras" | "modelos" | "casas" | "clientes";
   demo?: boolean;
   pronto?: boolean;
 }
@@ -28,7 +28,7 @@ export const NAV: NavGroup[] = [
       { href: "/admin", label: "Tablero", icon: "tablero" },
       { href: "/admin/obras", label: "Obras", icon: "obras", count: "obras" },
       { href: "/admin/modelos", label: "Modelos", icon: "modelos", count: "modelos" },
-      { href: "/admin/clientes", label: "Clientes", icon: "clientes", demo: true },
+      { href: "/admin/clientes", label: "Clientes", icon: "clientes", count: "clientes" },
     ],
   },
   {

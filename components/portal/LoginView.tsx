@@ -17,6 +17,7 @@ const TXT: Record<Modo, { v: [string, string]; h: [string, string]; p: string }>
 const ERRORES: Record<string, string> = {
   sesion: "Tu sesión terminó. Vuelve a entrar con Google.",
   acceso: "Tu cuenta ya no tiene acceso al panel.",
+  cliente: "Tu sesión terminó o tu acceso cambió. Vuelve a entrar con tu usuario y contraseña.",
 };
 
 declare global {
@@ -33,20 +34,24 @@ function Logo({ className, draw }: { className?: string; draw?: boolean }) {
   );
 }
 
-/** /login: "Soy cliente" (todavía demo) y "Administrador" con Google. El
-    backend verifica la cuenta y da la sesión; esta página no decide nada. */
-export default function LoginView({ googleClientId, conSesion, error }: { googleClientId: string | null; conSesion: boolean; error: string | null }) {
+/** /login: "Soy cliente" (usuario y contraseña que da el estudio) y
+    "Administrador" con Google. El backend verifica y da la sesión; esta página
+    no decide nada. */
+export default function LoginView({ googleClientId, conSesion, conCliente, error }: { googleClientId: string | null; conSesion: boolean; conCliente: boolean; error: string | null }) {
   const [modo, setModo] = useState<Modo>("cliente");
   const [idx, setIdx] = useState(0);
   const [go, setGo] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [gsiListo, setGsiListo] = useState(false);
-  const [msg, setMsg] = useState<string | null>(error ? ERRORES[error] ?? null : null);
+  const [msg, setMsg] = useState<string | null>(error && error !== "cliente" ? ERRORES[error] ?? null : null);
   const [enviando, setEnviando] = useState(false);
+  const [cMsg, setCMsg] = useState<string | null>(error === "cliente" ? ERRORES.cliente : null);
+  const [cEnviando, setCEnviando] = useState(false);
+  const [verPass, setVerPass] = useState(false);
   const btn = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (location.hash === "#admin" || error) setModo("admin");
+    if (location.hash === "#admin" || (error && error !== "cliente")) setModo("admin");
   }, [error]);
   useEffect(() => {
     setIdx(0);
@@ -79,10 +84,24 @@ export default function LoginView({ googleClientId, conSesion, error }: { google
     window.google.accounts.id.renderButton(btn.current, { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", logo_alignment: "left", width: Math.min(380, btn.current.offsetWidth || 340), locale: "es-419" });
   }, [gsiListo, modo, googleClientId, entrar]);
 
-  const demo = (e: React.FormEvent) => {
+  const entrarCliente = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setGo("Abriendo tu obra…");
-    setTimeout(() => { location.href = "/cliente"; }, 2500);
+    const fd = new FormData(e.currentTarget);
+    const username = String(fd.get("username") ?? "").trim().toLowerCase();
+    const password = String(fd.get("password") ?? "");
+    if (!username || !password) { setCMsg("Escribe tu usuario y tu contraseña."); return; }
+    setCEnviando(true);
+    setCMsg(null);
+    try {
+      const res = await fetch("/api/cliente/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username, password }) });
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
+      if (!res.ok || !body.ok) throw new Error(body.message || "No se pudo iniciar sesión.");
+      setGo("Abriendo tu obra…");
+      setTimeout(() => { location.href = "/cliente"; }, 1200);
+    } catch (err) {
+      setCMsg((err as Error).message);
+      setCEnviando(false);
+    }
   };
 
   const t = TXT[modo];
@@ -130,14 +149,16 @@ export default function LoginView({ googleClientId, conSesion, error }: { google
               </button>
             </div>
             <div className="forms">
-              <form className={modo === "cliente" ? "" : "off left"} onSubmit={demo}>
-                <div className="field"><label className="mono" htmlFor="c1">Número de contrato <span>AP-####</span></label><input id="c1" defaultValue="AP-2026-014" autoComplete="off" /></div>
-                <div className="field"><label className="mono" htmlFor="c2">Contraseña</label><input id="c2" type="password" defaultValue="residencia2026" autoComplete="off" /></div>
+              <form className={modo === "cliente" ? "" : "off left"} onSubmit={entrarCliente} noValidate>
+                {conCliente && <div className="g-wrap"><div className="g-ok"><span>Ya tienes una sesión abierta.</span><a href="/cliente">Ver mi obra →</a></div></div>}
+                <div className="field"><label className="mono" htmlFor="c1">Usuario</label><input id="c1" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="El que te dio el estudio" /></div>
+                <div className="field"><label className="mono" htmlFor="c2">Contraseña <button type="button" className="ver" onClick={() => setVerPass((v) => !v)}>{verPass ? "Ocultar" : "Mostrar"}</button></label><input id="c2" name="password" type={verPass ? "text" : "password"} autoComplete="current-password" /></div>
+                {cMsg && <div className="g-wrap"><div className="g-err" role="alert">{cMsg}</div></div>}
                 <div className="row">
-                  <label className="check"><input type="checkbox" defaultChecked /> Recordarme</label>
-                  <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); setToast("Te enviaremos un enlace por WhatsApp (demo)"); setTimeout(() => setToast(null), 2400); }}>¿Olvidaste tu contraseña?</a>
+                  <span className="check" style={{ opacity: 0.7 }}>Sesión de 30 días en este navegador</span>
+                  <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); setToast("Pídele al estudio una contraseña nueva por WhatsApp"); setTimeout(() => setToast(null), 2800); }}>¿Olvidaste tu contraseña?</a>
                 </div>
-                <button className="btn submit" type="submit">Entrar a mi obra <i>→</i></button>
+                <button className="btn submit" type="submit" disabled={cEnviando}>{cEnviando ? "Verificando…" : "Entrar a mi obra"} <i>→</i></button>
               </form>
               <form className={modo === "admin" ? "" : "off"} onSubmit={(e) => e.preventDefault()}>
                 <div className="g-wrap">
@@ -158,7 +179,7 @@ export default function LoginView({ googleClientId, conSesion, error }: { google
             <div className="hint">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ flexShrink: 0, marginTop: 2 }}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16v.5" /></svg>
               {modo === "cliente"
-                ? <span><b>Portal del cliente en modo presentación.</b> Los datos ya vienen llenos: solo presiona el botón.</span>
+                ? <span><b>Portal del cliente.</b> Tu usuario y contraseña te los da el estudio. ¿Solo quieres conocerlo? <a href="/cliente/demo" style={{ textDecoration: "underline" }}>Ve la demostración</a>.</span>
                 : <span><b>Acceso real.</b> Solo administradores del estudio. La sesión dura 7 días en este navegador.</span>}
             </div>
           </div>

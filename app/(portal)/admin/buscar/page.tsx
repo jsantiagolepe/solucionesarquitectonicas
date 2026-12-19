@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Foto, PageHead } from "@/components/panel/ui";
-import { CLIENTES } from "@/lib/panel/demo";
 import { money } from "@/lib/panel/metricas";
 import { panelLista } from "@/lib/panel/session";
-import { ESTADO_CASA, type Casa, type Modelo, type Obra, type Proyecto } from "@/lib/panel/tipos";
+import { ESTADO_CASA, type Casa, type Cliente, type Modelo, type Obra, type Proyecto } from "@/lib/panel/tipos";
 
 export const metadata = { title: "Buscar" };
 
@@ -12,8 +11,8 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim();
   const t = norm(q);
-  const [casas, obras, modelos, proyectos] = await Promise.all([
-    panelLista<Casa>("/todas"), panelLista<Obra>("/obras"), panelLista<Modelo>("/modelos"), panelLista<Proyecto>("/proyectos/todos"),
+  const [casas, obras, modelos, proyectos, clientes] = await Promise.all([
+    panelLista<Casa>("/todas"), panelLista<Obra>("/obras"), panelLista<Modelo>("/modelos"), panelLista<Proyecto>("/proyectos/todos"), panelLista<Cliente>("/clientes"),
   ]);
   const hay = (...campos: (string | undefined)[]) => t.length > 0 && norm(campos.filter(Boolean).join(" ")).includes(t);
   const r = [
@@ -21,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     ...obras.datos.filter((o) => hay(o.title, o.client, o.contract, o.resident)).map((o) => ({ k: `o${o._id}`, href: "/admin/obras", img: o.photos?.[0], t: o.title, s: `Obra · ${o.client ?? ""} · ${o.stage}`, d: `${o.progress}%` })),
     ...modelos.datos.filter((m) => hay(m.title)).map((m) => ({ k: `m${m._id}`, href: "/admin/modelos", img: m.photos?.[0], t: m.title, s: "Modelo del catálogo", d: money(m.price) })),
     ...proyectos.datos.filter((p) => hay(p.title, p.tag)).map((p) => ({ k: `p${p._id}`, href: "/admin/portafolio", img: p.photos?.[0], t: p.title, s: `Proyecto de la página · ${p.category}`, d: "" })),
-    ...CLIENTES.filter((c) => hay(c.nombre, c.contrato, c.modelo)).map((c) => ({ k: `cl${c.contrato}`, href: "/admin/clientes", img: undefined, t: c.nombre, s: `Cliente de obra (ejemplo) · ${c.contrato}`, d: c.estado })),
+    ...clientes.datos.filter((c) => hay(c.name, c.contract, c.modelo, c.email, c.phone, c.username ?? "")).map((c) => ({ k: `cl${c._id}`, href: "/admin/clientes", img: undefined, t: c.name, s: `Cliente de obra · ${c.contract}`, d: c.status })),
   ];
   return (
     <section className="view">

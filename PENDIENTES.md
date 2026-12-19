@@ -72,13 +72,20 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] **Publicar la app de Google** (salir de "Prueba"): pide página de inicio, política de privacidad y términos → crear `/privacidad` y `/terminos` y llenar "Información de la marca"
 - [ ] Cuando se use el dominio .com: agregarlo como origen autorizado del cliente web en Google Cloud
 
-**Parte 3 · Lo que sigue en el panel (hoy con datos de ejemplo)**
-- [ ] Clientes de obra (contratos, saldos, vendedor) → colección `clientes` y liga con obras
+**Parte 3 · Clientes de obra y portal del cliente (hecho, 19 dic 2026)**
+- [x] Colección `clientes` (contrato único, datos, obra ligada, monto, abonado, vendedor, estado, notas internas) con los 7 clientes de la demo en el seed
+- [x] Panel → Clientes: crear, editar, borrar, buscar y filtrar; KPIs (activos, por cobrar, con acceso, atrasados)
+- [x] Acceso al portal: usuario y contraseña (bcrypt en el backend; la contraseña solo se ve al crearla), mensaje listo para copiar o mandar por WhatsApp, activar/desactivar, cambiar contraseña y quitar acceso. Al desactivar o cambiar, las sesiones abiertas del cliente se cierran
+- [x] `/login` → "Soy cliente" real (30 días de sesión, cookie httpOnly) y `/cliente` con SU obra: etapa, avance, entrega, residente, fotos y estado de cuenta. El backend solo le devuelve su contrato (sin presupuesto, gasto ni notas internas)
+- [x] La demo completa del portal quedó en `/cliente/demo`
+- [ ] Portal del cliente, siguiente paso: pagos uno por uno (con recibo), planos/documentos, bitácora de obra con fotos por fecha y avisos
+- [ ] Recuperar contraseña sin el estudio (hoy se la cambia el admin y se la manda por WhatsApp)
+
+**Parte 4 · Lo que sigue en el panel (hoy con datos de ejemplo)**
 - [ ] Embudo de ventas (prospectos) → el formulario de contacto guarda el prospecto
 - [ ] Comisiones por asesor y venta
 - [ ] Cuadrillas, proveedores y materiales (con precios y bodega)
 - [ ] Agenda de hoy (citas, visitas) → Google Calendar
-- [ ] Login real del **cliente** y portal `/cliente` con su obra (etapas, pagos, planos, bitácora)
 
 **De Inmo Js que falta traer**
 - [ ] Logo sobre las fotos al subirlas (PhotoLogoEditor) y descargar la ficha
@@ -92,7 +99,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Página por proyecto `/proyectos/[slug]` (la API ya tiene `GET /solucionesarquitectonicas/proyectos/:slug`)
 - [ ] Catálogo público de modelos (sin costos)
 - [ ] El formulario de contacto guarda el **prospecto en el CRM** además de abrir WhatsApp
-- [ ] Convertir `/cliente` y `/admin` de demo a componentes React con datos reales
+- [ ] Convertir las secciones de ejemplo del panel (cuadrillas, proveedores, materiales, embudo, comisiones) a datos reales
 - [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos
 - [ ] Avisos automáticos por WhatsApp con **n8n** (fotos nuevas, pagos, cambio de etapa)
 - [ ] (Futuro) App móvil en **React Native** usando la misma API

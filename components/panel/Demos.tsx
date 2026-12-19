@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CLIENTES, COMISIONES, CUADRILLAS, EMBUDO, MATERIALES, calcularMuro, type EtapaEmbudo, type Prospecto } from "@/lib/panel/demo";
+import { COMISIONES, CUADRILLAS, EMBUDO, MATERIALES, calcularMuro, type EtapaEmbudo, type Prospecto } from "@/lib/panel/demo";
 import { corto, iniciales, money } from "@/lib/panel/metricas";
 
 /* Secciones con datos de ejemplo (venían en la demo del CRM). Mismo aspecto;
@@ -12,36 +12,6 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
     <div className="seg">
       {options.map((o) => <button key={o} className={value === o ? "on" : ""} onClick={() => onChange(o)}>{o}</button>)}
     </div>
-  );
-}
-
-export function ClientesDemo() {
-  const [f, setF] = useState<"Todos" | "En obra" | "Entregado" | "Atrasado">("Todos");
-  const lista = CLIENTES.filter((c) => f === "Todos" || c.estado === f);
-  return (
-    <>
-      <div className="vh">
-        <div><span className="mono" style={{ color: "var(--mute)" }}>Estudio</span><h1>Clientes <span className="serif">de obra.</span></h1><p>Contratos de construcción: etapa, saldo y vendedor asignado.</p></div>
-        <div className="acts"><Seg value={f} options={["Todos", "En obra", "Entregado", "Atrasado"] as const} onChange={setF} /></div>
-      </div>
-      <div className="card scroll">
-        <table className="t">
-          <thead><tr><th>Cliente</th><th>Contrato</th><th>Modelo</th><th>Etapa</th><th>Avance</th><th className="r">Contrato</th><th className="r">Saldo</th><th>Vendedor</th><th>Estado</th></tr></thead>
-          <tbody>
-            {lista.map((c) => (
-              <tr key={c.contrato}>
-                <td><div className="who"><span className="a">{iniciales(c.nombre)}</span><span>{c.nombre}</span></div></td>
-                <td className="mono" style={{ fontSize: ".72rem", whiteSpace: "nowrap" }}>{c.contrato}</td>
-                <td>{c.modelo}</td><td>{c.etapa}</td>
-                <td><div style={{ display: "flex", alignItems: "center", gap: ".6rem" }}><div className="mini" style={{ flex: 1 }}><i style={{ transform: `scaleX(${c.avance / 100})` }} /></div><span className="mono" style={{ fontSize: ".68rem" }}>{c.avance}%</span></div></td>
-                <td className="r">{money(c.contratoMonto)}</td><td className="r">{c.saldo ? money(c.saldo) : "—"}</td><td>{c.vendedor}</td>
-                <td><span className={`pill ${c.estado === "Atrasado" ? "bad" : c.estado === "Entregado" ? "ok" : "ink"}`}>{c.estado}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
   );
 }
 

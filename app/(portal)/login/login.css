@@ -49,6 +49,10 @@ body{background:var(--ink);min-height:100svh}
   .field label{display:flex;justify-content:space-between;color:var(--mute);margin-bottom:.5rem}
   .field input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);font-size:1.15rem;font-weight:300;padding:.5rem 2.4rem .8rem 0;border-radius:0;transition:border-color .3s}
   .field input:focus{outline:0;border-color:var(--ink)}
+  .field .ver{font:inherit;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:none;border:0;cursor:pointer;padding:0}
+  .field .ver:hover{color:var(--ink)}
+  .forms .g-wrap{margin-bottom:1.2rem}
+  .submit:disabled{opacity:.6;cursor:wait}
   .field .eye{position:absolute;right:0;bottom:.55rem;width:36px;height:36px;display:grid;place-items:center;opacity:.55}
   .field .eye:hover{opacity:1}
   .field .eye svg{width:19px;stroke:currentColor;fill:none;stroke-width:1.5}

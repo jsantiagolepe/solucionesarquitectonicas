@@ -2,7 +2,7 @@
    El backend valida de todos modos; esto da mensajes claros antes de enviar
    y convierte los textos del formulario a lo que espera la API. */
 
-import type { Casa, Modelo, Obra, ObraEtapa, Proyecto, SaleStatus } from "./tipos";
+import type { Casa, Cliente, ClienteEstado, Modelo, Obra, ObraEtapa, Proyecto, SaleStatus } from "./tipos";
 
 /** "Casa Marco Verde" → "casa-marco-verde" (sin acentos, para la URL). */
 export function slugify(texto: string): string {
@@ -260,4 +260,73 @@ export function mover<T>(arr: T[], de: number, a: number): T[] {
   const [x] = copia.splice(de, 1);
   copia.splice(a, 0, x);
   return copia;
+}
+
+/* ---------------- Clientes de obra ---------------- */
+
+export interface ClienteForm {
+  name: string; contract: string; email: string; phone: string; address: string; rfc: string;
+  obraId: string; modelo: string; contractAmount: string; paid: string; seller: string;
+  status: ClienteEstado; notes: string;
+}
+
+export const clienteVacio = (contrato: string): ClienteForm => ({
+  name: "", contract: contrato, email: "", phone: "", address: "", rfc: "", obraId: "", modelo: "",
+  contractAmount: "", paid: "", seller: "", status: "En obra", notes: "",
+});
+
+export const clienteAForm = (c: Cliente): ClienteForm => ({
+  name: c.name ?? "", contract: c.contract ?? "", email: c.email ?? "", phone: c.phone ?? "", address: c.address ?? "",
+  rfc: c.rfc ?? "", obraId: c.obraId ?? "", modelo: c.modelo ?? "",
+  contractAmount: c.contractAmount ? String(c.contractAmount) : "", paid: c.paid ? String(c.paid) : "",
+  seller: c.seller ?? "", status: c.status ?? "En obra", notes: c.notes ?? "",
+});
+
+export const CONTRATO_OK = /^[A-Z0-9][A-Z0-9-]{2,39}$/;
+export const CORREO_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const USUARIO_OK = /^[a-z0-9][a-z0-9._-]{3,39}$/;
+
+export function validarCliente(f: ClienteForm): Validacion<Record<string, unknown>> {
+  const errores: string[] = [];
+  const name = texto(f.name);
+  const contract = texto(f.contract).toUpperCase();
+  const email = texto(f.email).toLowerCase();
+  const monto = numero(f.contractAmount) ?? 0;
+  const pagado = numero(f.paid) ?? 0;
+  if (name.length < 2) errores.push("Escribe el nombre del cliente.");
+  if (!CONTRATO_OK.test(contract)) errores.push("El contrato solo lleva letras, números y guiones (ej. AP-2027-001).");
+  if (email && !CORREO_OK.test(email)) errores.push("El correo no es válido.");
+  if (monto < 0 || pagado < 0) errores.push("Los montos no pueden ser negativos.");
+  if (pagado > monto && monto > 0) errores.push("Lo abonado no puede ser mayor que el contrato.");
+  if (errores.length) return { errores };
+  return {
+    errores,
+    datos: {
+      name, contract, email, phone: texto(f.phone), address: texto(f.address), rfc: texto(f.rfc).toUpperCase(),
+      obraId: f.obraId || null, modelo: texto(f.modelo), contractAmount: monto, paid: pagado, seller: texto(f.seller),
+      status: f.status, notes: texto(f.notes),
+    },
+  };
+}
+
+/** "Familia Ramírez" → "familia.ramirez" (usuario sugerido para el portal). */
+export function sugerirUsuario(nombre: string): string {
+  const base = slugify(nombre).replace(/-/g, ".").slice(0, 30).replace(/\.+$/, "");
+  return base.length >= 4 ? base : `${base || "cliente"}.obra`.slice(0, 30);
+}
+
+/** Contraseña fácil de dictar: sin 0/O ni 1/l/I. Ej. "Kq7m-Xp3h-W9tz". */
+export function generarPassword(azar: (n: number) => number = (n) => {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % n;
+}): string {
+  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bloque = () => Array.from({ length: 4 }, () => chars[azar(chars.length)]).join("");
+  return `${bloque()}-${bloque()}-${bloque()}`;
+}
+
+/** Mensaje para mandarle al cliente sus datos de acceso. */
+export function mensajeAcceso(nombre: string, usuario: string, password: string, url: string) {
+  return `Hola ${nombre}, ya puedes ver el avance de tu obra en ${url}\nUsuario: ${usuario}\nContraseña: ${password}\n\naP Soluciones en arquitectura e inmobiliaria`;
 }

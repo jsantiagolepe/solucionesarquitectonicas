@@ -1,0 +1,53 @@
+/* /cliente: portal real del cliente (todo bajo .mo para no chocar con el demo). */
+.mo{min-height:100svh;background:var(--paper);color:var(--ink)}
+.mo-top{position:absolute;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4vw;color:var(--paper)}
+.mo-brand{display:flex;align-items:center;gap:.8rem}
+.mo-brand svg{width:46px;height:30px}
+.mo-brand path{fill:none;stroke:currentColor;stroke-width:14}
+.mo-brand span{font-weight:500;letter-spacing:-.02em;line-height:1}
+.mo-brand small{display:block;font-weight:300;opacity:.7;font-size:.78rem;margin-top:.2rem}
+.mo-me{display:flex;align-items:center;gap:1rem}
+.mo-me .mono{font-size:.7rem;letter-spacing:.12em;opacity:.8}
+.mo-out{border:1px solid currentColor;border-radius:999px;padding:.45rem 1rem;color:inherit;background:transparent;cursor:pointer;font-size:.85rem}
+.mo-out:hover{background:var(--paper);color:var(--ink)}
+.mo-hero{position:relative;min-height:min(78svh,720px);display:flex;align-items:flex-end;background:var(--ink);color:var(--paper);overflow:hidden}
+.mo-hero > img,.mo-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.mo-ph{background:linear-gradient(135deg,var(--ink-3),var(--ink))}
+.mo-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,19,19,.5),rgba(19,19,19,0) 35%,rgba(19,19,19,.92))}
+.mo-in{position:relative;z-index:2;width:min(1100px,92vw);margin:0 auto;padding-bottom:clamp(2rem,6vh,3.5rem)}
+.mo-in .mono{opacity:.75;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.mo-in h1{font-size:clamp(2.6rem,7vw,6.5rem);font-weight:300;letter-spacing:-.05em;line-height:.92;margin:.8rem 0 1.6rem}
+.mo-bar{height:3px;background:rgba(244,244,244,.2);overflow:hidden}
+.mo-bar i{display:block;height:100%;background:var(--wood);transform-origin:left}
+.mo-bar.sm{background:var(--line);margin-top:1.2rem}
+.mo-wrap{width:min(1100px,92vw);margin:0 auto;padding:clamp(2rem,5vw,4rem) 0;display:grid;gap:1.4rem}
+.mo-card{background:var(--white);border:1px solid var(--line);padding:clamp(1.3rem,3vw,2.2rem)}
+.mo-card h2{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:1.3rem}
+.mo-card p{line-height:1.6;color:var(--mute-2)}
+.mo-steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-bottom:1.8rem;padding:0}
+.mo-steps li{border-top:3px solid var(--line);padding-top:.7rem;font-size:.85rem;color:var(--mute)}
+.mo-steps li b{font-weight:400}
+.mo-steps li.ok{border-color:var(--ink);color:var(--ink)}
+.mo-steps li.on{border-color:var(--wood);color:var(--ink)}
+.mo-steps li.on b{font-weight:600}
+.mo-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.2rem;margin:0}
+.mo-dl dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:.35rem}
+.mo-dl dd{margin:0;font-size:1.05rem}
+.mo-note{margin-top:1.2rem;font-size:.85rem}
+.mo-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.6rem}
+.mo-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:opacity .3s}
+.mo-gal a:hover img{opacity:.85}
+.mo-money{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.mo-money div{border:1px solid var(--line);padding:1rem 1.1rem}
+.mo-money span{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:.5rem}
+.mo-money b{font-weight:300;font-size:clamp(1.15rem,2.4vw,1.7rem);letter-spacing:-.03em}
+.mo-money .dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mo-help{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.mo-help h2{margin-bottom:.5rem}
+.mo-foot{width:min(1100px,92vw);margin:0 auto;padding:1.5rem 0 2.5rem;display:flex;justify-content:space-between;gap:1rem;font-size:.62rem;letter-spacing:.1em;color:var(--mute);flex-wrap:wrap}
+@media(max-width:700px){
+  .mo-steps{grid-template-columns:1fr;gap:.2rem}
+  .mo-steps li{border-top:0;border-left:3px solid var(--line);padding:.35rem 0 .35rem .8rem}
+  .mo-money{grid-template-columns:1fr}
+  .mo-me .mono{display:none}
+}

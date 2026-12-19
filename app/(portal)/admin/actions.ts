@@ -8,15 +8,15 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { CACHE_TAG } from "@/lib/api";
 import {
-  validarCasa, validarModelo, validarObra, validarProyecto,
-  type CasaForm, type ModeloForm, type ObraForm, type ProyectoForm,
+  validarCasa, validarCliente, validarModelo, validarObra, validarProyecto, USUARIO_OK,
+  type CasaForm, type ClienteForm, type ModeloForm, type ObraForm, type ProyectoForm,
 } from "@/lib/panel/forms";
 import { isRedirect, panelFetch } from "@/lib/panel/session";
 import type { Resultado, SaleStatus } from "@/lib/panel/tipos";
 
 const mensaje = (body: { message?: string | string[] }) => (Array.isArray(body.message) ? body.message.join(" ") : body.message);
 
-async function mutar(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<Resultado> {
+async function mutar(path: string, method: "POST" | "PATCH" | "PUT" | "DELETE", body?: unknown): Promise<Resultado> {
   try {
     const res = await panelFetch(path, {
       method,
@@ -136,4 +136,36 @@ export async function agregarColonia(city: string, colony: string): Promise<Resu
 export async function actualizarUsuario(id: string, cambios: { role?: "admin" | "user"; status?: boolean }): Promise<Resultado> {
   if (!idOk(id)) return invalido;
   return con(false, mutar(`/auth/users/${id}`, "PATCH", cambios));
+}
+
+/* ---------------- Clientes de obra y su acceso al portal ---------------- */
+
+export async function guardarCliente(id: string | null, form: ClienteForm): Promise<Resultado> {
+  const { datos, errores } = validarCliente(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(false, id ? mutar(`/clientes/${id}`, "PATCH", datos) : mutar("/clientes", "POST", datos));
+}
+
+export async function borrarCliente(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/clientes/${id}`, "DELETE"));
+}
+
+export async function darAccesoCliente(id: string, username: string, password: string): Promise<Resultado> {
+  const u = username.trim().toLowerCase();
+  if (!idOk(id)) return invalido;
+  if (!USUARIO_OK.test(u)) return { ok: false, message: "Usuario: de 4 a 40 caracteres, minúsculas, números, punto o guion." };
+  if (password.length < 8 || password.length > 72) return { ok: false, message: "La contraseña debe tener de 8 a 72 caracteres." };
+  return con(false, mutar(`/clientes/${id}/acceso`, "PUT", { username: u, password }));
+}
+
+export async function cambiarAccesoCliente(id: string, enabled: boolean): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/clientes/${id}/acceso`, "PATCH", { enabled }));
+}
+
+export async function quitarAccesoCliente(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/clientes/${id}/acceso`, "DELETE"));
 }

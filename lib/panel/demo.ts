@@ -1,29 +1,7 @@
 /* Datos de EJEMPLO de las secciones que todavía no tienen backend (las que
    venían en la demo del CRM). Cada pantalla que los usa lo dice con la
-   etiqueta "Datos de ejemplo". Ver PENDIENTES.md: clientes de obra, embudo,
+   etiqueta "Datos de ejemplo". Ver PENDIENTES.md: embudo,
    cuadrillas, proveedores, materiales, comisiones y agenda. */
-
-export interface ClienteObra {
-  nombre: string; contrato: string; modelo: string; etapa: string; avance: number;
-  contratoMonto: number; saldo: number; vendedor: string; estado: "En obra" | "Atrasado" | "Entregado";
-}
-
-export const CLIENTES: ClienteObra[] = [
-  ["Familia Ramírez", "AP-2026-014", "Residencia Blanca", "Acabados", 72, 4150000, 1245000, "Karla M.", "En obra"],
-  ["Sofía Delgado", "AP-2026-009", "Modelo Patio", "Acabados", 88, 1980000, 198000, "Diego R.", "En obra"],
-  ["Héctor y Ana Ruiz", "AP-2026-021", "Modelo Volado", "Obra gris", 54, 3600000, 1440000, "Karla M.", "En obra"],
-  ["Grupo Ferrer", "AP-2026-025", "Modelo Esquina", "Obra negra", 31, 5200000, 3380000, "Andrea V.", "Atrasado"],
-  ["Daniel Castañeda", "AP-2026-030", "Modelo Muro", "Obra negra", 22, 3300000, 2310000, "Diego R.", "En obra"],
-  ["Mariana López", "AP-2026-018", "Modelo Patio", "Obra gris", 61, 2450000, 735000, "Andrea V.", "Atrasado"],
-  ["Jorge Villaseñor", "AP-2026-011", "Interiorismo", "Acabados", 93, 1350000, 135000, "Karla M.", "En obra"],
-  ["Patricia Núñez", "AP-2025-031", "Modelo Celosía", "Entregada", 100, 2800000, 0, "Diego R.", "Entregado"],
-  ["Luis y Carmen Ortiz", "AP-2025-027", "Modelo Terracota", "Entregada", 100, 1590000, 0, "Andrea V.", "Entregado"],
-  ["Roberto Alcaraz", "AP-2025-019", "Remodelación", "Entregada", 100, 860000, 0, "Karla M.", "Entregado"],
-  ["Elena Fuentes", "AP-2025-022", "Modelo Patio", "Entregada", 100, 2300000, 0, "Diego R.", "Entregado"],
-  ["Miguel Ángel Rosas", "AP-2025-015", "Modelo Volado", "Entregada", 100, 3450000, 0, "Andrea V.", "Entregado"],
-].map(([nombre, contrato, modelo, etapa, avance, contratoMonto, saldo, vendedor, estado]) => ({
-  nombre, contrato, modelo, etapa, avance, contratoMonto, saldo, vendedor, estado,
-})) as ClienteObra[];
 
 export type EtapaEmbudo = "Prospecto" | "Cotización" | "Apartado" | "En obra" | "Entregado";
 export interface Prospecto { id: string; nombre: string; interes: string; valor: number; }
