@@ -378,3 +378,16 @@ table.t select{border:1px solid var(--line);border-radius:999px;padding:.35rem .
   .vh .acts .seg button{white-space:nowrap}
   .form-bar{justify-content:stretch}.form-bar .btn{flex:1;justify-content:space-between}
 }
+
+/* Clientes · datos de acceso para entregar al cliente */
+.entrega{background:var(--ink);color:var(--paper);padding:1.3rem 1.4rem;display:grid;gap:1rem}
+.entrega > .mono{opacity:.55;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+.entrega pre{white-space:pre-wrap;font-family:var(--mono);font-size:.82rem;line-height:1.65;margin:0}
+.entrega small{color:rgba(244,244,244,.55);font-size:.78rem;line-height:1.4}
+.entrega-acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.entrega-acts > button,.entrega-acts > a{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border-radius:999px;border:1px solid rgba(244,244,244,.28);background:transparent;color:var(--paper);font-size:.84rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s;white-space:nowrap;text-decoration:none}
+.entrega-acts > button:hover,.entrega-acts > a:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.entrega-acts > a.wa{background:#25D366;border-color:#25D366;color:#0b2a17}
+.entrega-acts > a.wa:hover{background:#1fb457;border-color:#1fb457;color:#fff}
+.entrega-acts svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.entrega-acts .falta{align-self:center;font-size:.78rem;color:rgba(244,244,244,.5);padding:0 .4rem}

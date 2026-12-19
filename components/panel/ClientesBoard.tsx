@@ -206,6 +206,7 @@ function AccesoPortal({ cliente }: { cliente: Cliente }) {
 
   const texto = entregar ? mensajeAcceso(cliente.name, entregar.usuario, entregar.password, `${origen}/login`) : "";
   const tel = cliente.phone.replace(/\D/g, "");
+  const correo = `mailto:${encodeURIComponent(cliente.email || "")}?subject=${encodeURIComponent("Tu acceso al portal de tu obra · aP Soluciones")}&body=${encodeURIComponent(texto)}`;
   const wa = tel ? `https://wa.me/${tel.length === 10 ? `52${tel}` : tel}?text=${encodeURIComponent(texto)}` : null;
 
   function guardar() {
@@ -248,13 +249,23 @@ function AccesoPortal({ cliente }: { cliente: Cliente }) {
       )}
       {msg && <div className={msg.ok ? "okmsg" : "errs"}>{msg.text}</div>}
       {entregar && (
-        <div className="card" style={{ background: "var(--ink)", color: "var(--paper)", borderColor: "var(--ink)", display: "grid", gap: ".8rem" }}>
-          <span className="mono" style={{ opacity: 0.55 }}>Datos para el cliente · solo se muestran ahora</span>
-          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "var(--mono)", fontSize: ".82rem", lineHeight: 1.6 }}>{texto}</pre>
-          <div className="chips">
-            <button className="chip-btn" onClick={async () => { await navigator.clipboard.writeText(texto); setCopiado(true); setTimeout(() => setCopiado(false), 1800); }}>{copiado ? "¡Copiado!" : "Copiar mensaje"}</button>
-            {wa && <a className="chip-btn" href={wa} target="_blank" rel="noopener">Enviar por WhatsApp ↗</a>}
+        <div className="entrega">
+          <span className="mono">Datos para el cliente · solo se muestran ahora</span>
+          <pre>{texto}</pre>
+          <div className="entrega-acts">
+            <button type="button" onClick={async () => { await navigator.clipboard.writeText(texto); setCopiado(true); setTimeout(() => setCopiado(false), 1800); }}>
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="1.5" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>{copiado ? "¡Copiado!" : "Copiar mensaje"}
+            </button>
+            {wa ? (
+              <a className="wa" href={wa} target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z" /></svg>Enviar por WhatsApp
+              </a>
+            ) : <span className="falta">Sin teléfono para WhatsApp</span>}
+            <a href={correo}>
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="m3 7 9 6 9-6" /></svg>Enviar por correo
+            </a>
           </div>
+          {!cliente.email && <small>Este cliente no tiene correo guardado: se abrirá tu correo para que escribas la dirección.</small>}
         </div>
       )}
     </section>
