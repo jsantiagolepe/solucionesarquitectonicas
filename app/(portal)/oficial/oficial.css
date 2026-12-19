@@ -1,0 +1,59 @@
+/* Portal de oficiales (/oficial): pensado para el celular en la obra. */
+.of{min-height:100svh;background:var(--paper);color:var(--ink)}
+.of .mono{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase}
+.of-top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 4vw;background:rgba(244,244,244,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.of-top .brand svg{width:36px}
+.of-top .brand .bar{height:32px}
+.of-top .brand .txt{font-size:.78rem}
+.of-me{display:flex;align-items:center;gap:.9rem}
+.of-who{font-size:.85rem;line-height:1.2;text-align:right}
+.of-who small{display:block;color:var(--mute);font-size:.72rem}
+.of-salir{border:1px solid var(--line);border-radius:999px;background:var(--white);padding:.45rem .9rem;font:inherit;font-size:.82rem;cursor:pointer}
+.of-salir:hover{background:var(--ink);color:var(--paper)}
+.of-wrap{width:min(980px,92vw);margin:0 auto}
+main.of-wrap{padding:clamp(1.6rem,4vw,3rem) 0 4rem;display:grid;gap:1.6rem}
+.of-kick{color:var(--mute)}
+.of h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:300;letter-spacing:-.045em;line-height:1.02}
+.of-lead{color:var(--mute-2);line-height:1.6;max-width:62ch}
+.of-card{background:var(--white);border:1px solid var(--line);padding:clamp(1.1rem,3vw,1.8rem);display:grid;gap:1rem}
+.of-card h2,.of-sec h2{font-size:1.2rem;font-weight:400;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.of-sec{display:grid;gap:1rem}
+.of-sec h2 small{color:var(--mute)}
+.of-vacio{color:var(--mute-2);line-height:1.55}
+.of-lista{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.of-obra{display:grid;background:var(--white);border:1px solid var(--line);transition:transform .4s var(--out),box-shadow .4s}
+.of-obra:hover{transform:translateY(-3px);box-shadow:0 20px 40px -28px rgba(0,0,0,.35)}
+.of-foto{position:relative;aspect-ratio:16/10;background:var(--bone);overflow:hidden}
+.of-foto img,.of-foto i{width:100%;height:100%;object-fit:cover;display:block}
+.of-foto .pill{position:absolute;left:.8rem;top:.8rem;background:var(--white)}
+.of-datos{display:grid;gap:.25rem;padding:1rem 1.1rem 1.1rem}
+.of-datos b{font-weight:400;font-size:1.2rem;letter-spacing:-.02em}
+.of-datos small{color:var(--mute);font-size:.82rem}
+.of-pie{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)}
+.of-pie .mono{color:var(--mute)}
+.of-ir{font-size:.85rem;font-weight:500}
+.of-hero{position:relative;background:var(--ink);color:var(--paper);overflow:hidden;padding:2.2rem 0 1.8rem}
+.of-hero > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.of-hero .of-wrap{position:relative;display:grid;gap:.6rem}
+.of-hero p{opacity:.8;line-height:1.5}
+.of-hero .of-sub{opacity:.6;font-size:.88rem}
+.of-back{color:var(--paper);opacity:.7}
+.of-bit{list-style:none;padding:0;margin:0;display:grid;gap:.8rem}
+.of-bit > li{background:var(--white);border:1px solid var(--line);padding:1rem 1.1rem;display:grid;gap:.7rem}
+.of-bit > li.mio{border-left:3px solid var(--wood)}
+.of-bit header{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:baseline}
+.of-bit header b{font-weight:500;font-size:.95rem}
+.of-bit header .mono{color:var(--mute);font-size:.6rem}
+.of-bit p{line-height:1.55;color:#333}
+.of-bit ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem}
+.of-bit ul button{display:block;width:100%;aspect-ratio:1;padding:0;border:0;background:var(--bone);cursor:zoom-in}
+.of-bit ul img{width:100%;height:100%;object-fit:cover;display:block}
+.of-bit ul small{display:block;font-size:.68rem;color:var(--mute-2);line-height:1.35;margin-top:.3rem}
+.of-bit ul small.alerta{color:var(--warn)}
+.of-acts{display:flex;gap:.5rem;flex-wrap:wrap}
+.of-acts button{border:1px solid var(--line);border-radius:999px;background:var(--white);padding:.45rem .9rem;font:inherit;font-size:.82rem;cursor:pointer}
+.of-acts button.bad{color:var(--bad)}
+.of-acts button:disabled{opacity:.5}
+.of-lb{position:fixed;inset:0;z-index:90;background:rgba(10,10,10,.95);display:grid;place-items:center;cursor:zoom-out}
+.of-lb img{max-width:96vw;max-height:90svh}
+@media(max-width:560px){.of-who{display:none}.of-top .brand .txt{display:none}.of-top .brand .bar{display:none}}

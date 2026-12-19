@@ -37,6 +37,11 @@ body{background:var(--ink);min-height:100svh}
   .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:999px;background:var(--bone);margin-bottom:2.2rem}
   .seg .knob{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:var(--ink);transition:transform .6s var(--out)}
   .seg.admin .knob{transform:translateX(100%)}
+  .seg.tres{grid-template-columns:1fr 1fr 1fr}
+  .seg.tres .knob{width:calc((100% - 10px) / 3)}
+  .seg.tres.oficial .knob{transform:translateX(100%)}
+  .seg.tres.admin .knob{transform:translateX(200%)}
+  @media(max-width:420px){.seg.tres button svg{display:none}}
   .seg button{position:relative;z-index:1;padding:.85rem .5rem;border-radius:999px;font-size:.92rem;font-weight:500;display:flex;align-items:center;justify-content:center;gap:.55rem;transition:color .4s}
   .seg button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5}
   .seg button.on{color:var(--paper)}

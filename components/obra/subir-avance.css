@@ -1,0 +1,32 @@
+/* Subir fotos de avance (portal de oficiales y panel). */
+.sa{display:grid;gap:1rem}
+.sa .mono{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sa-obra{display:grid;gap:.4rem}
+.sa-obra select,.sa-com textarea{width:100%;border:1px solid var(--line);background:var(--white);padding:.8rem .9rem;font:inherit;font-size:1rem;font-weight:300;border-radius:0}
+.sa-obra select:focus,.sa-com textarea:focus{outline:0;border-color:var(--ink)}
+.sa-com{display:grid;gap:.4rem}
+.sa-com textarea{resize:vertical;min-height:88px;line-height:1.5}
+.sa-botones{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.sa-botones button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;min-height:112px;border:1px dashed var(--line);background:var(--white);font:inherit;font-size:.95rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s;color:var(--ink)}
+.sa-botones button svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.4}
+.sa-botones .sa-cam{background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+.sa-botones button:hover:not(:disabled){border-color:var(--ink)}
+.sa-botones .sa-gal:hover:not(:disabled){background:var(--bone)}
+.sa-botones button:disabled{opacity:.5;cursor:wait}
+.sa-nota{font-size:.82rem;color:var(--mute);line-height:1.45}
+.sa-fotos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem}
+.sa-fotos li{position:relative;aspect-ratio:1;background:var(--bone);overflow:hidden}
+.sa-fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.sa-hora{position:absolute;left:0;right:0;bottom:0;padding:.35rem .45rem;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:.7rem;line-height:1.25}
+.sa-hora.vieja{background:linear-gradient(transparent,rgba(184,135,58,.95))}
+.sa-hora.sin{background:linear-gradient(transparent,rgba(120,120,120,.9))}
+.sa-x{position:absolute;top:.35rem;right:.35rem;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:1rem;line-height:1;cursor:pointer}
+.sa-aviso{font-size:.82rem;color:var(--warn);line-height:1.45}
+.sa-prog{display:grid;gap:.45rem;font-size:.9rem}
+.sa-prog i{display:block;height:3px;background:var(--wood);transform-origin:left;transition:transform .4s}
+.sa-ok,.sa-err{padding:.8rem 1rem;font-size:.9rem;line-height:1.45}
+.sa-ok{border:1px solid rgba(63,125,88,.35);background:rgba(63,125,88,.07);color:var(--ok)}
+.sa-err{border:1px solid rgba(169,74,63,.35);background:rgba(169,74,63,.06);color:var(--bad)}
+.sa-err ul{margin:.4rem 0 0 1rem}
+.sa-subir{justify-content:center;width:100%;border:0;cursor:pointer;font:inherit;font-weight:500}
+.sa-subir:disabled{opacity:.45;cursor:not-allowed}

@@ -157,6 +157,37 @@ export interface Cliente {
   createdAt: string | null;
 }
 
+/* ---- Oficiales de obra y bitácora de fotos ---- */
+export type OrigenToma = "exif" | "archivo" | "desconocido";
+export interface FotoAvance { url: string; tomadaEn: string | null; origen: OrigenToma; subidaEn: string }
+/** Avance de obra (una subida a la bitácora). En el panel trae la obra y el id del autor. */
+export interface Avance {
+  _id: string;
+  autor: { tipo: "oficial" | "admin"; nombre: string; id?: string };
+  comentario: string;
+  fotos: FotoAvance[];
+  createdAt: string | null;
+  obraId?: string;
+  obra?: { title: string; slug: string; client: string } | null;
+  visible?: boolean;
+}
+
+export interface Oficial {
+  _id: string;
+  name: string;
+  phone: string;
+  email: string;
+  notes: string;
+  active: boolean;
+  obraIds: string[];
+  username: string | null;
+  accessEnabled: boolean;
+  lastLoginAt: string | null;
+  ultimaSubida: string | null;
+  fotosTotal: number;
+  fotosSemana: number;
+}
+
 /** Respuesta de las mutaciones del backend y de las acciones del panel. */
 export interface Resultado {
   ok: boolean;

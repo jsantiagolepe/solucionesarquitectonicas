@@ -6,7 +6,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { API_URL } from "@/lib/api";
-import type { Documento, Etapa, Pago, Partida } from "@/lib/panel/tipos";
+import type { Avance, Documento, Etapa, Pago, Partida } from "@/lib/panel/tipos";
 
 export const CLIENTE_COOKIE = "ap_cliente";
 export const CLIENTE_MAX_SEGUNDOS = 60 * 60 * 24 * 30;
@@ -19,6 +19,7 @@ export interface MiObra {
   obra: {
     title: string; stage: string; progress: number; delivery: string; resident: string; location: string; photos: string[];
     startDate: string; endDate: string; etapas: Etapa[]; partidas: Partida[]; updatedAt: string | null;
+    avances: Avance[]; oficiales: string[];
   } | null;
 }
 
@@ -43,6 +44,8 @@ export async function requireCliente(): Promise<MiObra> {
     d.obra.partidas ??= [];
     d.obra.startDate ??= "";
     d.obra.endDate ??= "";
+    d.obra.avances ??= [];
+    d.obra.oficiales ??= [];
   }
   return d;
 }

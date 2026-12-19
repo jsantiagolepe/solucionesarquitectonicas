@@ -8,8 +8,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { CACHE_TAG } from "@/lib/api";
 import {
-  validarCasa, validarCliente, validarModelo, validarObra, validarProyecto, USUARIO_OK,
-  type CasaForm, type ClienteForm, type ModeloForm, type ObraForm, type ProyectoForm,
+  validarCasa, validarCliente, validarModelo, validarObra, validarOficial, validarProyecto, USUARIO_OK,
+  type CasaForm, type ClienteForm, type ModeloForm, type ObraForm, type OficialForm, type ProyectoForm,
 } from "@/lib/panel/forms";
 import { isRedirect, panelFetch } from "@/lib/panel/session";
 import type { Resultado, SaleStatus } from "@/lib/panel/tipos";
@@ -168,4 +168,62 @@ export async function cambiarAccesoCliente(id: string, enabled: boolean): Promis
 export async function quitarAccesoCliente(id: string): Promise<Resultado> {
   if (!idOk(id)) return invalido;
   return con(false, mutar(`/clientes/${id}/acceso`, "DELETE"));
+}
+
+/* ---------------- Oficiales de obra ---------------- */
+
+export async function guardarOficial(id: string | null, form: OficialForm): Promise<Resultado> {
+  const { datos, errores } = validarOficial(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(false, id ? mutar(`/oficiales/${id}`, "PATCH", datos) : mutar("/oficiales", "POST", datos));
+}
+
+export async function borrarOficial(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/oficiales/${id}`, "DELETE"));
+}
+
+export async function darAccesoOficial(id: string, username: string, password: string): Promise<Resultado> {
+  const u = username.trim().toLowerCase();
+  if (!idOk(id)) return invalido;
+  if (!USUARIO_OK.test(u)) return { ok: false, message: "Usuario: de 4 a 40 caracteres, minúsculas, números, punto o guion." };
+  if (password.length < 8 || password.length > 72) return { ok: false, message: "La contraseña debe tener de 8 a 72 caracteres." };
+  return con(false, mutar(`/oficiales/${id}/acceso`, "PUT", { username: u, password }));
+}
+
+export async function cambiarAccesoOficial(id: string, enabled: boolean): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/oficiales/${id}/acceso`, "PATCH", { enabled }));
+}
+
+export async function quitarAccesoOficial(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/oficiales/${id}/acceso`, "DELETE"));
+}
+
+/* ---------------- Bitácora de fotos (admin) ---------------- */
+
+/** Abre un avance a nombre del admin; las fotos se suben después por /api/panel/avance-foto. */
+export async function crearAvanceAdmin(obraId: string, comentario: string): Promise<Resultado> {
+  if (!idOk(obraId)) return { ok: false, message: "Elige la obra." };
+  return mutar("/avances", "POST", { obraId, comentario: comentario.slice(0, 1000) });
+}
+
+export async function actualizarAvance(id: string, cambios: { comentario?: string; visible?: boolean }): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  const datos: Record<string, unknown> = {};
+  if (typeof cambios.comentario === "string") datos.comentario = cambios.comentario.slice(0, 1000);
+  if (typeof cambios.visible === "boolean") datos.visible = cambios.visible;
+  return con(false, mutar(`/avances/${id}`, "PATCH", datos));
+}
+
+export async function borrarAvance(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/avances/${id}`, "DELETE"));
+}
+
+export async function quitarFotoAvance(id: string, indice: number): Promise<Resultado> {
+  if (!idOk(id) || !Number.isInteger(indice) || indice < 0) return invalido;
+  return con(false, mutar(`/avances/${id}/fotos/${indice}`, "DELETE"));
 }

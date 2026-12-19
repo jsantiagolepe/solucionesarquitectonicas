@@ -3,7 +3,7 @@ import { plantillaEtapas, validarDocumentos, validarEtapas, validarPagos, valida
 import { validarCliente, clienteVacio } from "@/lib/panel/forms";
 import { diasRestantes, etapasDe, fechaCorta, iniciales, mesAnio, partirTitulo, resumenPagos, semanas } from "./vista";
 
-const obra = { title: "Casa", stage: "Obra gris", progress: 50, delivery: "", resident: "", location: "", photos: [], startDate: "", endDate: "", etapas: [], partidas: [], updatedAt: null };
+const obra = { title: "Casa", stage: "Obra gris", progress: 50, delivery: "", resident: "", location: "", photos: [], startDate: "", endDate: "", etapas: [], partidas: [], updatedAt: null, avances: [], oficiales: [] };
 
 describe("portal del cliente", () => {
   it("fechas y textos", () => {

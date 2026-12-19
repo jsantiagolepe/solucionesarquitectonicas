@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { fechaFoto, fechaHora, firmaBitacora, fotosDe, relativo, semanaDeObra } from "@/lib/obra/bitacora";
 import { LOGO_D } from "@/components/Logo";
 import { waLink } from "@/data/site";
 import type { MiObra } from "@/lib/portal/session";
@@ -33,7 +35,16 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
   const [solid, setSolid] = useState(false);
   const [seccion, setSeccion] = useState("resumen");
   const raiz = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const [aviso, setAviso] = useState<string | null>(null);
 
+  // Galería: primero lo que suben los oficiales (lo más nuevo), luego las fotos de la obra.
+  const avances = o?.avances ?? [];
+  const deBitacora = fotosDe(avances);
+  const galeria = [
+    ...deBitacora.map(({ foto }) => ({ url: foto.url, cap: o ? `${semanaDeObra(fechaFoto(foto), o.startDate) ? `Sem ${semanaDeObra(fechaFoto(foto), o.startDate)} · ` : ""}${fechaHora(fechaFoto(foto))}` : "" })),
+    ...(o?.photos ?? []).map((url) => ({ url, cap: o?.title ?? "" })),
+  ];
   const fotos = o?.photos ?? [];
   const pagos = resumenPagos(c.contractAmount, c.paid, c.payments);
   const sem = o ? semanas(o.startDate, o.endDate) : null;
@@ -45,10 +56,30 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
 
   const nav = [
     ["resumen", "Resumen"],
-    ...(o ? [["etapas", "Etapas"], ["avance", "Avance"]] : []),
+    ...(o ? [["etapas", "Etapas"], ["avance", "Avance"], ["bitacora", "Bitácora"]] : []),
     ["pagos", "Pagos"],
     ...(c.documents.length ? [["documentos", "Documentos"]] : []),
   ];
+
+  // En tiempo real: mientras la página está abierta se vuelve a pedir la obra
+  // cada 30 s (y al regresar a la pestaña) y se avisa si hay fotos nuevas.
+  const firma = firmaBitacora(avances);
+  const firmaPrevia = useRef(firma);
+  useEffect(() => {
+    if (firma > firmaPrevia.current) {
+      setAviso("Se subieron fotos nuevas de tu obra");
+      const t = setTimeout(() => setAviso(null), 4000);
+      firmaPrevia.current = firma;
+      return () => clearTimeout(t);
+    }
+    firmaPrevia.current = firma;
+  }, [firma]);
+  useEffect(() => {
+    const refrescar = () => { if (document.visibilityState === "visible") router.refresh(); };
+    const t = setInterval(refrescar, 30_000);
+    document.addEventListener("visibilitychange", refrescar);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", refrescar); };
+  }, [router]);
 
   useEffect(() => {
     // Anillo y conteo del avance.
@@ -183,19 +214,20 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
                   ))}
                 </ul>
               )}
-              {fotos.length > 0 ? (
+              {galeria.length > 0 ? (
                 <div>
-                  <figure className="week" onClick={() => setLb(fotos[foto])}>
+                  <figure className="week" onClick={() => setLb(galeria[foto]?.url ?? null)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={fotos[foto]} alt={`Foto ${foto + 1} de la obra`} />
-                    <figcaption><span className="mono">{o.title}</span><span className="mono">{foto + 1} / {fotos.length}</span></figcaption>
+                    <img src={galeria[foto]?.url} alt={`Foto ${foto + 1} de la obra`} />
+                    <figcaption><span className="mono">{galeria[foto]?.cap}</span><span className="mono">{foto + 1} / {galeria.length}</span></figcaption>
                   </figure>
-                  {fotos.length > 1 && (
+                  {galeria.length > 1 && (
                     <div className="thumbs">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {fotos.slice(0, 12).map((f, i) => <button key={f} type="button" className={i === foto ? "on" : ""} onClick={() => setFoto(i)} aria-label={`Ver foto ${i + 1}`}><img src={f} alt="" loading="lazy" /></button>)}
+                      {galeria.slice(0, 12).map((f, i) => <button key={f.url + i} type="button" className={i === foto ? "on" : ""} onClick={() => setFoto(i)} aria-label={`Ver foto ${i + 1}`}><img src={f.url} alt="" loading="lazy" /></button>)}
                     </div>
                   )}
+                  {deBitacora.length > 0 && <div className="cam mono"><i />Última foto {relativo(deBitacora[0].foto.subidaEn)}</div>}
                 </div>
               ) : (
                 <p className="mo-vacio">Pronto verás aquí las fotos de tu obra.</p>
@@ -272,12 +304,59 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
         </section>
       )}
 
-      <section id="contacto" className="mo-help">
-        <div className="wrap">
-          <div><span className="mono">¿Dudas sobre tu obra?</span><h3>Escríbenos y te responde <span className="serif">tu equipo.</span></h3>{(o?.resident || c.seller) && <p>{[o?.resident && `Residente: ${o.resident}`, c.seller && `Asesor: ${c.seller}`].filter(Boolean).join(" · ")}</p>}</div>
-          <a className="btn" href={waLink(`Hola, soy ${c.name} (contrato ${c.contract}). Tengo una duda sobre mi obra.`)} target="_blank" rel="noopener">WhatsApp <i>↗</i></a>
-        </div>
-      </section>
+      {o && (
+        <section id="bitacora">
+          <div className="wrap">
+            <div className="sec-label"><span className="mono">Bitácora de obra</span><span className="mono">{avances[0] ? `Última actualización ${relativo(avances[0].createdAt)}` : "Comunicación directa"}</span></div>
+            <div className="head-row"><h2 className="big rv">Lo que pasó <span className="serif">en tu obra.</span></h2><p className="rv">Fotos y notas que sube tu equipo desde la obra, con la fecha y hora en que se tomó cada foto.</p></div>
+            <div className="log">
+              <div>
+                {avances.length === 0 && <p className="mo-vacio" style={{ padding: "1.6rem 0" }}>Aún no hay registros. En cuanto tu equipo suba fotos desde la obra aparecerán aquí al momento.</p>}
+                {avances.slice(0, 12).map((a) => {
+                  const sem = semanaDeObra(a.createdAt, o.startDate);
+                  return (
+                    <article key={a._id} className="post">
+                      <span className="av">{a.autor.tipo === "admin" ? "aP" : iniciales(a.autor.nombre.replace(/^Arq\.?\s*/i, ""))}</span>
+                      <div>
+                        <header>
+                          <span><b>{a.autor.tipo === "admin" ? "aP Soluciones" : a.autor.nombre}</b> <span className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>{a.autor.tipo === "admin" ? "Estudio" : "Oficial de obra"}</span></span>
+                          <small>{sem ? `Sem ${sem} · ` : ""}{fechaHora(a.createdAt)}</small>
+                        </header>
+                        {a.comentario && <p>{a.comentario}</p>}
+                        {a.fotos.length > 0 && (
+                          <div className="pics">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {a.fotos.map((f, i) => <img key={f.url + i} src={f.url} alt="" loading="lazy" title={f.tomadaEn ? `Tomada ${fechaHora(f.tomadaEn)}` : undefined} onClick={() => setLb(f.url)} />)}
+                          </div>
+                        )}
+                        {a.fotos.length > 0 && <small className="mo-toma">{a.fotos[0].tomadaEn ? `Fotos tomadas en obra el ${fechaHora(a.fotos[0].tomadaEn)}` : `Subidas el ${fechaHora(a.fotos[0].subidaEn)}`}</small>}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              <aside className="reply">
+                <span className="mono">Tu equipo</span>
+                <div className="team">
+                  {o.oficiales.map((n) => <div key={n}><span>{n}<small>Oficial de obra · fotos semanales</small></span></div>)}
+                  {o.resident && <div><span>{o.resident}<small>Residente de obra</small></span></div>}
+                  {c.seller && <div><span>{c.seller}<small>Asesor · pagos y documentos</small></span></div>}
+                  <div><span>aP Soluciones<small>Arquitecto responsable</small></span></div>
+                </div>
+                <a className="btn" style={{ marginTop: "1.4rem" }} href={waLink(`Hola, soy ${c.name} (contrato ${c.contract}). Tengo una duda sobre mi obra.`)} target="_blank" rel="noopener">Escríbenos por WhatsApp <i>↗</i></a>
+              </aside>
+            </div>
+          </div>
+        </section>
+      )}
+      {!o && (
+        <section id="contacto" className="mo-help">
+          <div className="wrap">
+            <div><span className="mono">¿Dudas sobre tu obra?</span><h3>Escríbenos y te responde <span className="serif">tu equipo.</span></h3></div>
+            <a className="btn" href={waLink(`Hola, soy ${c.name} (contrato ${c.contract}). Tengo una duda sobre mi obra.`)} target="_blank" rel="noopener">WhatsApp <i>↗</i></a>
+          </div>
+        </section>
+      )}
 
       <footer>
         <div className="wrap">
@@ -286,6 +365,7 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
           <form action="/api/cliente/logout" method="post"><button type="submit" className="mono salir">Cerrar sesión →</button></form>
         </div>
       </footer>
+      <div className={`toast${aviso ? " on" : ""}`} role="status">{aviso}</div>
       <div className={`lb${lb ? " on" : ""}`} onClick={() => setLb(null)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {lb && <img src={lb} alt="" />}

@@ -9,6 +9,7 @@ const ICONS: Record<IconName | "mas" | "campana" | "buscar" | "salir" | "menu" |
   nueva: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M12 11v6M9 14h6"/>',
   clientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/>',
   pipeline: '<rect x="3" y="4" width="5" height="16"/><rect x="10" y="4" width="5" height="11"/><rect x="17" y="4" width="4" height="7"/>',
+  oficiales: '<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
   cuadrillas: '<path d="M4 15a8 8 0 0 1 16 0"/><path d="M2 15h20v3H2zM12 7V4"/>',
   proveedores: '<path d="M2 7h13v10H2zM15 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
   materiales: '<rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><rect x="8" y="4" width="8" height="8"/>',

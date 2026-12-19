@@ -28,11 +28,18 @@ async function decode(file: File) {
   }
 }
 
-export async function prepararFoto(file: File): Promise<File> {
-  if (file.size <= TARGET_BYTES && READABLE.includes(file.type)) return file;
+/** Opciones: las fotos de obra (bitácora) se redibujan SIEMPRE (2000 px,
+    ~1.5 MB): suben rápido con datos del celular y salen sin EXIF (sin la
+    ubicación del teléfono); la hora de toma se lee antes, en lib/obra. */
+export interface OpcionesFoto { maxSide?: number; targetBytes?: number; siempre?: boolean }
+
+export async function prepararFoto(file: File, op: OpcionesFoto = {}): Promise<File> {
+  const target = op.targetBytes ?? TARGET_BYTES;
+  const maxSide = op.maxSide ?? MAX_SIDE;
+  if (!op.siempre && file.size <= target && READABLE.includes(file.type)) return file;
   const photo = await decode(file);
   try {
-    const scale = Math.min(1, MAX_SIDE / Math.max(photo.width, photo.height));
+    const scale = Math.min(1, maxSide / Math.max(photo.width, photo.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(photo.width * scale));
     canvas.height = Math.max(1, Math.round(photo.height * scale));
@@ -44,7 +51,7 @@ export async function prepararFoto(file: File): Promise<File> {
     ctx.drawImage(photo.source, 0, 0, canvas.width, canvas.height);
     for (const q of QUALITIES) {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
-      if (blob && blob.size <= TARGET_BYTES) return new File([blob], `${file.name.replace(/\.[^./\\]+$/, "")}.jpg`, { type: "image/jpeg" });
+      if (blob && blob.size <= target) return new File([blob], `${file.name.replace(/\.[^./\\]+$/, "")}.jpg`, { type: "image/jpeg" });
     }
     throw new PhotoError("La foto pesa demasiado y no se pudo aligerar.");
   } finally {

@@ -2,7 +2,7 @@
    El backend valida de todos modos; esto da mensajes claros antes de enviar
    y convierte los textos del formulario a lo que espera la API. */
 
-import type { Casa, Cliente, ClienteEstado, Modelo, Obra, ObraEtapa, Proyecto, SaleStatus } from "./tipos";
+import type { Casa, Cliente, ClienteEstado, Modelo, Obra, ObraEtapa, Oficial, Proyecto, SaleStatus } from "./tipos";
 import {
   FECHA_OK, pagoAForm, partidaAForm, sumaPagado, validarDocumentos, validarEtapas, validarPagos, validarPartidas,
   type DocumentoForm, type EtapaForm, type PagoForm, type PartidaForm,
@@ -348,4 +348,30 @@ export function generarPassword(azar: (n: number) => number = (n) => {
 /** Mensaje para mandarle al cliente sus datos de acceso. */
 export function mensajeAcceso(nombre: string, usuario: string, password: string, url: string) {
   return `Hola ${nombre}, ya puedes ver el avance de tu obra en ${url}\nUsuario: ${usuario}\nContraseña: ${password}\n\naP Soluciones en arquitectura e inmobiliaria`;
+}
+
+/* ---------------- Oficiales de obra ---------------- */
+
+export interface OficialForm { name: string; phone: string; email: string; notes: string; active: boolean; obraIds: string[] }
+
+export const oficialVacio = (): OficialForm => ({ name: "Arq. ", phone: "", email: "", notes: "", active: true, obraIds: [] });
+
+export const oficialAForm = (o: Oficial): OficialForm => ({
+  name: o.name ?? "", phone: o.phone ?? "", email: o.email ?? "", notes: o.notes ?? "", active: o.active !== false, obraIds: o.obraIds ?? [],
+});
+
+export function validarOficial(f: OficialForm): Validacion<Record<string, unknown>> {
+  const errores: string[] = [];
+  const name = texto(f.name);
+  const email = texto(f.email).toLowerCase();
+  if (name.length < 2 || /^arq\.?$/i.test(name)) errores.push("Escribe el nombre del oficial.");
+  if (email && !CORREO_OK.test(email)) errores.push("El correo no es válido.");
+  const obraIds = [...new Set(f.obraIds.filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
+  if (errores.length) return { errores };
+  return { errores, datos: { name, phone: texto(f.phone), email, notes: texto(f.notes), active: !!f.active, obraIds } };
+}
+
+/** Mensaje para mandarle al oficial sus datos de acceso. */
+export function mensajeAccesoOficial(nombre: string, usuario: string, password: string, url: string) {
+  return `Hola ${nombre}, este es tu acceso para subir las fotos de avance de tus obras desde el celular: ${url}\nUsuario: ${usuario}\nContraseña: ${password}\n\nEntra en "Oficial", elige la obra, toma las fotos y súbelas. El cliente las ve al momento.\n\naP Soluciones en arquitectura e inmobiliaria`;
 }

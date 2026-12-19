@@ -9,7 +9,7 @@ import type { PanelUser } from "@/lib/panel/tipos";
 import { iniciales } from "@/lib/panel/metricas";
 import { Icon } from "./Icon";
 
-type Conteos = Partial<Record<"obras" | "modelos" | "casas" | "clientes", number>>;
+type Conteos = Partial<Record<"obras" | "modelos" | "casas" | "clientes" | "oficiales", number>>;
 
 /** Marco del panel: menú lateral (agrupado), barra superior y contenido. */
 export default function PanelShell({ user, conteos, avisos, children }: { user: PanelUser; conteos: Conteos; avisos: number; children: React.ReactNode }) {

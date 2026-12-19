@@ -4,14 +4,14 @@
 
 export type IconName =
   | "tablero" | "obras" | "modelos" | "clientes" | "cuadrillas" | "proveedores" | "materiales"
-  | "inventario" | "nueva" | "pipeline" | "comisiones" | "colonias" | "documentos" | "stats"
+  | "oficiales" | "inventario" | "nueva" | "pipeline" | "comisiones" | "colonias" | "documentos" | "stats"
   | "web" | "usuarios";
 
 export interface NavItem {
   href: string;
   label: string;
   icon: IconName;
-  count?: "obras" | "modelos" | "casas" | "clientes";
+  count?: "obras" | "modelos" | "casas" | "clientes" | "oficiales";
   demo?: boolean;
   pronto?: boolean;
 }
@@ -34,6 +34,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Operación",
     items: [
+      { href: "/admin/oficiales", label: "Oficiales", icon: "oficiales", count: "oficiales" },
       { href: "/admin/cuadrillas", label: "Cuadrillas", icon: "cuadrillas", demo: true },
       { href: "/admin/proveedores", label: "Proveedores", icon: "proveedores", demo: true },
       { href: "/admin/materiales", label: "Materiales", icon: "materiales", demo: true },

@@ -438,3 +438,56 @@ table.t select{border:1px solid var(--line);border-radius:999px;padding:.35rem .
 .pe-sep .mono{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase}
 .pe-sep small{color:var(--mute);font-size:.8rem}
 .ff input:disabled{opacity:.7;cursor:not-allowed}
+
+/* Oficiales de obra */
+.of-obras{display:flex;flex-wrap:wrap;gap:.3rem;max-width:320px}
+.of-obras span{font-size:.75rem;padding:.2rem .55rem;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.of-obras em{color:var(--mute);font-size:.85rem}
+.of-pend{margin-top:1.2rem;padding:1.2rem 1.4rem}
+.of-pend header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem}
+.of-pend h2{font-size:1.05rem;font-weight:400}
+.of-pend ul{list-style:none;padding:0;margin:0}
+.of-pend li{display:grid;grid-template-columns:1.2fr 1.4fr auto auto;gap:1rem;align-items:center;padding:.7rem 0;border-top:1px solid var(--line);font-size:.9rem}
+.of-pend li b{font-weight:400}
+.of-pend li em{color:var(--warn);font-style:normal}
+.of-pend li .mono{font-size:.68rem;color:var(--mute)}
+.of-check{list-style:none;padding:0;margin:0;display:grid;gap:.3rem;max-height:320px;overflow:auto;border:1px solid var(--line);padding:.4rem}
+.of-check li.dim{opacity:.55}
+.of-check label{display:flex;gap:.8rem;align-items:center;padding:.5rem .4rem;cursor:pointer}
+.of-check label:hover{background:var(--paper)}
+.of-check input{width:18px;height:18px;accent-color:var(--ink);flex-shrink:0}
+.of-check b{font-weight:400;display:block}
+.of-check small{color:var(--mute);font-size:.78rem}
+.of-act{list-style:none;padding:0;margin:0}
+.of-act li{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:baseline;padding:.6rem 0;border-top:1px solid var(--line);font-size:.88rem}
+.of-act li b{font-weight:400}
+.of-act li span{color:var(--mute-2)}
+.of-act small{color:var(--mute);font-size:.68rem}
+@media(max-width:800px){.of-pend li{grid-template-columns:1fr auto}.of-pend li span:not(.mono){grid-column:1/-1;order:3}}
+
+/* Bitácora de fotos */
+.bt-filtros{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.bt-filtros select{border:1px solid var(--line);background:var(--white);padding:.6rem .8rem;font:inherit;font-size:.9rem;border-radius:0;min-width:200px}
+.bt-filtros .mono{margin-left:auto;font-size:.68rem;color:var(--mute)}
+.bt-lista{display:grid;gap:1rem}
+.bt-item{background:var(--white);border:1px solid var(--line);padding:1.2rem 1.3rem;display:grid;gap:.9rem}
+.bt-item.oculto{opacity:.65;border-style:dashed}
+.bt-item > header{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.bt-item > header b{font-weight:500;display:block}
+.bt-item > header span{color:var(--mute);font-size:.85rem}
+.bt-meta{display:flex;gap:.6rem;align-items:center}
+.bt-meta .mono{font-size:.7rem;color:var(--mute-2)}
+.bt-item > p{line-height:1.55;color:#333}
+.bt-fotos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.7rem}
+.bt-fotos li{position:relative;border:1px solid var(--line);background:var(--paper)}
+.bt-img{display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;cursor:zoom-in;background:var(--bone)}
+.bt-img img{width:100%;height:100%;object-fit:cover;display:block}
+.bt-log{display:grid;gap:.15rem;padding:.55rem .65rem;font-size:.76rem;color:var(--mute-2)}
+.bt-log b{font-weight:500;color:var(--ink)}
+.bt-log .bien{color:var(--ok)}
+.bt-log .alerta{color:var(--warn)}
+.bt-x{position:absolute;top:.4rem;right:.4rem;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:1rem;line-height:1}
+.bt-x:hover{background:var(--bad)}
+.bt-err{color:var(--bad);font-size:.82rem;align-self:center}
+.bt-lb{position:fixed;inset:0;z-index:200;background:rgba(10,10,10,.94);display:grid;place-items:center;cursor:zoom-out}
+.bt-lb img{max-width:94vw;max-height:90vh}
