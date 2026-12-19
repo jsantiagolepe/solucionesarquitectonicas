@@ -1,5 +1,7 @@
 /* Proyectos del carrusel de la portada.
-   Para agregar uno: sube sus fotos a /public/img y copia un bloque.
+   Los datos reales vienen del backend (lib/api.ts → colección "proyectos"); esta
+   lista y HERO son el RESPALDO si el backend no responde (los mismos del seed).
+   Para agregar uno: hazlo desde el backend (POST /solucionesarquitectonicas/proyectos).
    cat: "render" | "obra" | "interior"  ·  tall: true para fotos verticales */
 export type Proyecto = {
   slug: string;

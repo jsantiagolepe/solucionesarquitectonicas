@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { PROYECTOS } from "@/data/proyectos";
+import type { Proyecto } from "@/data/proyectos";
 import { pad } from "@/lib/format";
 
 /** Carrusel horizontal de proyectos (el desplazamiento lo controla HomeEffects). */
-export function Proyectos() {
+export function Proyectos({ proyectos }: { proyectos: Proyecto[] }) {
   return (
     <section className="projects dark" id="proyectos">
       <div className="hs" id="hs">
@@ -23,8 +23,9 @@ export function Proyectos() {
             </div>
           </div>
           <div className="hs-track" id="track">
-            {PROYECTOS.map((p, i) => (
-              <article key={p.slug} className={`card${p.tall ? " tall" : ""}`} data-cat={p.cat} data-i={i}>
+            {proyectos.map((p, i) => (
+              <article key={p.slug} className={`card${p.tall ? " tall" : ""}`} data-cat={p.cat} data-i={i}
+                data-title={p.title} data-tag={p.tag} data-images={JSON.stringify(p.images)}>
                 <div className="ph">
                   <Image src={p.images[0]} alt={`${p.title} · ${p.tag}`} fill sizes="(max-width:820px) 78vw, 34vw" />
                   {p.images.length > 1 && <span className="count mono">{p.images.length} fotos</span>}

@@ -45,13 +45,29 @@ Todo se edita en `data/site.ts`, `data/casas.ts` y `data/proyectos.ts`.
 
 Objetivo: subir casas y fotos desde un panel (incluso desde el celular) y que la página se actualice sola.
 
-- [ ] Crear el proyecto **NestJS + PostgreSQL + Prisma** (repo aparte: `solucionesarquitectonicas-api`)
-- [ ] Modelos: `Casa`, `Foto`, `Proyecto`, `Cliente`, `Obra`, `Etapa`, `Pago`, `Documento`, `Mensaje`, `Prospecto`, `Usuario` (roles admin / cliente)
-- [ ] **Subida de fotos** a un almacenamiento de imágenes (Cloudinary o Cloudflare R2/S3), con compresión automática — nunca guardar fotos en el repo
-- [ ] API pública: `GET /casas`, `GET /casas/:slug`, `GET /proyectos`
-- [ ] Panel admin real: alta, edición y baja de casas y fotos; cambiar estado (disponible / preventa / apartada / vendida)
-- [ ] **Login real** con JWT para administrador y clientes
-- [ ] Conectar Next.js a la API: páginas de casas regeneradas al publicar (ISR / revalidación bajo demanda)
+Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/solucionesarquitectonicas`, base de Mongo `solucionesarquitectonicas`.
+
+**Parte 1 (hecho, 19 dic 2026)**
+- [x] Conexión a la base `solucionesarquitectonicas` (mismo clúster que Magenta)
+- [x] Colecciones como Magenta: `propiedades` (casas en venta), `colonias` y `proyectos` (portafolio)
+- [x] API pública: `GET /solucionesarquitectonicas`, `GET /solucionesarquitectonicas/:slug`, `GET /solucionesarquitectonicas/proyectos`
+- [x] Rutas de admin (alta, edición, baja, estado disponible / preventa / apartada / vendida, fotos) protegidas con `@RequireAdmin()`
+- [x] Subida de fotos a **Cloudinary** con la misma cuenta que Inmo Js (`POST /solucionesarquitectonicas/images`, carpeta `solucionesarquitectonicas/`)
+- [x] Script `npm run soluciones:seed` que sube las 27 fotos actuales a Cloudinary y carga las 6 casas y 12 proyectos
+- [x] Next.js lee casas, proyectos y slider del backend (ISR cada 5 min) con respaldo local si el backend falla
+- [x] Pruebas: backend (jest, 9 archivos + e2e) y frontend (vitest, 6 archivos)
+- [ ] **Publicar** el backend en Heroku y correr el seed desde la Mac (ver README del backend)
+- [ ] Cuando el CRM sea la fuente real: `SOLUCIONES_FALLBACK=off` en Vercel
+
+**Parte 2 · Login real**
+- [ ] Usar la colección `users` (ya creada) para administrador y clientes, con JWT
+- [ ] `/login` deja de ser demo
+
+**Parte 3 y siguientes**
+- [ ] Panel admin real: alta, edición y baja de casas y fotos desde `/admin` (las rutas del backend ya existen)
+- [ ] Modelos del portal: `Cliente`, `Obra`, `Etapa`, `Pago`, `Documento`, `Mensaje`, `Prospecto`
+- [ ] Revalidación al instante: ruta `/api/revalidar` en Next que el backend llame al guardar (`revalidateTag("soluciones", "max")`)
+- [ ] Página por proyecto `/proyectos/[slug]` (la API ya tiene `GET /solucionesarquitectonicas/proyectos/:slug`)
 - [ ] El formulario de contacto guarda el **prospecto en el CRM** además de abrir WhatsApp
 - [ ] Convertir `/cliente` y `/admin` de demo a componentes React con datos reales
 - [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos

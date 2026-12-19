@@ -5,21 +5,30 @@ import SiteEffects from "@/components/site/SiteEffects";
 import CasasGrid from "@/components/casas/CasasGrid";
 import { SaleStrip } from "@/components/casas/SaleStrip";
 import { JsonLd } from "@/components/JsonLd";
-import { CASAS } from "@/data/casas";
+import { getCasas } from "@/lib/api";
+import { aLaVenta } from "@/lib/filtros";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo";
 import { money } from "@/lib/format";
 
-const disponibles = CASAS.filter((c) => c.st === "disp" || c.st === "pre");
-const desde = Math.min(...disponibles.map((c) => c.price));
+// Se regenera cada 5 min con lo que haya en el backend.
+export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Casas en venta en Colima · Terminadas y en preventa",
-  description: `Casas en venta en Colima diseñadas y construidas por arquitectos: ${disponibles.length} disponibles desde ${money(desde)} MXN. Terminadas o en preventa, con crédito Infonavit, Fovissste o bancario.`,
-  alternates: { canonical: "/casas" },
-  openGraph: { title: "Casas en venta en Colima", url: "/casas", images: [{ url: CASAS[0].images[0] }] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const casas = await getCasas();
+  const disponibles = aLaVenta(casas);
+  const desde = disponibles.length ? ` desde ${money(Math.min(...disponibles.map((c) => c.price)))} MXN` : "";
+  return {
+    title: "Casas en venta en Colima · Terminadas y en preventa",
+    description: `Casas en venta en Colima diseñadas y construidas por arquitectos: ${disponibles.length} disponibles${desde}. Terminadas o en preventa, con crédito Infonavit, Fovissste o bancario.`,
+    alternates: { canonical: "/casas" },
+    openGraph: { title: "Casas en venta en Colima", url: "/casas", images: casas[0] ? [{ url: casas[0].images[0] }] : undefined },
+  };
+}
 
-export default function CasasPage() {
+export default async function CasasPage() {
+  const casas = await getCasas();
+  const disponibles = aLaVenta(casas);
+  const desde = disponibles.length ? Math.min(...disponibles.map((c) => c.price)) : 0;
   return (
     <>
       <Header />
@@ -33,14 +42,14 @@ export default function CasasPage() {
               <h1 className="rv">Casas en venta <span className="serif">en Colima.</span></h1>
               <p className="rv d1">
                 Casas que diseñamos, construimos y vendemos nosotros mismos. Terminadas para estrenar o en preventa a
-                mejor precio, con crédito Infonavit, Fovissste, bancario o de contado. Desde {money(desde)} MXN.
+                mejor precio, con crédito Infonavit, Fovissste, bancario o de contado.{desde > 0 && <> Desde {money(desde)} MXN.</>}
               </p>
             </div>
           </div>
         </section>
         <section className="page-body">
           <div className="wrap">
-            <CasasGrid casas={CASAS} />
+            <CasasGrid casas={casas} />
             <p className="mono" style={{ color: "var(--mute)", marginTop: "1.2rem", fontSize: ".62rem" }}>Precios y datos de ejemplo para presentación</p>
             <SaleStrip />
             <div className="cta-band rv">
@@ -54,7 +63,7 @@ export default function CasasPage() {
         </section>
       </main>
       <Footer />
-      <JsonLd data={[breadcrumbJsonLd([{ name: "Inicio", path: "/" }, { name: "Casas en venta", path: "/casas" }]), itemListJsonLd(CASAS)]} />
+      <JsonLd data={[breadcrumbJsonLd([{ name: "Inicio", path: "/" }, { name: "Casas en venta", path: "/casas" }]), itemListJsonLd(casas)]} />
       <SiteEffects />
     </>
   );

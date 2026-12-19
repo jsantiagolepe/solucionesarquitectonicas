@@ -1,8 +1,8 @@
-import { CASAS } from "@/data/casas";
+import type { Casa } from "@/data/casas";
 import CasasGrid from "@/components/casas/CasasGrid";
 import { SaleStrip } from "@/components/casas/SaleStrip";
 
-export function Venta() {
+export function Venta({ casas }: { casas: Casa[] }) {
   return (
     <section id="venta">
       <div className="wrap">
@@ -14,7 +14,7 @@ export function Venta() {
             contrato, y puedes seguir su avance en el portal desde que la apartas.
           </p>
         </div>
-        <CasasGrid casas={CASAS} />
+        <CasasGrid casas={casas} />
         <div className="sale-more">
           <p className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>Precios y datos de ejemplo para presentación</p>
           <a href="/casas" className="ghost-link">Ver todas las casas en venta <span>→</span></a>

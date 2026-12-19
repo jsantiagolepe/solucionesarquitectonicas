@@ -1,6 +1,8 @@
 /* =========================================================
    CASAS EN VENTA — cada casa genera su propia página /casas/[slug]
-   (cuando exista el backend en NestJS, estos datos vendrán de la API)
+   Los datos reales vienen del backend (lib/api.ts → colección "propiedades").
+   Esta lista es el RESPALDO: se usa si el backend no responde o está vacío, y
+   es la misma que cargó el seed (backColimaApp/scripts/solucionesarquitectonicas.data.json).
    st: "disp" (disponible) | "pre" (preventa) | "res" (apartada) | "sold" (vendida)
    ========================================================= */
 export type EstadoCasa = "disp" | "pre" | "res" | "sold";
@@ -77,8 +79,6 @@ export const ESTADO: Record<EstadoCasa, { label: string; cls: string }> = {
   res: { label: "Apartada", cls: "res" },
   sold: { label: "Vendida", cls: "sold" },
 };
-
-export const getCasa = (slug: string) => CASAS.find((c) => c.slug === slug);
 
 export const casaLoc = (c: Casa) =>
   `${c.entrega ? `Entrega estimada: ${c.entrega}` : c.zona} · ${c.niveles} ${c.niveles === 1 ? "nivel" : "niveles"}`;

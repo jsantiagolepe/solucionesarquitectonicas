@@ -3,22 +3,14 @@
 import { useState } from "react";
 import type { Casa } from "@/data/casas";
 import { CasaCard } from "./CasaCard";
-
-const FILTROS = [
-  ["all", "Todas"],
-  ["disp", "Disponibles"],
-  ["pre", "Preventa"],
-  ["sold", "Vendidas"],
-] as const;
-
-type Filtro = (typeof FILTROS)[number][0];
+import { FILTROS, aLaVenta as enVenta, pasaFiltro, type Filtro } from "@/lib/filtros";
 
 /** Listado de casas con filtros. Todas las tarjetas vienen en el HTML; el filtro solo las oculta. */
 export default function CasasGrid({ casas }: { casas: Casa[] }) {
   const [f, setF] = useState<Filtro>("all");
-  const ok = (c: Casa) => f === "all" || c.st === f || (f === "sold" && c.st === "res");
+  const ok = (c: Casa) => pasaFiltro(c, f);
   const visibles = casas.filter(ok).length;
-  const aLaVenta = casas.filter((c) => c.st === "disp" || c.st === "pre").length;
+  const aLaVenta = enVenta(casas).length;
   return (
     <>
       <div className="sale-bar">

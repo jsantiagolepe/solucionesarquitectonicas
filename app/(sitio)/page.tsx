@@ -14,22 +14,27 @@ import { Servicios } from "@/components/home/Servicios";
 import { Contacto } from "@/components/home/Contacto";
 import { JsonLd } from "@/components/JsonLd";
 import { orgJsonLd, websiteJsonLd } from "@/lib/seo";
+import { getCasas, getHero, getProyectos } from "@/lib/api";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function Home() {
+// Casas, proyectos y fotos vienen del backend; la página se regenera cada 5 min.
+export const revalidate = 300;
+
+export default async function Home() {
+  const [casas, proyectos, hero] = await Promise.all([getCasas(), getProyectos(), getHero()]);
   return (
     <>
       <Splash />
       <Header home />
       <main>
-        <Hero />
+        <Hero slides={hero} />
         <Estudio />
         <Caminos />
-        <Proyectos />
-        <Venta />
+        <Proyectos proyectos={proyectos} />
+        <Venta casas={casas} />
         <Proceso />
         <ObraConstruida />
         <Portal />

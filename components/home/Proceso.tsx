@@ -57,7 +57,8 @@ export function ObraConstruida() {
           <h2 className="big rv">Lo que se diseña, <span className="serif">se construye.</span></h2>
           <p className="rv d1">Volados, muros de piedra y celosías: los mismos gestos de nuestros renders, ya habitados.</p>
         </div>
-        <div className="built" id="built">
+        <div className="built" id="built" data-title="Residencia en obra" data-tag="Obra construida"
+          data-images={JSON.stringify(fotos.map(([src]) => src))}>
           {fotos.map(([src, alt, cap], i) => (
             <figure key={src} data-lb="obra" data-i={i}>
               <img src={src} alt={alt} loading="lazy" />

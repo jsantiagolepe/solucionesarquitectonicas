@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { HERO } from "@/data/proyectos";
+import type { HeroSlide } from "@/lib/api";
 import { pad } from "@/lib/format";
 
 const TICKER = [
@@ -7,12 +7,12 @@ const TICKER = [
   "Visualización 3D", "Construcción", "Interiorismo", "Créditos Infonavit y bancarios",
 ];
 
-export function Hero() {
+export function Hero({ slides }: { slides: HeroSlide[] }) {
   return (
     <>
       <section className="hero" id="inicio" style={{ padding: 0 }}>
         <div className="slides" id="slides">
-          {HERO.map((s, i) => (
+          {slides.map((s, i) => (
             <div key={s.img} className={`slide${i === 0 ? " active" : ""}`} data-name={s.name}>
               <Image src={s.img} alt={`${s.name}, proyecto de aP Soluciones en arquitectura`} fill priority={i === 0} sizes="100vw" />
             </div>
@@ -43,9 +43,9 @@ export function Hero() {
                 materiales honestos. Del primer trazo a tus escrituras.
               </p>
               <div className="slide-meta">
-                <div className="slide-name mono"><span id="sIdx">Proyecto 01</span><b id="sName">{HERO[0].name}</b></div>
+                <div className="slide-name mono"><span id="sIdx">Proyecto 01</span><b id="sName">{slides[0]?.name}</b></div>
                 <div className="slide-count mono">
-                  <span id="sNum">01</span><span className="s-bar"><i id="sBar" /></span><span id="sTot">{pad(HERO.length)}</span>
+                  <span id="sNum">01</span><span className="s-bar"><i id="sBar" /></span><span id="sTot">{pad(slides.length)}</span>
                 </div>
                 <div className="s-nav">
                   <button id="sPrev" aria-label="Proyecto anterior" type="button">←</button>

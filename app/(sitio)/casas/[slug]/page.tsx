@@ -7,20 +7,24 @@ import Gallery from "@/components/casas/Gallery";
 import MortgageCalc from "@/components/casas/MortgageCalc";
 import { CasaCard } from "@/components/casas/CasaCard";
 import { JsonLd } from "@/components/JsonLd";
-import { CASAS, ESTADO, casaLoc, getCasa } from "@/data/casas";
+import { ESTADO, casaLoc } from "@/data/casas";
+import { getCasa, getCasas } from "@/lib/api";
 import { waLink } from "@/data/site";
 import { breadcrumbJsonLd, casaJsonLd } from "@/lib/seo";
 import { money } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return CASAS.map((c) => ({ slug: c.slug }));
+// Las casas que existen al publicar se generan de una vez; una casa nueva del
+// CRM se genera la primera vez que alguien la visita. Todo se refresca cada 5 min.
+export const revalidate = 300;
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return (await getCasas()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = getCasa((await params).slug);
+  const c = await getCasa((await params).slug);
   if (!c) return {};
   const estado = ESTADO[c.st].label;
   const title = c.st === "sold" ? `${c.title} · Casa vendida en Colima` : `${c.title} · ${estado === "Disponible" ? "Casa en venta" : `${estado}`} en Colima`;
@@ -35,10 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CasaPage({ params }: Props) {
-  const c = getCasa((await params).slug);
+  const c = await getCasa((await params).slug);
   if (!c) notFound();
   const e = ESTADO[c.st];
-  const otras = CASAS.filter((o) => o.slug !== c.slug && o.st !== "sold").slice(0, 3);
+  const otras = (await getCasas()).filter((o) => o.slug !== c.slug && o.st !== "sold").slice(0, 3);
   const grid: [string, string | number][] = [
     ["Construcción", `${c.m2} m²`], ["Terreno", `${c.lote} m`], ["Recámaras", c.rec],
     ["Baños", c.ban], ["Estacionamiento", `${c.est} autos`], ["Clave", c.code],

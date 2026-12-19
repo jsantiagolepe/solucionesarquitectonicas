@@ -1,9 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { PROYECTOS, type Proyecto } from "@/data/proyectos";
 import { PORTAL_ICONS } from "@/data/portal";
 import { pad } from "@/lib/format";
+import { cld } from "@/lib/cloudinary";
+
+type Galeria = { title: string; tag: string; images: string[] };
+
+/** Lee la galería de los data-* de una tarjeta (los pone el servidor con los datos del backend). */
+const galeriaDe = (el: HTMLElement): Galeria | null => {
+  try {
+    const images = JSON.parse(el.dataset.images || "[]");
+    if (!Array.isArray(images) || images.length === 0) return null;
+    return { title: el.dataset.title || "", tag: el.dataset.tag || "", images: images.map(String) };
+  } catch {
+    return null;
+  }
+};
 
 const TOASTS = [
   ["fotos", "6 fotos nuevas", "Semana 34 · Escalera y barandal"],
@@ -159,24 +172,24 @@ export default function HomeEffects() {
 
     /* ---------- galería (lightbox) ---------- */
     const lb = $("#lb");
-    let lbSet: Proyecto | null = null, lbI = 0;
+    let lbSet: Galeria | null = null, lbI = 0;
     const lbGo = (i: number, instant = false) => {
       if (!lbSet) return;
       const n = lbSet.images.length; lbI = (i + n) % n;
       const img = $<HTMLImageElement>("#lbImg")!;
-      const set = () => { img.src = lbSet!.images[lbI]; img.alt = lbSet!.title; img.classList.remove("swap"); };
+      const set = () => { img.src = cld(lbSet!.images[lbI], 2000); img.alt = lbSet!.title; img.classList.remove("swap"); };
       if (instant) set(); else { img.classList.add("swap"); later(set, 250); }
       $("#lbCount")!.textContent = pad(lbI + 1) + " / " + pad(n);
       $$("#lbThumbs button").forEach((b, k) => b.classList.toggle("on", k === lbI));
     };
-    const openLB = (p: Proyecto, i = 0) => {
+    const openLB = (p: Galeria, i = 0) => {
       lbSet = p;
       $("#lbTitle")!.textContent = p.title; $("#lbTag")!.textContent = p.tag;
       const th = $("#lbThumbs")!;
       th.innerHTML = "";
       p.images.forEach((s, k) => {
         const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Foto ${k + 1}`);
-        const im = document.createElement("img"); im.src = s; im.alt = ""; b.appendChild(im);
+        const im = document.createElement("img"); im.src = cld(s, 240); im.alt = ""; b.appendChild(im);
         b.addEventListener("click", () => lbGo(k)); th.appendChild(b);
       });
       const multi = p.images.length > 1;
@@ -185,8 +198,9 @@ export default function HomeEffects() {
       lbGo(i, true); lb?.classList.add("open"); body.classList.add("locked");
     };
     const closeLB = () => { lb?.classList.remove("open"); body.classList.remove("locked"); };
-    $$(".card").forEach((c) => c.addEventListener("click", () => openLB(PROYECTOS[+(c.dataset.i || 0)]), opt));
-    const obraSet = PROYECTOS.find((p) => p.slug === "residencia-en-obra");
+    $$(".card").forEach((c) => c.addEventListener("click", () => { const g = galeriaDe(c); if (g) openLB(g); }, opt));
+    const builtEl = $("#built");
+    const obraSet = builtEl ? galeriaDe(builtEl) : null;
     $$("#built figure").forEach((f) => f.addEventListener("click", () => obraSet && openLB(obraSet, +(f.dataset.i || 0)), opt));
     $("#lbClose")?.addEventListener("click", closeLB, opt);
     $("#lbPrev")?.addEventListener("click", () => lbGo(lbI - 1), opt);
