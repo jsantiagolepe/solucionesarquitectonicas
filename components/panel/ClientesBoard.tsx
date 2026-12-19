@@ -8,10 +8,11 @@ import {
   clienteAForm, clienteVacio, mensajeAcceso, validarCliente, type ClienteForm,
 } from "@/lib/panel/forms";
 import { corto, iniciales, money, suma } from "@/lib/panel/metricas";
-import { CLIENTE_ESTADOS, type Cliente, type Obra } from "@/lib/panel/tipos";
+import { CLIENTE_ESTADOS, type Cliente, type Obra, type UsuarioPanel } from "@/lib/panel/tipos";
 import { sumaPagado } from "@/lib/panel/portal-forms";
 import { DocumentosEditor, PagosEditor } from "./PortalEditors";
 import AccesoPortal, { EstadoPortal } from "./AccesoPortal";
+import CuentaGoogle from "./CuentaGoogle";
 import Drawer from "./Drawer";
 import { Campo, Errores, Radios } from "./campos";
 import { Kpi, Vacio } from "./ui";
@@ -28,10 +29,10 @@ function siguienteContrato(clientes: Cliente[]) {
   return `${pre}${String(max + 1).padStart(3, "0")}`;
 }
 
-const Portal = ({ c }: { c: Cliente }) => <EstadoPortal username={c.username} accessEnabled={c.accessEnabled} />;
+const Portal = ({ c }: { c: Cliente }) => <EstadoPortal username={c.username} userId={c.userId} accessEnabled={c.accessEnabled} />;
 
 /** Clientes de obra: alta, edición, baja y acceso al portal (/cliente). */
-export default function ClientesBoard({ clientes, obras }: { clientes: Cliente[]; obras: Obra[] }) {
+export default function ClientesBoard({ clientes, obras, usuarios = [], superadmin = false }: { clientes: Cliente[]; obras: Obra[]; usuarios?: UsuarioPanel[]; superadmin?: boolean }) {
   const [filtro, setFiltro] = useState<Filtro>("Todos");
   const [q, setQ] = useState("");
   const [editando, setEditando] = useState<string | "nuevo" | null>(null);
@@ -40,7 +41,7 @@ export default function ClientesBoard({ clientes, obras }: { clientes: Cliente[]
   const obraDe = useMemo(() => new Map(obras.map((o) => [o._id, o])), [obras]);
   const activos = clientes.filter((c) => c.status !== "Entregado");
   const lista = clientes.filter((c) => {
-    const pasa = filtro === "Todos" || (filtro === "Con acceso" ? !!c.username && c.accessEnabled : c.status === filtro);
+    const pasa = filtro === "Todos" || (filtro === "Con acceso" ? (!!c.username || !!c.userId) && c.accessEnabled : c.status === filtro);
     const texto = `${c.name} ${c.contract} ${c.email} ${c.phone} ${c.modelo} ${c.seller} ${obraDe.get(c.obraId ?? "")?.title ?? ""}`.toLowerCase();
     return pasa && texto.includes(q.trim().toLowerCase());
   });
@@ -62,7 +63,7 @@ export default function ClientesBoard({ clientes, obras }: { clientes: Cliente[]
       <div className="grid kpis">
         <Kpi dark label="Clientes activos" value={activos.length} sub={`${clientes.length - activos.length} entregados`} />
         <Kpi label="Por cobrar" value={corto(suma(activos, (c) => c.balance))} sub={`De ${corto(suma(activos, (c) => c.contractAmount))} contratados`} />
-        <Kpi label="Con acceso al portal" value={clientes.filter((c) => c.username && c.accessEnabled).length} sub="Ven su obra en línea" />
+        <Kpi label="Con acceso al portal" value={clientes.filter((c) => (c.username || c.userId) && c.accessEnabled).length} sub="Ven su obra en línea" />
         <Kpi label="Atrasados" value={clientes.filter((c) => c.status === "Atrasado").length} sub="Requieren seguimiento" />
       </div>
       <div className="search" style={{ maxWidth: 420, marginBottom: "1rem" }}>
@@ -107,10 +108,12 @@ export default function ClientesBoard({ clientes, obras }: { clientes: Cliente[]
         <ClienteEditor
           key={editando}
           cliente={actual}
+          usuarios={usuarios}
+          superadmin={superadmin}
           obras={obras}
           contrato={siguienteContrato(clientes)}
           aviso={aviso}
-          onCreado={(id) => { setAviso("Cliente creado. Ahora dale usuario y contraseña para que vea su obra."); setEditando(id); }}
+          onCreado={(id) => { setAviso("Cliente creado. Ahora liga su cuenta de Google (o dale usuario y contraseña) para que vea su obra."); setEditando(id); }}
           onClose={() => abrir(null)}
         />
       )}
@@ -118,7 +121,8 @@ export default function ClientesBoard({ clientes, obras }: { clientes: Cliente[]
   );
 }
 
-function ClienteEditor({ cliente, obras, contrato, aviso, onCreado, onClose }: {
+function ClienteEditor({ cliente, obras, contrato, aviso, onCreado, onClose, usuarios, superadmin }: {
+  usuarios: UsuarioPanel[]; superadmin: boolean;
   cliente: Cliente | null; obras: Obra[]; contrato: string; aviso: string | null; onCreado: (id: string) => void; onClose: () => void;
 }) {
   const [f, setF] = useState<ClienteForm>(cliente ? clienteAForm(cliente) : clienteVacio(contrato));
@@ -183,10 +187,11 @@ function ClienteEditor({ cliente, obras, contrato, aviso, onCreado, onClose }: {
         <DocumentosEditor value={f.documents} onChange={(v) => set("documents", v)} />
         <Errores errores={errores} />
         {msg ? <div className={msg.ok ? "okmsg" : "errs"}>{msg.text}</div> : aviso && <div className="okmsg">{aviso}</div>}
+        {cliente && <CuentaGoogle tipo="cliente" registroId={cliente._id} userId={cliente.userId} usuarios={usuarios} superadmin={superadmin} />}
         {cliente ? (
           <AccesoPortal
             nombre={cliente.name} telefono={cliente.phone} email={cliente.email} username={cliente.username} accessEnabled={cliente.accessEnabled} lastLoginAt={cliente.lastLoginAt}
-            etiqueta="/login · Soy cliente" rutaLogin="/login" asunto="Tu acceso al portal de tu obra · aP Soluciones" quien="el cliente" mensaje={mensajeAcceso}
+            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso al portal de tu obra · aP Soluciones" quien="el cliente" mensaje={mensajeAcceso}
             dar={(u, pw) => darAccesoCliente(cliente._id, u, pw)} cambiar={(en) => cambiarAccesoCliente(cliente._id, en)} quitar={() => quitarAccesoCliente(cliente._id)}
           />
         ) : <p className="note">Guarda el cliente para darle usuario y contraseña del portal.</p>}

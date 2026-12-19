@@ -1,7 +1,7 @@
 import OficialesBoard from "@/components/panel/OficialesBoard";
 import { ErrorBand } from "@/components/panel/ui";
-import { panelLista } from "@/lib/panel/session";
-import type { Avance, Obra, Oficial } from "@/lib/panel/tipos";
+import { panelLista, requireAdmin } from "@/lib/panel/session";
+import type { Avance, Obra, Oficial, UsuarioPanel } from "@/lib/panel/tipos";
 
 export const metadata = { title: "Oficiales" };
 
@@ -12,10 +12,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
     panelLista<Avance>("/avances?limit=150"),
     searchParams,
   ]);
+  const [usuarios, yo] = await Promise.all([panelLista<UsuarioPanel>("/auth/users"), requireAdmin()]);
   return (
     <section className="view">
       <ErrorBand error={oficiales.error ?? avances.error} />
-      <OficialesBoard oficiales={oficiales.datos} obras={obras.datos} avances={avances.datos} vistaInicial={sp.v === "bitacora" ? "bitacora" : "oficiales"} />
+      <OficialesBoard oficiales={oficiales.datos} obras={obras.datos} avances={avances.datos} vistaInicial={sp.v === "bitacora" ? "bitacora" : "oficiales"} usuarios={usuarios.datos} superadmin={!!yo.superadmin} />
     </section>
   );
 }

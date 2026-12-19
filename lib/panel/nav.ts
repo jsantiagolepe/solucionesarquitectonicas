@@ -13,6 +13,7 @@ export interface NavItem {
   icon: IconName;
   count?: "obras" | "modelos" | "casas" | "clientes" | "oficiales";
   demo?: boolean;
+  superadmin?: boolean; // solo lo ve el superadministrador
   pronto?: boolean;
 }
 
@@ -56,7 +57,7 @@ export const NAV: NavGroup[] = [
     label: "Configuración",
     items: [
       { href: "/admin/portafolio", label: "Página web", icon: "web" },
-      { href: "/admin/usuarios", label: "Usuarios", icon: "usuarios" },
+      { href: "/admin/usuarios", label: "Usuarios", icon: "usuarios", superadmin: true },
     ],
   },
 ];

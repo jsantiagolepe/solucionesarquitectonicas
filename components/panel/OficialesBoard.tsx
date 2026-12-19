@@ -9,8 +9,9 @@ import SubirAvance from "@/components/obra/SubirAvance";
 import { brecha, fechaHora, fotosRecientes, relativo } from "@/lib/obra/bitacora";
 import { mensajeAccesoOficial, oficialAForm, oficialVacio, validarOficial, type OficialForm } from "@/lib/panel/forms";
 import { iniciales } from "@/lib/panel/metricas";
-import type { Avance, Obra, Oficial } from "@/lib/panel/tipos";
+import type { Avance, Obra, Oficial, UsuarioPanel } from "@/lib/panel/tipos";
 import AccesoPortal, { EstadoPortal } from "./AccesoPortal";
+import CuentaGoogle from "./CuentaGoogle";
 import Drawer from "./Drawer";
 import { Campo, Errores, Toggle } from "./campos";
 import { Kpi, Vacio } from "./ui";
@@ -20,7 +21,7 @@ type Vista = "oficiales" | "bitacora";
 const DIA = 864e5;
 
 /** Operación > Oficiales: quién sube las fotos de cada obra y la bitácora completa. */
-export default function OficialesBoard({ oficiales, obras, avances, vistaInicial = "oficiales" }: { oficiales: Oficial[]; obras: Obra[]; avances: Avance[]; vistaInicial?: Vista }) {
+export default function OficialesBoard({ oficiales, obras, avances, vistaInicial = "oficiales", usuarios = [], superadmin = false }: { oficiales: Oficial[]; obras: Obra[]; avances: Avance[]; vistaInicial?: Vista; usuarios?: UsuarioPanel[]; superadmin?: boolean }) {
   const [vista, setVista] = useState<Vista>(vistaInicial);
   const [editando, setEditando] = useState<string | "nuevo" | null>(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -82,7 +83,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
                       <td><div className="of-obras">{o.obraIds.length ? o.obraIds.map((id) => obraDe.get(id)?.title).filter(Boolean).slice(0, 3).map((t) => <span key={t}>{t}</span>) : <em>Sin obras</em>}{o.obraIds.length > 3 && <span>+{o.obraIds.length - 3}</span>}</div></td>
                       <td>{relativo(o.ultimaSubida, ahora)}</td>
                       <td className="r">{o.fotosSemana}</td>
-                      <td><EstadoPortal username={o.username} accessEnabled={o.accessEnabled} /></td>
+                      <td><EstadoPortal username={o.username} userId={o.userId} accessEnabled={o.accessEnabled} /></td>
                       <td><span className={`pill ${o.active ? "ok" : "off"}`}>{o.active ? "Activo" : "Baja"}</span></td>
                       <td><button className="chip-btn" onClick={() => setEditando(o._id)}>Editar</button></td>
                     </tr>
@@ -137,7 +138,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
       </div>
 
       {editando && (
-        <OficialEditor key={editando} oficial={actual} obras={obras} avances={avances} onCreado={(id) => setEditando(id)} onClose={() => setEditando(null)} />
+        <OficialEditor key={editando} oficial={actual} obras={obras} avances={avances} usuarios={usuarios} superadmin={superadmin} onCreado={(id) => setEditando(id)} onClose={() => setEditando(null)} />
       )}
       {subiendo && (
         <Drawer title="Subir fotos de avance" onClose={() => setSubiendo(false)}>
@@ -205,7 +206,7 @@ function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
   );
 }
 
-function OficialEditor({ oficial, obras, avances, onCreado, onClose }: { oficial: Oficial | null; obras: Obra[]; avances: Avance[]; onCreado: (id: string) => void; onClose: () => void }) {
+function OficialEditor({ oficial, obras, avances, onCreado, onClose, usuarios, superadmin }: { oficial: Oficial | null; obras: Obra[]; avances: Avance[]; onCreado: (id: string) => void; onClose: () => void; usuarios: UsuarioPanel[]; superadmin: boolean }) {
   const [f, setF] = useState<OficialForm>(oficial ? oficialAForm(oficial) : oficialVacio());
   const [errores, setErrores] = useState<string[]>([]);
   const { pendiente, msg, correr } = useAccion();
@@ -253,10 +254,11 @@ function OficialEditor({ oficial, obras, avances, onCreado, onClose }: { oficial
         <Campo label="Notas internas" hint="El oficial no las ve."><textarea value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Campo>
         <Errores errores={errores} />
         {msg && <div className={msg.ok ? "okmsg" : "errs"}>{msg.text}</div>}
+        {oficial && <CuentaGoogle tipo="oficial" registroId={oficial._id} userId={oficial.userId} usuarios={usuarios} superadmin={superadmin} />}
         {oficial ? (
           <AccesoPortal
             nombre={oficial.name} telefono={oficial.phone} email={oficial.email} username={oficial.username} accessEnabled={oficial.accessEnabled} lastLoginAt={oficial.lastLoginAt}
-            etiqueta="/login · Oficial" rutaLogin="/login#oficial" asunto="Tu acceso para subir fotos de obra · aP Soluciones" quien="el oficial" mensaje={mensajeAccesoOficial}
+            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso para subir fotos de obra · aP Soluciones" quien="el oficial" mensaje={mensajeAccesoOficial}
             dar={(u, p) => darAccesoOficial(oficial._id, u, p)} cambiar={(en) => cambiarAccesoOficial(oficial._id, en)} quitar={() => quitarAccesoOficial(oficial._id)}
           />
         ) : <p className="note">Guarda el oficial para darle usuario y contraseña.</p>}

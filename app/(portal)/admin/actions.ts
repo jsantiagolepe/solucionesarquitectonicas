@@ -227,3 +227,48 @@ export async function quitarFotoAvance(id: string, indice: number): Promise<Resu
   if (!idOk(id) || !Number.isInteger(indice) || indice < 0) return invalido;
   return con(false, mutar(`/avances/${id}/fotos/${indice}`, "DELETE"));
 }
+
+/* ---------------- Cuentas de Google (solo superadmin; el backend lo revisa) ---------------- */
+
+export async function ligarGoogle(tipo: "cliente" | "oficial", id: string, userId: string): Promise<Resultado> {
+  if (!idOk(id) || !idOk(userId)) return invalido;
+  return con(false, mutar(`/${tipo === "cliente" ? "clientes" : "oficiales"}/${id}/google`, "PUT", { userId }));
+}
+
+export async function desligarGoogle(tipo: "cliente" | "oficial", id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/${tipo === "cliente" ? "clientes" : "oficiales"}/${id}/google`, "DELETE"));
+}
+
+/** Da de alta la ficha (oficial o cliente) a partir de la cuenta y la liga. */
+export async function crearOficialConCuenta(userId: string, form: OficialForm): Promise<Resultado> {
+  if (!idOk(userId)) return invalido;
+  const r = await guardarOficial(null, form);
+  if (!r.ok || !r.id) return r;
+  return ligarGoogle("oficial", r.id, userId);
+}
+
+export async function crearClienteConCuenta(userId: string, form: ClienteForm): Promise<Resultado> {
+  if (!idOk(userId)) return invalido;
+  const r = await guardarCliente(null, form);
+  if (!r.ok || !r.id) return r;
+  return ligarGoogle("cliente", r.id, userId);
+}
+
+export async function darAccesoUsuario(id: string, username: string, password: string): Promise<Resultado> {
+  const u = username.trim().toLowerCase();
+  if (!idOk(id)) return invalido;
+  if (!USUARIO_OK.test(u)) return { ok: false, message: "Usuario: de 4 a 40 caracteres, minúsculas, números, punto o guion." };
+  if (password.length < 8 || password.length > 72) return { ok: false, message: "La contraseña debe tener de 8 a 72 caracteres." };
+  return con(false, mutar(`/auth/users/${id}/acceso`, "PUT", { username: u, password }));
+}
+
+export async function cambiarAccesoUsuario(id: string, enabled: boolean): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/auth/users/${id}/acceso`, "PATCH", { enabled }));
+}
+
+export async function quitarAccesoUsuario(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/auth/users/${id}/acceso`, "DELETE"));
+}

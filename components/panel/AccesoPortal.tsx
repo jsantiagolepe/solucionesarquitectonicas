@@ -8,9 +8,10 @@ import { useAccion } from "./useAccion";
 
 const fecha = (s: string | null) => (s ? new Date(s).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "nunca");
 
-export function EstadoPortal({ username, accessEnabled }: { username: string | null; accessEnabled: boolean }) {
-  if (!username) return <span className="pill off">Sin acceso</span>;
-  return accessEnabled ? <span className="pill ok">Portal activo</span> : <span className="pill warn">Desactivado</span>;
+export function EstadoPortal({ username, userId, accessEnabled }: { username: string | null; userId?: string | null; accessEnabled: boolean }) {
+  if (!username && !userId) return <span className="pill off">Sin acceso</span>;
+  if (!accessEnabled) return <span className="pill warn">Desactivado</span>;
+  return <span className="pill ok">{userId ? "Entra con Google" : "Usuario y contraseña"}</span>;
 }
 
 interface Props {
@@ -23,7 +24,7 @@ interface Props {
   lastLoginAt: string | null;
   /** "/login · Soy cliente" */
   etiqueta: string;
-  /** Ruta que se manda en el mensaje ("/login", "/login#oficial"). */
+  /** Ruta que se manda en el mensaje ("/login"). */
   rutaLogin: string;
   asunto: string;
   quien: string; // "el cliente", "el oficial"
@@ -59,7 +60,8 @@ export default function AccesoPortal(p: Props) {
 
   return (
     <section className="fs">
-      <header><h2>Acceso al portal</h2><span className="mono">{p.etiqueta}</span></header>
+      <header><h2>Usuario y contraseña</h2><span className="mono">{p.etiqueta}</span></header>
+      <p className="note">Por si no puede entrar con Google. Entra en /login → “Entrar con usuario y contraseña”.</p>
       {tiene && !cambiando && (
         <>
           <div className="fr">

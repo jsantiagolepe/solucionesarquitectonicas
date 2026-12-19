@@ -10,7 +10,7 @@ const idOk = (id: string) => /^[a-f0-9]{24}$/i.test(id);
 
 async function llamar(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<Resultado> {
   const token = await getOficialToken();
-  if (!token) redirect("/login#oficial");
+  if (!token) redirect("/login");
   let res: Response;
   try {
     res = await fetch(`${API_URL}/oficial${path}`, {

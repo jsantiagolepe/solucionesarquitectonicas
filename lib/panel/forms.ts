@@ -347,7 +347,7 @@ export function generarPassword(azar: (n: number) => number = (n) => {
 
 /** Mensaje para mandarle al cliente sus datos de acceso. */
 export function mensajeAcceso(nombre: string, usuario: string, password: string, url: string) {
-  return `Hola ${nombre}, ya puedes ver el avance de tu obra en ${url}\nUsuario: ${usuario}\nContraseña: ${password}\n\naP Soluciones en arquitectura e inmobiliaria`;
+  return `Hola ${nombre}, ya puedes ver el avance de tu obra en ${url}\nEntra con tu cuenta de Google o, si no puedes, con:\nUsuario: ${usuario}\nContraseña: ${password}\n\naP Soluciones en arquitectura e inmobiliaria`;
 }
 
 /* ---------------- Oficiales de obra ---------------- */
@@ -373,5 +373,10 @@ export function validarOficial(f: OficialForm): Validacion<Record<string, unknow
 
 /** Mensaje para mandarle al oficial sus datos de acceso. */
 export function mensajeAccesoOficial(nombre: string, usuario: string, password: string, url: string) {
-  return `Hola ${nombre}, este es tu acceso para subir las fotos de avance de tus obras desde el celular: ${url}\nUsuario: ${usuario}\nContraseña: ${password}\n\nEntra en "Oficial", elige la obra, toma las fotos y súbelas. El cliente las ve al momento.\n\naP Soluciones en arquitectura e inmobiliaria`;
+  return `Hola ${nombre}, este es tu acceso para subir las fotos de avance de tus obras desde el celular: ${url}\nEntra con tu cuenta de Google o, si no puedes, con:\nUsuario: ${usuario}\nContraseña: ${password}\n\nElige la obra, toma las fotos y súbelas. El cliente las ve al momento.\n\naP Soluciones en arquitectura e inmobiliaria`;
+}
+
+/** Mensaje para un administrador con su usuario de respaldo. */
+export function mensajeAccesoAdmin(nombre: string, usuario: string, password: string, url: string) {
+  return `Hola ${nombre}, ya tienes acceso al panel de aP Soluciones: ${url}\nEntra con tu cuenta de Google o, si no puedes, con:\nUsuario: ${usuario}\nContraseña: ${password}`;
 }

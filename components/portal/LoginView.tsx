@@ -3,25 +3,21 @@
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOGO_D } from "@/components/Logo";
+import { waLink } from "@/data/site";
 
-type Modo = "cliente" | "oficial" | "admin";
-
-const SL: Record<Modo, { img: string; cap: string }[]> = {
-  cliente: [{ img: "/img/casa-cochera.webp", cap: "Portal de clientes" }, { img: "/img/piedra-3.webp", cap: "Interiores en obra" }, { img: "/img/verde-2.webp", cap: "Obra terminada" }],
-  oficial: [{ img: "/img/avance-escalera.webp", cap: "Fotos de avance" }, { img: "/img/avance-plafon.webp", cap: "Bitácora de obra" }, { img: "/img/obra-1.webp", cap: "Cada semana, en sitio" }],
-  admin: [{ img: "/img/plano-planta-baja.webp", cap: "Panel del estudio" }, { img: "/img/verde-1.webp", cap: "Obras en curso" }, { img: "/img/obra-2.webp", cap: "Casas en venta" }],
-};
-const TXT: Record<Modo, { v: [string, string]; h: [string, string]; p: string }> = {
-  cliente: { v: ["Tu casa,", "en tiempo real."], h: ["Bienvenido", "de vuelta."], p: "Consulta el avance de tu obra, tus planos y tus pagos desde un solo lugar." },
-  oficial: { v: ["Cada semana,", "en la obra."], h: ["Oficial", "de obra."], p: "Sube las fotos de avance de tus obras desde el celular; el cliente las ve al momento." },
-  admin: { v: ["El estudio,", "bajo control."], h: ["Panel del", "estudio."], p: "Obras, modelos, casas en venta, clientes y la página web en un mismo tablero." },
-};
+const SL = [
+  { img: "/img/casa-cochera.webp", cap: "Portal de clientes" },
+  { img: "/img/avance-escalera.webp", cap: "Fotos de avance en obra" },
+  { img: "/img/plano-planta-baja.webp", cap: "Panel del estudio" },
+  { img: "/img/verde-2.webp", cap: "Obra terminada" },
+];
 const ERRORES: Record<string, string> = {
-  sesion: "Tu sesión terminó. Vuelve a entrar con Google.",
+  sesion: "Tu sesión terminó. Vuelve a entrar.",
   acceso: "Tu cuenta ya no tiene acceso al panel.",
-  cliente: "Tu sesión terminó o tu acceso cambió. Vuelve a entrar con tu usuario y contraseña.",
-  oficial: "Tu sesión terminó o tu acceso cambió. Vuelve a entrar con tu usuario y contraseña.",
+  cliente: "Tu sesión terminó o tu acceso cambió. Vuelve a entrar.",
+  oficial: "Tu sesión terminó o tu acceso cambió. Vuelve a entrar.",
 };
+const AVISO: Record<string, string> = { admin: "Cargando el panel…", oficial: "Abriendo tus obras…", cliente: "Abriendo tu obra…" };
 
 declare global {
   interface Window {
@@ -37,92 +33,97 @@ function Logo({ className, draw }: { className?: string; draw?: boolean }) {
   );
 }
 
-/** /login: "Soy cliente" (usuario y contraseña que da el estudio) y
-    "Administrador" con Google. El backend verifica y da la sesión; esta página
-    no decide nada. */
-export default function LoginView({ googleClientId, conSesion, conCliente, conOficial = false, error }: { googleClientId: string | null; conSesion: boolean; conCliente: boolean; conOficial?: boolean; error: string | null }) {
-  const [modo, setModo] = useState<Modo>("cliente");
+type Respuesta = { ok?: boolean; destino?: string; tipo?: string; message?: string; pendiente?: boolean; email?: string | null };
+
+/** /login: una sola entrada para todos. Por defecto con Google; el backend
+    reconoce la cuenta y la manda al panel, al portal de oficiales o al del
+    cliente. Si aún no tiene acceso, queda registrada y se le pide que lo
+    solicite. Respaldo: usuario y contraseña que da el estudio. */
+export default function LoginView({ googleClientId, sesiones, error }: { googleClientId: string | null; sesiones: { admin: boolean; oficial: boolean; cliente: boolean }; error: string | null }) {
   const [idx, setIdx] = useState(0);
   const [go, setGo] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [gsiListo, setGsiListo] = useState(false);
-  const [msg, setMsg] = useState<string | null>(error && error !== "cliente" && error !== "oficial" ? ERRORES[error] ?? null : null);
+  const [msg, setMsg] = useState<string | null>(error ? ERRORES[error] ?? null : null);
+  const [pendiente, setPendiente] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const [cMsg, setCMsg] = useState<string | null>(error === "cliente" ? ERRORES.cliente : null);
-  const [cEnviando, setCEnviando] = useState(false);
-  const [oMsg, setOMsg] = useState<string | null>(error === "oficial" ? ERRORES.oficial : null);
-  const [oEnviando, setOEnviando] = useState(false);
+  const [conPassword, setConPassword] = useState(false);
+  const [pMsg, setPMsg] = useState<string | null>(null);
+  const [pEnviando, setPEnviando] = useState(false);
   const [verPass, setVerPass] = useState(false);
   const btn = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (location.hash === "#oficial" || error === "oficial") setModo("oficial");
-    else if (location.hash === "#admin" || (error && error !== "cliente")) setModo("admin");
-  }, [error]);
-  useEffect(() => {
-    setIdx(0);
-    const t = setInterval(() => setIdx((i) => (i + 1) % SL[modo].length), 5200);
+    const t = setInterval(() => setIdx((i) => (i + 1) % SL.length), 5200);
     return () => clearInterval(t);
-  }, [modo]);
+  }, []);
 
-  const entrar = useCallback(async (resp: { credential?: string }) => {
+  const resultado = useCallback((body: Respuesta, ok: boolean, setM: (m: string | null) => void) => {
+    if (ok && body.ok && body.destino) {
+      setGo(AVISO[body.tipo ?? ""] ?? "Entrando…");
+      // Carga completa: cada portal tiene su propia hoja de estilos.
+      setTimeout(() => { location.href = body.destino!; }, 1200);
+      return true;
+    }
+    if (body.pendiente) {
+      setPendiente(body.email ?? "tu cuenta");
+      setM(null);
+      return false;
+    }
+    setM(body.message || "No se pudo iniciar sesión.");
+    return false;
+  }, []);
+
+  const entrarGoogle = useCallback(async (resp: { credential?: string }) => {
     if (!resp.credential) return;
     setEnviando(true);
     setMsg(null);
+    setPendiente(null);
     try {
       const res = await fetch("/api/auth/google", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential: resp.credential }) });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
-      if (!res.ok || !body.ok) throw new Error(body.message || "No se pudo iniciar sesión.");
-      setGo("Cargando panel…");
-      // Carga completa: el panel tiene su propia hoja de estilos.
-      setTimeout(() => { location.href = "/admin"; }, 1400);
-    } catch (e) {
-      setMsg((e as Error).message);
+      const body = (await res.json().catch(() => ({}))) as Respuesta;
+      if (!resultado(body, res.ok, setMsg)) setEnviando(false);
+    } catch {
+      setMsg("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.");
       setEnviando(false);
     }
-  }, []);
+  }, [resultado]);
 
-  // Pinta el botón de Google cuando la librería cargó y la pestaña está visible.
+  // Pinta el botón de Google cuando la librería cargó.
   useEffect(() => {
-    if (!gsiListo || modo !== "admin" || !googleClientId || !btn.current || !window.google) return;
-    window.google.accounts.id.initialize({ client_id: googleClientId, callback: entrar, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true });
+    if (!gsiListo || !googleClientId || !btn.current || !window.google) return;
+    window.google.accounts.id.initialize({ client_id: googleClientId, callback: entrarGoogle, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true });
     btn.current.innerHTML = "";
-    window.google.accounts.id.renderButton(btn.current, { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", logo_alignment: "left", width: Math.min(380, btn.current.offsetWidth || 340), locale: "es-419" });
-  }, [gsiListo, modo, googleClientId, entrar]);
+    window.google.accounts.id.renderButton(btn.current, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(380, btn.current.offsetWidth || 340), locale: "es-419" });
+  }, [gsiListo, googleClientId, entrarGoogle]);
 
-  // Cliente y oficial entran igual (usuario y contraseña que da el estudio);
-  // cada uno a su ruta, que guarda la sesión en su propia cookie.
-  const entrarConUsuario = (ruta: string, destino: string, aviso: string, setM: (m: string | null) => void, setE: (v: boolean) => void) =>
-    async (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      const fd = new FormData(e.currentTarget);
-      const username = String(fd.get("username") ?? "").trim().toLowerCase();
-      const password = String(fd.get("password") ?? "");
-      if (!username || !password) { setM("Escribe tu usuario y tu contraseña."); return; }
-      setE(true);
-      setM(null);
-      try {
-        const res = await fetch(ruta, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username, password }) });
-        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string };
-        if (!res.ok || !body.ok) throw new Error(body.message || "No se pudo iniciar sesión.");
-        setGo(aviso);
-        setTimeout(() => { location.href = destino; }, 1200);
-      } catch (err) {
-        setM((err as Error).message);
-        setE(false);
-      }
-    };
-  const entrarCliente = entrarConUsuario("/api/cliente/login", "/cliente", "Abriendo tu obra…", setCMsg, setCEnviando);
-  const entrarOficial = entrarConUsuario("/api/oficial/login", "/oficial", "Abriendo tus obras…", setOMsg, setOEnviando);
+  async function entrarPassword(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const username = String(fd.get("username") ?? "").trim().toLowerCase();
+    const password = String(fd.get("password") ?? "");
+    if (!username || !password) { setPMsg("Escribe tu usuario y tu contraseña."); return; }
+    setPEnviando(true);
+    setPMsg(null);
+    try {
+      const res = await fetch("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username, password }) });
+      const body = (await res.json().catch(() => ({}))) as Respuesta;
+      if (!resultado(body, res.ok, setPMsg)) setPEnviando(false);
+    } catch {
+      setPMsg("No se pudo conectar. Revisa tu internet e inténtalo de nuevo.");
+      setPEnviando(false);
+    }
+  }
 
-  const t = TXT[modo];
+  const abiertas = ([["admin", "/admin", "Panel del estudio"], ["oficial", "/oficial", "Mis obras (oficial)"], ["cliente", "/cliente", "Mi obra"]] as const).filter(([k]) => sesiones[k]);
+
   return (
     <>
       {googleClientId && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={() => setGsiListo(true)} />}
       <div className="split">
         <aside className="visual">
           <div id="slides">
-            {SL[modo].map((s, i) => (
+            {SL.map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <div key={s.img} className={`sl${i === idx ? " on" : ""}`}><img src={s.img} alt="" /></div>
             ))}
@@ -138,76 +139,60 @@ export default function LoginView({ googleClientId, conSesion, conCliente, conOf
             <a href="/" className="back mono">← Sitio</a>
           </div>
           <div className="v-bot">
-            <h1>{t.v[0]} <span className="serif">{t.v[1]}</span></h1>
+            <h1>Tu obra, <span className="serif">en tiempo real.</span></h1>
             <div className="v-meta">
-              <span className="mono">{SL[modo][idx]?.cap}</span>
-              <div className="dots">{SL[modo].map((s, i) => <i key={s.img} className={i === idx ? "on" : ""} />)}</div>
+              <span className="mono">{SL[idx]?.cap}</span>
+              <div className="dots">{SL.map((s, i) => <i key={s.img} className={i === idx ? "on" : ""} />)}</div>
             </div>
           </div>
         </aside>
         <main className="panel">
           <div className="box">
             <Logo className="mark" draw />
-            <h2>{t.h[0]} <span className="serif">{t.h[1]}</span></h2>
-            <p>{t.p}</p>
-            <div className={`seg tres${modo === "admin" ? " admin" : modo === "oficial" ? " oficial" : ""}`} role="tablist">
-              <span className="knob" />
-              <button className={modo === "cliente" ? "on" : ""} role="tab" aria-selected={modo === "cliente"} onClick={() => setModo("cliente")}>
-                <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z" /><path d="M9 20v-6h6v6" /></svg>Cliente
-              </button>
-              <button className={modo === "oficial" ? "on" : ""} role="tab" aria-selected={modo === "oficial"} onClick={() => setModo("oficial")}>
-                <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z" /><circle cx="12" cy="13.5" r="3.5" /></svg>Oficial
-              </button>
-              <button className={modo === "admin" ? "on" : ""} role="tab" aria-selected={modo === "admin"} onClick={() => setModo("admin")}>
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></svg>Admin
-              </button>
+            <h2>Bienve<span className="serif">nido.</span></h2>
+            <p>Entra con tu cuenta de Google. Según el acceso que te dio el estudio, entrarás a tu obra, a tus obras como oficial o al panel.</p>
+
+            <div className="g-wrap">
+              {abiertas.map(([k, href, label]) => <div key={k} className="g-ok"><span>Ya tienes una sesión abierta.</span><a href={href}>{label} →</a></div>)}
+              {googleClientId ? (
+                <>
+                  <div className="g-btn" ref={btn} aria-busy={!gsiListo}>{!gsiListo && <span className="g-load">Cargando Google…</span>}</div>
+                  {enviando && <span className="g-load">Verificando tu cuenta…</span>}
+                </>
+              ) : (
+                <div className="g-err">No se pudo conectar con el servidor para el acceso con Google. Inténtalo en un momento o entra con tu usuario.</div>
+              )}
+              {pendiente && (
+                <div className="g-pend" role="status">
+                  <b>Tu cuenta quedó registrada.</b>
+                  <span>{pendiente} todavía no tiene acceso. Pide al estudio que te lo dé (como cliente, oficial o administrador); en cuanto lo haga, vuelve aquí y entra con Google.</span>
+                  <a className="btn ghost sm" href={waLink(`Hola, ya me registré en el portal de aP Soluciones con ${pendiente}. ¿Me das acceso?`)} target="_blank" rel="noopener">Pedir acceso por WhatsApp <i>↗</i></a>
+                </div>
+              )}
+              {msg && <div className="g-err" role="alert">{msg}</div>}
             </div>
-            <div className="forms">
-              <form className={modo === "cliente" ? "" : "off left"} onSubmit={entrarCliente} noValidate>
-                {conCliente && <div className="g-wrap"><div className="g-ok"><span>Ya tienes una sesión abierta.</span><a href="/cliente">Ver mi obra →</a></div></div>}
-                <div className="field"><label className="mono" htmlFor="c1">Usuario</label><input id="c1" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="El que te dio el estudio" /></div>
-                <div className="field"><label className="mono" htmlFor="c2">Contraseña <button type="button" className="ver" onClick={() => setVerPass((v) => !v)}>{verPass ? "Ocultar" : "Mostrar"}</button></label><input id="c2" name="password" type={verPass ? "text" : "password"} autoComplete="current-password" /></div>
-                {cMsg && <div className="g-wrap"><div className="g-err" role="alert">{cMsg}</div></div>}
-                <div className="row">
-                  <span className="check" style={{ opacity: 0.7 }}>Sesión de 30 días en este navegador</span>
-                  <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); setToast("Pídele al estudio una contraseña nueva por WhatsApp"); setTimeout(() => setToast(null), 2800); }}>¿Olvidaste tu contraseña?</a>
-                </div>
-                <button className="btn submit" type="submit" disabled={cEnviando}>{cEnviando ? "Verificando…" : "Entrar a mi obra"} <i>→</i></button>
-              </form>
-              <form className={modo === "oficial" ? "" : modo === "admin" ? "off left" : "off"} onSubmit={entrarOficial} noValidate>
-                {conOficial && <div className="g-wrap"><div className="g-ok"><span>Ya tienes una sesión abierta.</span><a href="/oficial">Ver mis obras →</a></div></div>}
-                <div className="field"><label className="mono" htmlFor="o1">Usuario</label><input id="o1" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="El que te dio el estudio" /></div>
-                <div className="field"><label className="mono" htmlFor="o2">Contraseña <button type="button" className="ver" onClick={() => setVerPass((v) => !v)}>{verPass ? "Ocultar" : "Mostrar"}</button></label><input id="o2" name="password" type={verPass ? "text" : "password"} autoComplete="current-password" /></div>
-                {oMsg && <div className="g-wrap"><div className="g-err" role="alert">{oMsg}</div></div>}
-                <div className="row">
-                  <span className="check" style={{ opacity: 0.7 }}>Sesión de 30 días en este celular</span>
-                  <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); setToast("Pídele al estudio una contraseña nueva"); setTimeout(() => setToast(null), 2800); }}>¿Olvidaste tu contraseña?</a>
-                </div>
-                <button className="btn submit" type="submit" disabled={oEnviando}>{oEnviando ? "Verificando…" : "Entrar a mis obras"} <i>→</i></button>
-              </form>
-              <form className={modo === "admin" ? "" : "off"} onSubmit={(e) => e.preventDefault()}>
-                <div className="g-wrap">
-                  {conSesion && <div className="g-ok"><span>Ya tienes una sesión abierta.</span><a href="/admin">Entrar al panel →</a></div>}
-                  {googleClientId ? (
-                    <>
-                      <div className="g-btn" ref={btn} aria-busy={!gsiListo}>{!gsiListo && <span className="g-load">Cargando Google…</span>}</div>
-                      {enviando && <span className="g-load">Verificando tu cuenta…</span>}
-                    </>
-                  ) : (
-                    <div className="g-err">No se pudo conectar con el servidor para el acceso. Inténtalo en un momento.</div>
-                  )}
-                  {msg && <div className="g-err" role="alert">{msg}</div>}
-                  <p className="g-note">Entra con la cuenta de Google que te dio de alta el estudio. El servidor revisa que tengas acceso; si es tu primera vez y no te han dado acceso, pídeselo a un administrador.</p>
-                </div>
-              </form>
+
+            <div className="alt">
+              <span>o</span>
             </div>
+            {!conPassword ? (
+              <button type="button" className="alt-btn" onClick={() => setConPassword(true)}>Entrar con usuario y contraseña</button>
+            ) : (
+              <form className="pw" onSubmit={entrarPassword} noValidate>
+                <div className="field"><label className="mono" htmlFor="u1">Usuario</label><input id="u1" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="El que te dio el estudio" autoFocus /></div>
+                <div className="field"><label className="mono" htmlFor="u2">Contraseña <button type="button" className="ver" onClick={() => setVerPass((v) => !v)}>{verPass ? "Ocultar" : "Mostrar"}</button></label><input id="u2" name="password" type={verPass ? "text" : "password"} autoComplete="current-password" /></div>
+                {pMsg && <div className="g-wrap"><div className="g-err" role="alert">{pMsg}</div></div>}
+                <div className="row">
+                  <span className="check" style={{ opacity: 0.7 }}>Para cuando no puedes usar Google</span>
+                  <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); setToast("Pídele al estudio una contraseña nueva"); setTimeout(() => setToast(null), 2800); }}>¿La olvidaste?</a>
+                </div>
+                <button className="btn submit" type="submit" disabled={pEnviando}>{pEnviando ? "Verificando…" : "Entrar"} <i>→</i></button>
+              </form>
+            )}
+
             <div className="hint">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ flexShrink: 0, marginTop: 2 }}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16v.5" /></svg>
-              {modo === "cliente"
-                ? <span><b>Portal del cliente.</b> Tu usuario y contraseña te los da el estudio. ¿Solo quieres conocerlo? <a href="/cliente/demo" style={{ textDecoration: "underline" }}>Ve la demostración</a>.</span>
-                : modo === "oficial"
-                ? <span><b>Oficiales de obra.</b> Entra desde tu celular en la obra: elige la obra, toma las fotos y súbelas. Queda registrada la hora de cada foto.</span>
-                : <span><b>Acceso real.</b> Solo administradores del estudio. La sesión dura 7 días en este navegador.</span>}
+              <span><b>¿Primera vez?</b> Entra con Google: tu cuenta queda registrada y el estudio te da acceso. ¿Solo quieres conocer el portal? <a href="/cliente/demo" style={{ textDecoration: "underline" }}>Ve la demostración</a>.</span>
             </div>
           </div>
           <div className="foot mono"><span>© {new Date().getFullYear()} aP</span><span>Conexión segura</span></div>

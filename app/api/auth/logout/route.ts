@@ -10,7 +10,6 @@ function salir(request: Request) {
   const url = new URL(request.url);
   const e = url.searchParams.get("e");
   const destino = new URL("/login", url);
-  destino.hash = "admin";
   if (e && MOTIVOS.has(e)) destino.searchParams.set("e", e);
   const res = NextResponse.redirect(destino, 303);
   res.cookies.delete(PANEL_COOKIE);

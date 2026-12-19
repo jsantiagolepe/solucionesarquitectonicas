@@ -39,7 +39,7 @@ export default function PanelShell({ user, conteos, avisos, children }: { user: 
           {NAV.map((g) => (
             <div key={g.label} style={{ display: "contents" }}>
               <small className="mono">{g.label}</small>
-              {g.items.map((i) => (
+              {g.items.filter((i) => !i.superadmin || user.superadmin).map((i) => (
                 <Link key={i.href} href={i.href} className={`${activo === i.href ? "on" : ""}${i.pronto ? " soon" : ""}`} aria-current={activo === i.href ? "page" : undefined}>
                   <Icon name={i.icon} />
                   {i.label}

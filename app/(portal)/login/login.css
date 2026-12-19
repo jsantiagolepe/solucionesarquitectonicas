@@ -102,3 +102,14 @@ body{background:var(--ink);min-height:100svh}
   .g-wrap .g-ok{display:flex;justify-content:space-between;align-items:center;gap:1rem;border:1px solid var(--line);padding:.8rem 1rem;font-size:.9rem}
   .g-wrap .g-ok a{text-decoration:underline}
   .g-load{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:center}
+  /* Entrada única */
+  .panel .box > p{margin-bottom:1.8rem}
+  .g-wrap .g-pend{display:grid;gap:.6rem;border:1px solid rgba(184,135,58,.4);background:rgba(184,135,58,.07);padding:1rem 1.1rem;font-size:.9rem;line-height:1.5}
+  .g-wrap .g-pend b{font-weight:500}
+  .g-wrap .g-pend .btn{justify-self:start;padding:.6rem 1rem;font-size:.85rem}
+  .alt{display:flex;align-items:center;gap:1rem;margin:1.6rem 0 1.2rem;color:var(--mute);font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+  .alt::before,.alt::after{content:"";flex:1;height:1px;background:var(--line)}
+  .alt-btn{width:100%;padding:.9rem 1rem;border:1px solid var(--line);border-radius:999px;background:transparent;font:inherit;font-size:.92rem;cursor:pointer;transition:background .3s,border-color .3s}
+  .alt-btn:hover{border-color:var(--ink);background:var(--white)}
+  .pw{animation:aparecer .5s var(--out)}
+  @keyframes aparecer{from{opacity:0;transform:translateY(8px)}}

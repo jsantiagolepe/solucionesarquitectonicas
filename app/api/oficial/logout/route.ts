@@ -5,7 +5,6 @@ import { OFICIAL_COOKIE } from "@/lib/oficial/session";
 function salir(request: Request) {
   const url = new URL(request.url);
   const destino = new URL("/login", url);
-  destino.hash = "oficial";
   if (url.searchParams.get("e") === "sesion") destino.searchParams.set("e", "oficial");
   const res = NextResponse.redirect(destino, 303);
   res.cookies.delete(OFICIAL_COOKIE);

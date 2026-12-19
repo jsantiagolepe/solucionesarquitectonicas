@@ -15,9 +15,18 @@ export interface PanelUser {
   name: string;
   img: string | null;
   role: "admin" | "user";
+  superadmin?: boolean;
 }
 
+export type EstadoCuenta = "superadmin" | "admin" | "oficial" | "cliente" | "pendiente";
+
+/** Cuenta de Google en Panel > Usuarios, con lo que es (admin, oficial, cliente o pendiente). */
 export interface UsuarioPanel extends PanelUser {
+  estado: EstadoCuenta;
+  oficial: { id: string; name: string; active: boolean } | null;
+  cliente: { id: string; name: string; contract: string } | null;
+  username: string | null;
+  accessEnabled: boolean;
   status: boolean;
   lastLoginAt: string | null;
   createdAt: string | null;
@@ -151,6 +160,7 @@ export interface Cliente {
   notes: string;
   payments: Pago[];
   documents: Documento[];
+  userId?: string | null;
   username: string | null;
   accessEnabled: boolean;
   lastLoginAt: string | null;
@@ -180,6 +190,7 @@ export interface Oficial {
   notes: string;
   active: boolean;
   obraIds: string[];
+  userId?: string | null;
   username: string | null;
   accessEnabled: boolean;
   lastLoginAt: string | null;

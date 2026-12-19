@@ -40,7 +40,7 @@ export async function getOficialToken(): Promise<string | null> {
 /** GET al backend con la sesión del oficial. 401 → fuera; 403/404 → a sus obras. */
 export async function oficialJson<T>(path: string): Promise<T> {
   const token = await getOficialToken();
-  if (!token) redirect("/login#oficial");
+  if (!token) redirect("/login");
   const res = await fetch(`${API_URL}/oficial${path}`, {
     cache: "no-store",
     headers: { accept: "application/json", Authorization: `Bearer ${token}` },

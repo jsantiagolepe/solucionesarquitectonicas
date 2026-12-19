@@ -69,7 +69,6 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] Al guardar una casa o un proyecto, la página pública se actualiza al momento (revalidación por etiqueta)
 - [ ] **Dar el primer acceso**: `npm run soluciones:admin -- julioalberto.santiago@gmail.com` en backColimaApp (una vez)
 - [ ] Para que el arquitecto entre: agregar su correo como usuario de prueba en Google Cloud (Google Auth Platform → Público) y darle acceso en Panel → Usuarios
-- [ ] **Publicar la app de Google** (salir de "Prueba"): pide página de inicio, política de privacidad y términos → crear `/privacidad` y `/terminos` y llenar "Información de la marca"
 - [ ] Cuando se use el dominio .com: agregarlo como origen autorizado del cliente web en Google Cloud
 
 **Parte 3 · Clientes de obra y portal del cliente (hecho, 19 dic 2026)**
@@ -95,7 +94,15 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Recordatorio automático (WhatsApp/n8n) al oficial que no ha subido fotos en la semana
 - [ ] Al eliminar una obra, decidir qué pasa con su bitácora (hoy se conserva)
 
-**Parte 5 · Lo que sigue en el panel (hoy con datos de ejemplo)**
+**Parte 5 · Entrada única con Google (hecho, 19 dic 2026)**
+- [x] `/login` único: "Continuar con Google" para todos; el backend decide si entra al panel, a /oficial o a /cliente
+- [x] Quien entra con Google sin acceso queda registrado como **pendiente** y se le pide que solicite acceso
+- [x] **Superadministrador único** (julioalberto.santiago@gmail.com): solo él ve Configuración → Usuarios y decide qué es cada cuenta (admin, oficial nuevo o existente, cliente nuevo o existente, sin acceso)
+- [x] En las fichas de cliente y oficial: "Cuenta de Google" para ligar o desligar
+- [x] Respaldo: usuario y contraseña para admins, oficiales y clientes (no se repite entre ellos); "Entrar con usuario y contraseña" en /login
+- [ ] **Publicar la app de Google** (salir de "Prueba"): mientras siga en prueba, solo entran con Google los correos dados de alta como usuarios de prueba en Google Cloud (máximo 100). Falta crear `/privacidad` y `/terminos` y llenar "Información de la marca"
+
+**Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**
 - [ ] Embudo de ventas (prospectos) → el formulario de contacto guarda el prospecto
 - [ ] Comisiones por asesor y venta
 - [ ] Cuadrillas, proveedores y materiales (con precios y bodega)
