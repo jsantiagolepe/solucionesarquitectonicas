@@ -1,0 +1,151 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { cld } from "@/lib/cloudinary";
+import { mover } from "@/lib/panel/forms";
+import { subirFoto } from "@/lib/panel/foto";
+import { Icon } from "./Icon";
+
+/* Campos reutilizables de los formularios del panel. */
+
+export function Campo({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="ff">
+      <span>{label}</span>
+      {children}
+      {hint && <small>{hint}</small>}
+    </label>
+  );
+}
+
+export function Radios<T extends string>({ value, options, onChange, label }: { value: T; options: readonly (T | [T, string])[]; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className="ff">
+      <span>{label}</span>
+      <div className="radios" role="radiogroup" aria-label={label}>
+        {options.map((o) => {
+          const [v, l] = Array.isArray(o) ? o : [o, o];
+          return (
+            <button key={v} type="button" role="radio" aria-checked={value === v} className={value === v ? "on" : ""} onClick={() => onChange(v)}>
+              {l}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="toggle">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
+}
+
+/** Lista de características ("Doble altura", "Acepta Infonavit"…). */
+export function Chips({ value, onChange, label, placeholder }: { value: string[]; onChange: (v: string[]) => void; label: string; placeholder: string }) {
+  const [nuevo, setNuevo] = useState("");
+  const agregar = () => {
+    const t = nuevo.trim();
+    if (t && !value.includes(t)) onChange([...value, t]);
+    setNuevo("");
+  };
+  return (
+    <div className="ff">
+      <span>{label}</span>
+      {value.length > 0 && (
+        <div className="chips">
+          {value.map((c) => (
+            <span key={c}>
+              {c}
+              <button type="button" aria-label={`Quitar ${c}`} onClick={() => onChange(value.filter((x) => x !== c))}>×</button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="chip-add">
+        <input value={nuevo} placeholder={placeholder} onChange={(e) => setNuevo(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); agregar(); } }} />
+        <button type="button" className="chip-btn" onClick={agregar}>Agregar</button>
+      </div>
+    </div>
+  );
+}
+
+/** Fotos: subir varias (se aligeran en el navegador y van a Cloudinary por el
+    backend), ordenar, elegir portada (la primera) y quitar. */
+export function Fotos({ value, onChange, carpeta, label = "Fotos" }: { value: string[]; onChange: (v: string[]) => void; carpeta: "casas" | "obras" | "modelos" | "proyectos"; label?: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [subiendo, setSubiendo] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
+  const actual = useRef(value);
+  actual.current = value;
+
+  async function subir(files: FileList | File[]) {
+    const lista = [...files].filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+    if (!lista.length) return;
+    setError(null);
+    setSubiendo((n) => n + lista.length);
+    // De una en una: el backend limita las subidas por minuto.
+    for (const file of lista) {
+      try {
+        const url = await subirFoto(file, carpeta);
+        onChange([...actual.current, url]);
+      } catch (e) {
+        setError(`${file.name}: ${(e as Error).message}`);
+      } finally {
+        setSubiendo((n) => n - 1);
+      }
+    }
+  }
+
+  return (
+    <div className="ff">
+      <span>{label} · {value.length} {value.length === 1 ? "foto" : "fotos"} · la primera es la portada</span>
+      <div className="photos">
+        {value.map((src, i) => (
+          <div className="photo" key={src}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cld(src, 360)} alt={`Foto ${i + 1}`} />
+            {i === 0 && <span className="cover">Portada</span>}
+            <div className="tools">
+              <span style={{ display: "flex", gap: ".25rem" }}>
+                <button type="button" aria-label="Mover a la izquierda" disabled={i === 0} onClick={() => onChange(mover(value, i, i - 1))}>←</button>
+                <button type="button" aria-label="Mover a la derecha" disabled={i === value.length - 1} onClick={() => onChange(mover(value, i, i + 1))}>→</button>
+              </span>
+              <span style={{ display: "flex", gap: ".25rem" }}>
+                {i > 0 && <button type="button" aria-label="Usar de portada" title="Usar de portada" onClick={() => onChange(mover(value, i, 0))}>★</button>}
+                <button type="button" aria-label="Quitar foto" title="Quitar" onClick={() => onChange(value.filter((x) => x !== src))}>×</button>
+              </span>
+            </div>
+          </div>
+        ))}
+        {Array.from({ length: subiendo }, (_, k) => (
+          <div className="photo up" key={`up${k}`}>Subiendo…<span className="bar" /></div>
+        ))}
+        <button
+          type="button"
+          className={`drop${over ? " over" : ""}`}
+          onClick={() => input.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => { e.preventDefault(); setOver(false); subir(e.dataTransfer.files); }}
+        >
+          <Icon name="subir" />
+          Agregar fotos
+          <small style={{ opacity: 0.7 }}>o arrástralas aquí</small>
+        </button>
+      </div>
+      <input ref={input} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { if (e.target.files) subir(e.target.files); e.target.value = ""; }} />
+      {error && <small style={{ color: "var(--bad)" }}>{error}</small>}
+    </div>
+  );
+}
+
+export function Errores({ errores }: { errores: string[] }) {
+  if (!errores.length) return null;
+  return <div className="errs" role="alert">{errores.map((e) => <span key={e}>{e}</span>)}</div>;
+}

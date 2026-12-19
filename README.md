@@ -31,6 +31,15 @@ Casas, proyectos y fotos se leen del backend **backColimaApp** (`lib/api.ts`):
 
 Variables opcionales en Vercel: `SOLUCIONES_API_URL` (otra URL del backend) y `SOLUCIONES_FALLBACK=off` (no usar el respaldo local).
 
+## Panel del estudio (`/admin`)
+
+- Se entra en **/login → Administrador** con Google. El backend verifica la cuenta y da la sesión (7 días); la web solo guarda el token en una cookie httpOnly (`ap_panel`) y lo reenvía. **Vercel no tiene secretos ni decide permisos.**
+- El ID de cliente de Google lo da el backend (`GET /auth/config`).
+- Secciones: **Estudio** (tablero, obras, modelos, clientes) · **Operación** (cuadrillas, proveedores, materiales) · **Casas en venta** (inventario, nueva casa, embudo, comisiones, fraccionamientos) · **Configuración** (página web, usuarios). Las marcadas *Ejemplo* todavía usan datos de muestra (`lib/panel/demo.ts`).
+- Las fotos se aligeran en el navegador y suben a Cloudinary por el backend (`/api/panel/foto`).
+- Código: `app/(portal)/admin/*` (páginas y acciones), `components/panel/*`, `lib/panel/*`.
+- Dar acceso: la persona entra una vez con Google y un admin le cambia el rol en **Usuarios**. El primer admin: `npm run soluciones:admin -- correo@gmail.com` en backColimaApp.
+
 ## Dónde se edita cada cosa
 
 | Qué | Archivo |
@@ -39,6 +48,7 @@ Variables opcionales en Vercel: `SOLUCIONES_API_URL` (otra URL del backend) y `S
 | Casas en venta (cada una genera su página `/casas/[slug]`) | backend (`/solucionesarquitectonicas`); respaldo en `data/casas.ts` |
 | Proyectos del carrusel y slider del inicio | backend (`/solucionesarquitectonicas/proyectos`); respaldo en `data/proyectos.ts` |
 | Fotos de casas y proyectos | Cloudinary (las de `public/img/` son el respaldo y las de diseño) |
+| Casas, obras, modelos, portafolio, usuarios | Panel `/admin` (todo se guarda en el backend) |
 | Estilos del sitio | `app/(sitio)/sitio.css` |
 | Textos de cada sección de la portada | `components/home/*.tsx` |
 
@@ -50,7 +60,9 @@ app/
     page.tsx          portada
     casas/            /casas y /casas/[slug]
   (portal)/           área privada (no se indexa)
-    login/ cliente/ admin/   demos; se conectarán al backend NestJS
+    login/            acceso (cliente: demo · administrador: Google real)
+    cliente/          portal del cliente (demo)
+    admin/            panel del estudio (real, contra el backend)
   sitemap.ts robots.ts icon.svg
 components/
   site/               menú, pie de página y efectos comunes

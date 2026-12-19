@@ -1,0 +1,121 @@
+/* Lo que el panel recibe del backend (backColimaApp · /api/solucionesarquitectonicas). */
+
+export type SaleStatus = "disponible" | "preventa" | "apartada" | "vendida";
+export const SALE_STATUSES: SaleStatus[] = ["disponible", "preventa", "apartada", "vendida"];
+export const ESTADO_CASA: Record<SaleStatus, { label: string; pill: string }> = {
+  disponible: { label: "Disponible", pill: "ok" },
+  preventa: { label: "Preventa", pill: "warn" },
+  apartada: { label: "Apartada", pill: "ink" },
+  vendida: { label: "Vendida", pill: "bad" },
+};
+
+export interface PanelUser {
+  id: string;
+  email: string;
+  name: string;
+  img: string | null;
+  role: "admin" | "user";
+}
+
+export interface UsuarioPanel extends PanelUser {
+  status: boolean;
+  lastLoginAt: string | null;
+  createdAt: string | null;
+}
+
+export interface Casa {
+  _id: string;
+  code: string;
+  slug: string;
+  title: string;
+  saleStatus: SaleStatus;
+  city?: string;
+  colony?: string;
+  zone?: string;
+  levels?: number;
+  delivery?: string;
+  price: number;
+  oldPrice?: number;
+  m2build?: number;
+  m2terrain?: number;
+  lotSize?: string;
+  rooms?: number;
+  toilets?: number;
+  parking?: number;
+  top?: boolean;
+  status?: boolean;
+  order?: number;
+  resume?: string;
+  details?: string[];
+  photos?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const OBRA_ETAPAS = ["Proyecto", "Obra negra", "Obra gris", "Acabados", "Entregada"] as const;
+export type ObraEtapa = (typeof OBRA_ETAPAS)[number];
+
+export interface Obra {
+  _id: string;
+  slug: string;
+  title: string;
+  client?: string;
+  contract?: string;
+  stage: ObraEtapa;
+  progress: number;
+  budget: number;
+  spent: number;
+  resident?: string;
+  delivery?: string;
+  location?: string;
+  notes?: string;
+  photos?: string[];
+  order?: number;
+}
+
+export interface Modelo {
+  _id: string;
+  slug: string;
+  title: string;
+  m2build?: number;
+  lotSize?: string;
+  levels?: number;
+  rooms?: number;
+  toilets?: number;
+  price: number;
+  cost: number;
+  description?: string;
+  photos?: string[];
+  status?: boolean;
+  order?: number;
+}
+
+export interface Proyecto {
+  _id: string;
+  slug: string;
+  title: string;
+  category: "render" | "obra" | "interior";
+  tag?: string;
+  description?: string;
+  tall?: boolean;
+  hero?: boolean;
+  status?: boolean;
+  order?: number;
+  photos?: string[];
+}
+
+export interface Colonia {
+  city: string;
+  colony: string;
+  municipality?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  geoVerified?: boolean;
+}
+
+/** Respuesta de las mutaciones del backend y de las acciones del panel. */
+export interface Resultado {
+  ok: boolean;
+  message: string;
+  id?: string;
+}

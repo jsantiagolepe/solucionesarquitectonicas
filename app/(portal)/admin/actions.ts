@@ -1,0 +1,139 @@
+"use server";
+
+/* Acciones del panel. Solo REENVÍAN al backend con el token del panel: quien
+   valida y decide si se puede es el backend (SolucionesAdminGuard + DTOs).
+   Después de un cambio que se ve en la página pública (casas, proyectos) se
+   invalida su caché para que aparezca de inmediato. */
+
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAG } from "@/lib/api";
+import {
+  validarCasa, validarModelo, validarObra, validarProyecto,
+  type CasaForm, type ModeloForm, type ObraForm, type ProyectoForm,
+} from "@/lib/panel/forms";
+import { isRedirect, panelFetch } from "@/lib/panel/session";
+import type { Resultado, SaleStatus } from "@/lib/panel/tipos";
+
+const mensaje = (body: { message?: string | string[] }) => (Array.isArray(body.message) ? body.message.join(" ") : body.message);
+
+async function mutar(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<Resultado> {
+  try {
+    const res = await panelFetch(path, {
+      method,
+      headers: body !== undefined ? { "content-type": "application/json" } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const data = (await res.json().catch(() => ({}))) as { message?: string | string[]; response?: boolean; id?: string };
+    if (!res.ok) return { ok: false, message: mensaje(data) || `El servidor respondió ${res.status}.` };
+    if (data.response === false) return { ok: false, message: mensaje(data) || "No se pudo guardar." };
+    return { ok: true, message: mensaje(data) || "Listo.", id: data.id };
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    return { ok: false, message: "No se pudo conectar con el servidor. Inténtalo de nuevo." };
+  }
+}
+
+function refrescar(publico: boolean) {
+  revalidatePath("/admin", "layout");
+  if (publico) {
+    // La página pública lee del backend con la etiqueta CACHE_TAG: se
+    // regenera en la siguiente visita, sin esperar los 5 minutos.
+    revalidateTag(CACHE_TAG, { expire: 0 });
+    revalidatePath("/");
+    revalidatePath("/casas");
+  }
+}
+
+async function con(publico: boolean, r: Promise<Resultado>) {
+  const res = await r;
+  if (res.ok) refrescar(publico);
+  return res;
+}
+
+const idOk = (id: string) => /^[a-f0-9]{24}$/i.test(id);
+const invalido: Resultado = { ok: false, message: "Registro no válido." };
+
+/* ---------------- Casas en venta ---------------- */
+
+export async function guardarCasa(id: string | null, form: CasaForm): Promise<Resultado> {
+  const { datos, errores } = validarCasa(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(true, id ? mutar(`/${id}`, "PATCH", datos) : mutar("", "POST", datos));
+}
+
+export async function cambiarEstadoCasa(id: string, saleStatus: SaleStatus): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(true, mutar("/updateSaleStatus", "PATCH", { id, saleStatus }));
+}
+
+export async function publicarCasa(id: string, status: boolean): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(true, mutar(`/${id}`, "PATCH", { status }));
+}
+
+export async function borrarCasa(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(true, mutar("", "DELETE", { id }));
+}
+
+/* ---------------- Estudio: obras y modelos ---------------- */
+
+export async function guardarObra(id: string | null, form: ObraForm): Promise<Resultado> {
+  const { datos, errores } = validarObra(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(false, id ? mutar(`/obras/${id}`, "PATCH", datos) : mutar("/obras", "POST", datos));
+}
+
+export async function borrarObra(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/obras/${id}`, "DELETE"));
+}
+
+export async function guardarModelo(id: string | null, form: ModeloForm): Promise<Resultado> {
+  const { datos, errores } = validarModelo(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(false, id ? mutar(`/modelos/${id}`, "PATCH", datos) : mutar("/modelos", "POST", datos));
+}
+
+export async function borrarModelo(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/modelos/${id}`, "DELETE"));
+}
+
+/* ---------------- Página web: portafolio ---------------- */
+
+export async function guardarProyecto(id: string | null, form: ProyectoForm): Promise<Resultado> {
+  const { datos, errores } = validarProyecto(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(true, id ? mutar(`/proyectos/${id}`, "PATCH", datos) : mutar("/proyectos", "POST", datos));
+}
+
+export async function cambiarProyecto(id: string, cambios: { hero?: boolean; status?: boolean }): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  const limpio: Record<string, boolean> = {};
+  if (typeof cambios.hero === "boolean") limpio.hero = cambios.hero;
+  if (typeof cambios.status === "boolean") limpio.status = cambios.status;
+  return con(true, mutar(`/proyectos/${id}`, "PATCH", limpio));
+}
+
+export async function borrarProyecto(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(true, mutar(`/proyectos/${id}`, "DELETE"));
+}
+
+/* ---------------- Fraccionamientos y usuarios ---------------- */
+
+export async function agregarColonia(city: string, colony: string): Promise<Resultado> {
+  const c = city.trim(), n = colony.trim();
+  if (!c || !n) return { ok: false, message: "Escribe la ciudad y el nombre." };
+  return con(false, mutar("/colonias", "POST", { city: c, colony: n }));
+}
+
+export async function actualizarUsuario(id: string, cambios: { role?: "admin" | "user"; status?: boolean }): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/auth/users/${id}`, "PATCH", cambios));
+}

@@ -59,15 +59,38 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] **Publicar** el backend en Heroku y correr el seed desde la Mac (ver README del backend)
 - [ ] Cuando el CRM sea la fuente real: `SOLUCIONES_FALLBACK=off` en Vercel
 
-**Parte 2 · Login real**
-- [ ] Usar la colección `users` (ya creada) para administrador y clientes, con JWT
-- [ ] `/login` deja de ser demo
+**Parte 2 · Login de administrador y panel (hecho, 18 dic 2026)**
+- [x] Login con Google para administradores: el backend verifica la cuenta, revisa el rol en `solucionesarquitectonicas.users` y da su propio token (7 días). La web solo guarda ese token en una cookie httpOnly; no tiene secretos ni decide permisos
+- [x] Proyecto `solucionesarquitectonicas` en Google Cloud con su ID de cliente web (orígenes: vercel.app, localhost) — en modo prueba
+- [x] Rutas de admin del backend con su propio guard (ya no usan los admins de Colima Go)
+- [x] Panel `/admin` con el estilo de aP mezclado con el de Inmo Js: **Estudio** (tablero, obras, modelos, clientes) · **Operación** (cuadrillas, proveedores, materiales) · **Casas en venta** (inventario, nueva casa, embudo, comisiones, fraccionamientos) · **Configuración** (página web, usuarios)
+- [x] Reales (backend): tablero, obras, modelos, inventario, alta y edición de casas con fotos a Cloudinary, portafolio de la página, fraccionamientos, usuarios y búsqueda
+- [x] Colecciones nuevas `obras` y `modelos` con las 7 obras y 6 modelos de la demo (en el seed)
+- [x] Al guardar una casa o un proyecto, la página pública se actualiza al momento (revalidación por etiqueta)
+- [ ] **Dar el primer acceso**: `npm run soluciones:admin -- julioalberto.santiago@gmail.com` en backColimaApp (una vez)
+- [ ] Para que el arquitecto entre: agregar su correo como usuario de prueba en Google Cloud (Google Auth Platform → Público) y darle acceso en Panel → Usuarios
+- [ ] **Publicar la app de Google** (salir de "Prueba"): pide página de inicio, política de privacidad y términos → crear `/privacidad` y `/terminos` y llenar "Información de la marca"
+- [ ] Cuando se use el dominio .com: agregarlo como origen autorizado del cliente web en Google Cloud
 
-**Parte 3 y siguientes**
-- [ ] Panel admin real: alta, edición y baja de casas y fotos desde `/admin` (las rutas del backend ya existen)
-- [ ] Modelos del portal: `Cliente`, `Obra`, `Etapa`, `Pago`, `Documento`, `Mensaje`, `Prospecto`
-- [ ] Revalidación al instante: ruta `/api/revalidar` en Next que el backend llame al guardar (`revalidateTag("soluciones", "max")`)
+**Parte 3 · Lo que sigue en el panel (hoy con datos de ejemplo)**
+- [ ] Clientes de obra (contratos, saldos, vendedor) → colección `clientes` y liga con obras
+- [ ] Embudo de ventas (prospectos) → el formulario de contacto guarda el prospecto
+- [ ] Comisiones por asesor y venta
+- [ ] Cuadrillas, proveedores y materiales (con precios y bodega)
+- [ ] Agenda de hoy (citas, visitas) → Google Calendar
+- [ ] Login real del **cliente** y portal `/cliente` con su obra (etapas, pagos, planos, bitácora)
+
+**De Inmo Js que falta traer**
+- [ ] Logo sobre las fotos al subirlas (PhotoLogoEditor) y descargar la ficha
+- [ ] Constructora, apartado y comisión por casa; clientes compradores con INE
+- [ ] Documentación: formato de apartado, devolución de anticipo, contratos (con folio)
+- [ ] Estadísticas de la página y de cada casa
+- [ ] Ubicación y contorno de cada fraccionamiento en el mapa
+- [ ] Videos (YouTube) y tarjetas digitales
+
+**Otros**
 - [ ] Página por proyecto `/proyectos/[slug]` (la API ya tiene `GET /solucionesarquitectonicas/proyectos/:slug`)
+- [ ] Catálogo público de modelos (sin costos)
 - [ ] El formulario de contacto guarda el **prospecto en el CRM** además de abrir WhatsApp
 - [ ] Convertir `/cliente` y `/admin` de demo a componentes React con datos reales
 - [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos
