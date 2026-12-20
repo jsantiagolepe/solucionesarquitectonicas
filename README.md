@@ -23,7 +23,7 @@ Cada `git push` a `main` publica automáticamente en Vercel.
 
 Casas, proyectos y fotos se leen del backend **backColimaApp** (`lib/api.ts`):
 
-- `GET https://colimaapp.herokuapp.com/api/solucionesarquitectonicas` → casas en venta
+- `GET https://api.colimago.mx/api/solucionesarquitectonicas` → casas en venta
 - `GET …/solucionesarquitectonicas/proyectos` → carrusel y slider de la portada (los marcados `hero`)
 - Las fotos están en Cloudinary (carpeta `solucionesarquitectonicas/`).
 - Las páginas se regeneran solas cada 5 minutos (ISR): un cambio en el backend aparece sin volver a publicar.
