@@ -1,8 +1,9 @@
 import type { IconName } from "@/lib/panel/nav";
 
 // Trazos de línea (mismo estilo de la demo del CRM).
-const ICONS: Record<IconName | "mas" | "campana" | "buscar" | "salir" | "menu" | "sitio" | "subir" | "editar" | "ojo", string> = {
-  tablero: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
+const ICONS: Record<IconName | "mas" | "campana" | "buscar" | "salir" | "menu" | "sitio" | "subir" | "editar" | "ojo" | "calendario", string> = {
+  tablero: '<path d="m4 6.5 1.8 1.8L9 5M4 14.5l1.8 1.8L9 13M13 7h7M13 15h7"/>',
+  resumen: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
   obras: '<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/>',
   modelos: '<path d="M3 10 12 3l9 7"/><path d="M5 9v12h14V9"/><rect x="9" y="13" width="6" height="8"/>',
   inventario: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M8 14h3v3H8zM14 14h2"/><path d="M15 2h5v5"/>',
@@ -27,6 +28,7 @@ const ICONS: Record<IconName | "mas" | "campana" | "buscar" | "salir" | "menu" |
   sitio: '<path d="M7 17 17 7M9 7h8v8"/>',
   subir: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
   editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  calendario: '<rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
   ojo: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 };
 

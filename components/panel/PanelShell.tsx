@@ -77,6 +77,7 @@ export default function PanelShell({ user, conteos, avisos, children }: { user: 
             <button className="ib" onClick={() => setQuick((v) => !v)} aria-label="Agregar" aria-expanded={quick}><Icon name="mas" /></button>
             {quick && (
               <div className="menu-q" role="menu">
+                <Link href="/admin?nueva=1" role="menuitem" onClick={() => setQuick(false)}><Icon name="tablero" />Nueva tarea</Link>
                 <Link href="/admin/casas/nueva" role="menuitem" onClick={() => setQuick(false)}><Icon name="nueva" />Nueva casa en venta</Link>
                 <Link href="/admin/obras?nueva=1" role="menuitem" onClick={() => setQuick(false)}><Icon name="obras" />Nueva obra</Link>
                 <Link href="/admin/modelos?nuevo=1" role="menuitem" onClick={() => setQuick(false)}><Icon name="modelos" />Nuevo modelo</Link>
@@ -84,7 +85,7 @@ export default function PanelShell({ user, conteos, avisos, children }: { user: 
               </div>
             )}
           </div>
-          <Link className="ib" href="/admin#avisos" aria-label={`Avisos: ${avisos}`}>
+          <Link className="ib" href="/admin/resumen#avisos" aria-label={`Avisos: ${avisos}`}>
             <Icon name="campana" />
             {avisos > 0 && <b>{avisos > 9 ? "9+" : avisos}</b>}
           </Link>

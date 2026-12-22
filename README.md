@@ -23,7 +23,7 @@ Cada `git push` a `main` publica automáticamente en Vercel.
 
 Casas, proyectos y fotos se leen del backend **backColimaApp** (`lib/api.ts`):
 
-- `GET https://api.colimago.mx/api/solucionesarquitectonicas` → casas en venta
+- `GET https://api.solucionesenarquitectura.com/api/solucionesarquitectonicas` → casas en venta
 - `GET …/solucionesarquitectonicas/proyectos` → carrusel y slider de la portada (los marcados `hero`)
 - Las fotos están en Cloudinary (carpeta `solucionesarquitectonicas/`).
 - Las páginas se regeneran solas cada 5 minutos (ISR): un cambio en el backend aparece sin volver a publicar.
@@ -35,7 +35,7 @@ Variables opcionales en Vercel: `SOLUCIONES_API_URL` (otra URL del backend) y `S
 
 - Se entra en **/login → Administrador** con Google. El backend verifica la cuenta y da la sesión (7 días); la web solo guarda el token en una cookie httpOnly (`ap_panel`) y lo reenvía. **Vercel no tiene secretos ni decide permisos.**
 - El ID de cliente de Google lo da el backend (`GET /auth/config`).
-- Secciones: **Estudio** (tablero, obras, modelos, clientes) · **Operación** (cuadrillas, proveedores, materiales) · **Casas en venta** (inventario, nueva casa, embudo, comisiones, fraccionamientos) · **Configuración** (página web, usuarios). Las marcadas *Ejemplo* todavía usan datos de muestra (`lib/panel/demo.ts`).
+- Secciones: **Estudio** (tablero de tareas, resumen, obras, modelos, clientes) · **Operación** (cuadrillas, proveedores, materiales) · **Casas en venta** (inventario, nueva casa, embudo, comisiones, fraccionamientos) · **Configuración** (página web, usuarios). Las marcadas *Ejemplo* todavía usan datos de muestra (`lib/panel/demo.ts`).
 - Las fotos se aligeran en el navegador y suben a Cloudinary por el backend (`/api/panel/foto`).
 - Código: `app/(portal)/admin/*` (páginas y acciones), `components/panel/*`, `lib/panel/*`.
 - Dar acceso: la persona entra una vez con Google y un admin le cambia el rol en **Usuarios**. El primer admin: `npm run soluciones:admin -- correo@gmail.com` en backColimaApp.

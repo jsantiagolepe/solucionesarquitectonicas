@@ -11,8 +11,8 @@ import {
   validarCasa, validarCliente, validarModelo, validarObra, validarOficial, validarProyecto, USUARIO_OK,
   type CasaForm, type ClienteForm, type ModeloForm, type ObraForm, type OficialForm, type ProyectoForm,
 } from "@/lib/panel/forms";
-import { isRedirect, panelFetch } from "@/lib/panel/session";
-import type { Resultado, SaleStatus } from "@/lib/panel/tipos";
+import { isRedirect, panelFetch, panelJson } from "@/lib/panel/session";
+import { PUESTOS, type DatosTablero, type Puesto, type Resultado, type ResultadoTablero, type SaleStatus, type TareaEstado } from "@/lib/panel/tipos";
 
 const mensaje = (body: { message?: string | string[] }) => (Array.isArray(body.message) ? body.message.join(" ") : body.message);
 
@@ -272,4 +272,58 @@ export async function cambiarAccesoUsuario(id: string, enabled: boolean): Promis
 export async function quitarAccesoUsuario(id: string): Promise<Resultado> {
   if (!idOk(id)) return invalido;
   return con(false, mutar(`/auth/users/${id}/acceso`, "DELETE"));
+}
+
+/* ---------------- Tablero del equipo ---------------- */
+
+// Cada acción regresa el tablero ya actualizado: la pantalla se pinta con eso y
+// no hay que volver a pedir todo el panel. También si falló (así se deshace lo
+// que se había movido en pantalla).
+async function conTablero(r?: Promise<Resultado>): Promise<ResultadoTablero> {
+  const res: Resultado = r ? await r : { ok: true, message: "" };
+  try {
+    return { ...res, tablero: await panelJson<DatosTablero>("/tablero") };
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    return r ? res : { ok: false, message: "No se pudo leer el tablero." };
+  }
+}
+
+export interface TareaForm {
+  titulo: string;
+  puesto: Puesto;
+  nota?: string;
+  estado?: TareaEstado;
+  fecha?: string;
+  hora?: string;
+}
+// Solo los campos conocidos; que sean válidos lo revisa el backend.
+const soloTarea = (f: Partial<TareaForm>) =>
+  Object.fromEntries((["titulo", "puesto", "nota", "estado", "fecha", "hora"] as const).filter((k) => typeof f[k] === "string").map((k) => [k, f[k]]));
+
+export async function leerTablero(): Promise<ResultadoTablero> {
+  return conTablero();
+}
+
+export async function crearTarea(form: TareaForm): Promise<ResultadoTablero> {
+  return conTablero(mutar("/tablero/tareas", "POST", soloTarea(form)));
+}
+
+export async function actualizarTarea(id: string, cambios: Partial<TareaForm>): Promise<ResultadoTablero> {
+  if (!idOk(id)) return invalido;
+  return conTablero(mutar(`/tablero/tareas/${id}`, "PATCH", soloTarea(cambios)));
+}
+
+export async function borrarTarea(id: string): Promise<ResultadoTablero> {
+  if (!idOk(id)) return invalido;
+  return conTablero(mutar(`/tablero/tareas/${id}`, "DELETE"));
+}
+
+export async function asignarPuesto(puesto: Puesto, userId: string | null): Promise<ResultadoTablero> {
+  if (!PUESTOS.some(([p]) => p === puesto) || (userId !== null && !idOk(userId))) return invalido;
+  return conTablero(mutar(`/tablero/equipo/${puesto}`, "PUT", { userId }));
+}
+
+export async function desconectarCalendario(): Promise<ResultadoTablero> {
+  return conTablero(mutar("/tablero/calendario", "DELETE"));
 }

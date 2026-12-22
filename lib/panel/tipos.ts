@@ -200,9 +200,42 @@ export interface Oficial {
   fotosSemana: number;
 }
 
+/* ---- Tablero del equipo ---- */
+export const PUESTOS = [["desarrollo", "Desarrollo"], ["arquitectura", "Arquitectura"], ["ventas", "Ventas"], ["obra", "Residente de obra"]] as const;
+export type Puesto = (typeof PUESTOS)[number][0];
+export const TAREA_ESTADOS = [["pendiente", "Por hacer"], ["proceso", "En proceso"], ["hecha", "Hecho"]] as const;
+export type TareaEstado = (typeof TAREA_ESTADOS)[number][0];
+export interface TareaTablero {
+  _id: string;
+  titulo: string;
+  nota: string;
+  puesto: Puesto;
+  estado: TareaEstado;
+  fecha: string; // "2026-12-28" o vacío
+  hora: string; // "10:30" o vacío
+  creadaPor: { id: string; nombre: string };
+  hechaEn: string | null;
+  createdAt: string | null;
+  enCalendario: boolean; // ya está en el Google Calendar de quien la hace
+}
+export interface PersonaTablero { id: string; name: string; email: string; img: string | null; calendario?: boolean }
+/** Todo lo que pinta /admin (GET /tablero). */
+export interface DatosTablero {
+  equipo: { puesto: Puesto; label: string; persona: PersonaTablero | null }[];
+  miPuesto: Puesto | null;
+  cuentas: PersonaTablero[]; // solo llega al superadministrador
+  calendario: { disponible: boolean; conectado: boolean; reconectar: boolean; email: string | null };
+  tareas: TareaTablero[];
+}
+
 /** Respuesta de las mutaciones del backend y de las acciones del panel. */
 export interface Resultado {
   ok: boolean;
   message: string;
   id?: string;
+}
+
+/** Las acciones del tablero regresan también cómo quedó, para pintarlo sin recargar. */
+export interface ResultadoTablero extends Resultado {
+  tablero?: DatosTablero;
 }

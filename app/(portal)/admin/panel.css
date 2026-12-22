@@ -216,6 +216,7 @@ body{background:var(--paper)}
 .side .prof button:hover{opacity:1;background:rgba(255,255,255,.08)}
 .side .prof button svg{width:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 .side .site{display:flex;align-items:center;justify-content:space-between;padding:.7rem;border:1px solid var(--line-w);border-radius:10px;font-size:.82rem;opacity:.7;transition:.3s}
+.side .site svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;flex-shrink:0}
 .side .site:hover{opacity:1;background:rgba(255,255,255,.05)}
 .bar-top .quick{position:relative}
 .bar-top .quick .menu-q{position:absolute;right:0;top:calc(100% + .5rem);background:var(--white);border:1px solid var(--line);min-width:220px;padding:.4rem;z-index:30;box-shadow:0 24px 48px -28px rgba(0,0,0,.35)}
