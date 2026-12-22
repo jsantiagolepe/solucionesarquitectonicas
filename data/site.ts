@@ -10,7 +10,7 @@ export const SITE = {
     "Arquitectos en Colima: diseñamos, construimos y vendemos casas contemporáneas. Proyecto ejecutivo, renders 3D, construcción por contrato y casas en venta y preventa con crédito Infonavit o bancario.",
   whatsapp: "520000000000", // ← número con lada país, sin + ni espacios (ej. 523121234567)
   facebook: "https://www.facebook.com/", // ← URL de la fanpage
-  email: "contacto@ejemplo.com", // ← correo del arquitecto
+  email: "info.solucionesenarquitectura@gmail.com",
   ciudad: "Colima, México",
   address: { locality: "Colima", region: "Colima", country: "MX" },
   oficina: {
@@ -22,9 +22,9 @@ export const SITE = {
 
 /** Quién responde por los datos personales. Sale en /privacidad y /terminos (lo pide la ley: nombre y domicilio reales). */
 export const LEGAL = {
-  responsable: "PENDIENTE", // ← persona o empresa, con nombre completo
-  domicilio: "PENDIENTE", // ← calle, número, colonia, C.P., ciudad y estado
-  email: "PENDIENTE", // ← correo que sí se revisa: ahí llegan las solicitudes sobre datos
+  responsable: "Julio Santiago", // persona o empresa
+  domicilio: "Calle La Cantera #305 L-3, Colima, Colima",
+  email: "info.solucionesenarquitectura@gmail.com", // hay que revisarlo: ahí llegan las solicitudes sobre datos
   actualizado: "22 de diciembre de 2026", // cambiarla cada vez que cambie el texto
 } as const;
 

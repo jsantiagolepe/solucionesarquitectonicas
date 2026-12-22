@@ -30,7 +30,8 @@ Se van tachando uno por uno (`[x]`). Orden sugerido: de arriba hacia abajo.
 Todo se edita en `data/site.ts`, `data/casas.ts` y `data/proyectos.ts`.
 
 - [ ] Número de **WhatsApp** real (formato `52` + 10 dígitos)
-- [ ] **Correo** y **Facebook** reales del arquitecto
+- [x] **Correo** real: info.solucionesenarquitectura@gmail.com (22 dic 2026)
+- [ ] **Facebook** real
 - [ ] **Horario** real de la oficina (hoy dice “Lun – Vie · 9:00 a 18:00”, inventado)
 - [ ] **Precios, medidas y zonas reales** de cada casa en venta (hoy son de ejemplo)
 - [ ] **Nombre real del fraccionamiento o colonia** de cada casa (clave para búsquedas locales)
@@ -100,7 +101,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] **Superadministrador único** (julioalberto.santiago@gmail.com): solo él ve Configuración → Usuarios y decide qué es cada cuenta (admin, oficial nuevo o existente, cliente nuevo o existente, sin acceso)
 - [x] En las fichas de cliente y oficial: "Cuenta de Google" para ligar o desligar
 - [x] Respaldo: usuario y contraseña para admins, oficiales y clientes (no se repite entre ellos); "Entrar con usuario y contraseña" en /login
-- [ ] **Publicar la app de Google** (salir de "Prueba"): mientras siga en prueba, solo entran con Google los correos dados de alta como usuarios de prueba en Google Cloud (máximo 100). Falta crear `/privacidad` y `/terminos` y llenar "Información de la marca"
+- [ ] **Publicar la app de Google** (salir de "Prueba"): mientras siga en prueba, solo entran con Google los correos dados de alta como usuarios de prueba en Google Cloud (máximo 100). `/privacidad` y `/terminos` ya están (22 dic 2026; responsable, domicilio y correo en `LEGAL`, `data/site.ts`). Si cambia qué datos se guardan (por ejemplo GPS), hay que actualizar el texto
 
 **Tablero del equipo (22 dic 2026)**
 - [x] `/admin` es un tablero de tareas en 3 columnas (Por hacer, En proceso, Hecho) para 3 puestos: Desarrollo, Arquitectura y Ventas (Residente de obra está oculto por ahora; se vuelve a mostrar agregándolo en `PUESTOS`, `lib/panel/tipos.ts`). Alta rápida, arrastrar o usar el botón (celular), fecha y hora, nota, filtro por persona. Los números de antes están en `/admin/resumen`
