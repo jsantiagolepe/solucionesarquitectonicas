@@ -12,7 +12,7 @@ export const SITE = {
   facebook: "https://www.facebook.com/solucionesenarquitecturaeinmobiliaria",
   email: "info.solucionesenarquitectura@gmail.com",
   ciudad: "Colima, México",
-  address: { locality: "Colima", region: "Colima", country: "MX" },
+  address: { street: "Calle La Cantera #305 L-3", colonia: "Col. La Cantera", cp: "28018", locality: "Colima", region: "Colima", country: "MX" },
   oficina: {
     lat: 19.264293063554632,
     lng: -103.70248826076146,
@@ -27,7 +27,7 @@ export const SITE = {
 /** Quién responde por los datos personales. Sale en /privacidad y /terminos (lo pide la ley: nombre y domicilio reales). */
 export const LEGAL = {
   responsable: "Julio Santiago", // persona o empresa
-  domicilio: "Calle La Cantera #305 L-3, Colima, Colima",
+  domicilio: `${SITE.address.street}, ${SITE.address.colonia}, C.P. ${SITE.address.cp}, ${SITE.address.locality}, ${SITE.address.region}`,
   email: SITE.email, // hay que revisarlo: ahí llegan las solicitudes sobre datos
   actualizado: "22 de diciembre de 2026", // cambiarla cada vez que cambie el texto
 } as const;

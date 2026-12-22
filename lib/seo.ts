@@ -21,6 +21,8 @@ export function orgJsonLd() {
     openingHoursSpecification: SITE.oficina.horario.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.google, opens: h.abre, closes: h.cierra })),
     address: {
       "@type": "PostalAddress",
+      streetAddress: `${SITE.address.street}, ${SITE.address.colonia}`,
+      postalCode: SITE.address.cp,
       addressLocality: SITE.address.locality,
       addressRegion: SITE.address.region,
       addressCountry: SITE.address.country,
