@@ -3,7 +3,7 @@
 Lista de trabajo para hacer **la mejor página de arquitectura e inmobiliaria de Colima** y que Google la encuentre rápido.
 Se van tachando uno por uno (`[x]`). Orden sugerido: de arriba hacia abajo.
 
-> Sitio actual: https://solucionesarquitectonicas.vercel.app (el dominio .com se conecta al final, fase 5).
+> Sitio actual: https://www.solucionesenarquitectura.com (dominio propio desde el 22 dic 2026).
 
 ---
 
@@ -159,9 +159,9 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 
 ## Fase 5 · Dominio propio (.com)
 
-- [ ] Comprar el dominio (.com o .com.mx)
-- [ ] Conectarlo en Vercel → Settings → Domains y marcarlo como principal (Vercel redirige el .vercel.app)
-- [ ] Cambiar la variable `NEXT_PUBLIC_SITE_URL` en Vercel al nuevo dominio y volver a publicar
+- [x] Comprar el dominio: solucionesenarquitectura.com (Hostinger)
+- [x] Conectarlo en Vercel → Settings → Domains (principal: www.solucionesenarquitectura.com; sin www redirige)
+- [x] Dirección del sitio cambiada al dominio nuevo en data/site.ts (sitemap, canonical y enlaces compartidos)
 - [ ] Actualizar Search Console y el Perfil de Empresa en Google con el nuevo dominio
 - [ ] Correo profesional con el dominio (contacto@…)
 

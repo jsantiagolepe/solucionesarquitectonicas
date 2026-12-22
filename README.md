@@ -2,7 +2,7 @@
 
 Sitio web, casas en venta, portal del cliente y CRM. Hecho con **Next.js 16** (App Router + TypeScript) y publicado en Vercel.
 
-En línea: https://solucionesarquitectonicas.vercel.app
+En línea: https://www.solucionesenarquitectura.com
 Pendientes y siguientes pasos: [`PENDIENTES.md`](./PENDIENTES.md)
 
 ## Trabajar en local

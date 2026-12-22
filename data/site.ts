@@ -4,8 +4,8 @@
 export const SITE = {
   name: "aP Soluciones en arquitectura e inmobiliaria",
   shortName: "aP Soluciones",
-  // Cambia NEXT_PUBLIC_SITE_URL en Vercel cuando se use el dominio .com
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://solucionesarquitectonicas.vercel.app").replace(/\/$/, ""),
+  // Dominio propio (Hostinger → Vercel). NEXT_PUBLIC_SITE_URL lo puede reemplazar
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.solucionesenarquitectura.com").replace(/\/$/, ""),
   description:
     "Arquitectos en Colima: diseñamos, construimos y vendemos casas contemporáneas. Proyecto ejecutivo, renders 3D, construcción por contrato y casas en venta y preventa con crédito Infonavit o bancario.",
   whatsapp: "520000000000", // ← número con lada país, sin + ni espacios (ej. 523121234567)

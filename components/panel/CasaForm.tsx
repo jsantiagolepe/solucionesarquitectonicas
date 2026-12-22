@@ -58,7 +58,7 @@ export default function CasaForm({ casa, codigo, orden, colonias }: { casa: Casa
               <Campo label="Nombre"><input value={f.title} onChange={(e) => { set("title", e.target.value); if (!slugTocado) set("slug", slugify(e.target.value)); }} placeholder="Residencia Volados" /></Campo>
               <Campo label="Código"><input value={f.code} onChange={(e) => set("code", e.target.value.toUpperCase())} /></Campo>
             </div>
-            <Campo label="Dirección en la página" hint={`solucionesarquitectonicas.vercel.app/casas/${f.slug || "…"}`}>
+            <Campo label="Dirección en la página" hint={`www.solucionesenarquitectura.com/casas/${f.slug || "…"}`}>
               <div className="pre"><em>/casas/</em><input value={f.slug} onChange={(e) => { setSlugTocado(true); set("slug", e.target.value); }} /></div>
             </Campo>
             <Radios label="Estado" value={f.saleStatus} options={SALE_STATUSES.map((s) => [s, ESTADO_CASA[s].label] as [typeof s, string])} onChange={(v) => set("saleStatus", v)} />
