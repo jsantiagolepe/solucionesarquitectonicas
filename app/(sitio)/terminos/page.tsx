@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Apartado, CorreoLegal, PaginaLegal } from "@/components/site/Legal";
-import { LEGAL, SITE } from "@/data/site";
+import { LEGAL, SITE, TELEFONO, waLink } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Términos de uso",
@@ -16,7 +16,7 @@ export default function Terminos() {
       intro={<>Estas son las reglas para usar {SITE.url.replace("https://", "")}, su portal de clientes y su panel. Al usarlos, las aceptas.</>}
     >
       <Apartado titulo="Quiénes somos">
-        <p>El sitio es de <b>{LEGAL.responsable}</b>, que opera como {SITE.name}, con domicilio en {LEGAL.domicilio}. Contacto: <CorreoLegal />.</p>
+        <p>El sitio es de <b>{LEGAL.responsable}</b>, que opera como {SITE.name}, con domicilio en {LEGAL.domicilio}. Contacto: <CorreoLegal /> o WhatsApp <a href={waLink()} target="_blank" rel="noopener">{TELEFONO}</a>.</p>
       </Apartado>
 
       <Apartado titulo="Para qué sirve el sitio">

@@ -82,8 +82,6 @@ body{background:var(--ink);min-height:100svh}
   #go .bar i{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
   #go.on .bar i{animation:fill 2s var(--ease) .4s forwards}
   @keyframes fill{to{transform:scaleX(1)}}
-  .toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:.9rem 1.3rem;border-radius:999px;font-size:.9rem;transition:.5s var(--out);z-index:40;pointer-events:none}
-  .toast.on{opacity:1;transform:translate(-50%,0)}
 
   @media (max-width:900px){
     .split{grid-template-columns:1fr}

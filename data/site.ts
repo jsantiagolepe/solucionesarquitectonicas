@@ -8,7 +8,7 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.solucionesenarquitectura.com").replace(/\/$/, ""),
   description:
     "Arquitectos en Colima: diseñamos, construimos y vendemos casas contemporáneas. Proyecto ejecutivo, renders 3D, construcción por contrato y casas en venta y preventa con crédito Infonavit o bancario.",
-  whatsapp: "520000000000", // ← número con lada país, sin + ni espacios (ej. 523121234567)
+  whatsapp: "523121388912", // 52 + 10 dígitos, sin + ni espacios
   facebook: "https://www.facebook.com/", // ← URL de la fanpage
   email: "info.solucionesenarquitectura@gmail.com",
   ciudad: "Colima, México",
@@ -24,12 +24,15 @@ export const SITE = {
 export const LEGAL = {
   responsable: "Julio Santiago", // persona o empresa
   domicilio: "Calle La Cantera #305 L-3, Colima, Colima",
-  email: "info.solucionesenarquitectura@gmail.com", // hay que revisarlo: ahí llegan las solicitudes sobre datos
+  email: SITE.email, // hay que revisarlo: ahí llegan las solicitudes sobre datos
   actualizado: "22 de diciembre de 2026", // cambiarla cada vez que cambie el texto
 } as const;
 
 export const waLink = (text?: string) =>
   `https://wa.me/${SITE.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+
+/** El WhatsApp como se lee: "312 138 8912". */
+export const TELEFONO = SITE.whatsapp.replace(/^52(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
 
 export const mapsLinks = () => {
   const ll = `${SITE.oficina.lat},${SITE.oficina.lng}`;

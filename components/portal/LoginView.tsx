@@ -47,7 +47,6 @@ type AppleOk = { authorization?: { id_token?: string; state?: string }; user?: {
 export default function LoginView({ googleClientId, appleClientId, sesiones, error }: { googleClientId: string | null; appleClientId: string | null; sesiones: { admin: boolean; oficial: boolean; cliente: boolean }; error: string | null }) {
   const [idx, setIdx] = useState(0);
   const [go, setGo] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
   const [gsiListo, setGsiListo] = useState(false);
   const [appleListo, setAppleListo] = useState(false);
   const [msg, setMsg] = useState<string | null>(error ? ERRORES[error] ?? null : null);
@@ -216,7 +215,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
                 {pMsg && <div className="g-wrap"><div className="g-err" role="alert">{pMsg}</div></div>}
                 <div className="row">
                   <span className="check" style={{ opacity: 0.7 }}>Para cuando no puedes usar lo de arriba</span>
-                  <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); setToast("Pídele al estudio una contraseña nueva"); setTimeout(() => setToast(null), 2800); }}>¿La olvidaste?</a>
+                  <a href={waLink("Hola, olvidé mi contraseña del portal de aP Soluciones. ¿Me ayudan con una nueva?")} className="forgot" target="_blank" rel="noopener">¿La olvidaste?</a>
                 </div>
                 <button className="btn submit" type="submit" disabled={pEnviando}>{pEnviando ? "Verificando…" : "Entrar"} <i>→</i></button>
               </form>
@@ -233,7 +232,6 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
       <div id="go" className={go ? "on" : ""}>
         <div className="in"><Logo draw /><p>{go}</p><div className="bar"><i /></div></div>
       </div>
-      <div className={`toast${toast ? " on" : ""}`}>{toast}</div>
     </>
   );
 }

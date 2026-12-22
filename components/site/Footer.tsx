@@ -1,5 +1,5 @@
 import { LogoMark } from "@/components/Logo";
-import { SITE } from "@/data/site";
+import { SITE, TELEFONO, waLink } from "@/data/site";
 
 export function Footer() {
   return (
@@ -11,6 +11,10 @@ export function Footer() {
           <div className="t">
             <b>Soluciones</b>en arquitectura<span className="inm">e inmobiliaria</span>
           </div>
+        </div>
+        <div className="foot-contact">
+          <a href={waLink()} target="_blank" rel="noopener">WhatsApp {TELEFONO}</a>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </div>
         <div className="foot-bottom mono">
           <span>© {new Date().getFullYear()} {SITE.name}</span>

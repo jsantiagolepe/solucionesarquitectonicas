@@ -245,6 +245,9 @@ h2.big{font-size:clamp(2.6rem,6.4vw,6.4rem);font-weight:300;letter-spacing:-.05e
 .contact .lead{margin-top:2rem;max-width:40ch;color:rgba(244,244,244,.6);line-height:1.7}
 .c-links{margin-top:3rem;display:flex;flex-direction:column;border-top:1px solid var(--line-w)}
 .c-links a{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 0;border-bottom:1px solid var(--line-w);font-size:1.15rem;transition:padding .5s var(--out)}
+.c-links a{gap:1rem}
+.c-links a span:first-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:420px){.c-links a{font-size:1rem}}
 .c-links a:hover{padding-left:.8rem}
 .c-links a span:last-child{transition:transform .5s var(--out)}
 .c-links a:hover span:last-child{transform:translateX(-.4rem) rotate(-45deg)}
@@ -256,6 +259,7 @@ form textarea{resize:vertical;min-height:110px}
 form input:focus,form textarea:focus,form select:focus{outline:0;border-color:var(--paper)}
 .types{display:flex;flex-wrap:wrap;gap:.4rem}
 .types input{display:none}
+.types .chip{display:inline-block}
 .types label{margin:0;cursor:pointer;color:var(--paper)}
 .types input:checked+.chip{background:var(--paper);color:var(--ink)}
 .send{display:inline-flex;align-items:center;gap:1.2rem;margin-top:.6rem;padding:1.15rem 1.8rem 1.15rem 2rem;background:var(--paper);color:var(--ink);border-radius:999px;font-weight:500;font-size:1rem;transition:.5s var(--out)}
@@ -275,6 +279,9 @@ footer{position:relative;z-index:2;background:var(--ink);color:var(--paper);padd
 .foot-logo .bar{width:1.5px;align-self:stretch;background:var(--paper);opacity:.7}
 .foot-logo .t{font-size:clamp(2.1rem,6.2vw,6.4rem);line-height:.95;letter-spacing:-.045em}
 .foot-logo .t b{font-weight:600;display:block}
+.foot-contact{display:flex;gap:.8rem 2.4rem;flex-wrap:wrap;padding-bottom:1.6rem;font-size:1.05rem}
+.foot-contact a{overflow-wrap:anywhere;transition:opacity .3s}
+.foot-contact a:hover{opacity:.6}
 .foot-bottom{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;padding-top:1.6rem;border-top:1px solid var(--line-w);color:rgba(244,244,244,.5)}
 .foot-bottom a:hover{color:var(--paper)}
 

@@ -15,6 +15,8 @@ export function orgJsonLd() {
     logo: abs("/logo.png"),
     image: abs("/og.jpg"),
     description: SITE.description,
+    telephone: `+${SITE.whatsapp}`,
+    email: SITE.email,
     address: {
       "@type": "PostalAddress",
       addressLocality: SITE.address.locality,

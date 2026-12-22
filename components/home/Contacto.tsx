@@ -1,5 +1,5 @@
 import { LogoMark } from "@/components/Logo";
-import { SITE, mapsLinks, waLink } from "@/data/site";
+import { SITE, TELEFONO, mapsLinks, waLink } from "@/data/site";
 import ContactForm from "./ContactForm";
 
 export function Contacto() {
@@ -16,7 +16,7 @@ export function Contacto() {
               Cuéntanos qué buscas —comprar una casa terminada, construir en tu terreno o remodelar— y te respondemos por WhatsApp.
             </p>
             <div className="c-links rv d2">
-              <a href={waLink()} target="_blank" rel="noopener"><span>WhatsApp</span><span>→</span></a>
+              <a href={waLink()} target="_blank" rel="noopener"><span>WhatsApp {TELEFONO}</span><span>→</span></a>
               <a href={SITE.facebook} target="_blank" rel="noopener"><span>Facebook</span><span>→</span></a>
               <a href={`mailto:${SITE.email}`}><span>{SITE.email}</span><span>→</span></a>
             </div>

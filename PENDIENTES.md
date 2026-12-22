@@ -29,7 +29,7 @@ Se van tachando uno por uno (`[x]`). Orden sugerido: de arriba hacia abajo.
 
 Todo se edita en `data/site.ts`, `data/casas.ts` y `data/proyectos.ts`.
 
-- [ ] Número de **WhatsApp** real (formato `52` + 10 dígitos)
+- [x] Número de **WhatsApp** real: 312 138 8912 (22 dic 2026)
 - [x] **Correo** real: info.solucionesenarquitectura@gmail.com (22 dic 2026)
 - [ ] **Facebook** real
 - [ ] **Horario** real de la oficina (hoy dice “Lun – Vie · 9:00 a 18:00”, inventado)
