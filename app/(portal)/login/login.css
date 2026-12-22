@@ -97,7 +97,7 @@ body{background:var(--ink);min-height:100svh}
   /* ---- acceso real de administrador (Google) ---- */
   .g-wrap{display:grid;gap:1rem;padding:.4rem 0 .2rem}
   .g-wrap .g-btn{min-height:44px;display:flex;justify-content:center}
-  .g-wrap .a-btn{width:min(380px,100%);height:44px;justify-self:center;cursor:pointer}
+  .g-wrap .a-btn{width:min(375px,100%);height:44px;justify-self:center;cursor:pointer}
   .g-wrap .g-note{font-size:.85rem;color:var(--mute-2);line-height:1.5}
   .g-wrap .g-err{border:1px solid rgba(169,74,63,.35);background:rgba(169,74,63,.06);color:#A94A3F;padding:.8rem 1rem;font-size:.88rem;line-height:1.45}
   .g-wrap .g-ok{display:flex;justify-content:space-between;align-items:center;gap:1rem;border:1px solid var(--line);padding:.8rem 1rem;font-size:.9rem}

@@ -123,7 +123,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
     if (!gsiListo || !googleClientId || !btn.current || !window.google) return;
     window.google.accounts.id.initialize({ client_id: googleClientId, callback: entrarGoogle, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true });
     btn.current.innerHTML = "";
-    window.google.accounts.id.renderButton(btn.current, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(380, btn.current.offsetWidth || 340), locale: "es-419" });
+    window.google.accounts.id.renderButton(btn.current, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(375, btn.current.offsetWidth || 340), locale: "es-419" });
   }, [gsiListo, googleClientId, entrarGoogle]);
 
   async function entrarPassword(e: React.FormEvent<HTMLFormElement>) {
@@ -192,7 +192,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
               ) : !appleClientId && (
                 <div className="g-err">No se pudo conectar con el servidor para el acceso con Google. Inténtalo en un momento o entra con tu usuario.</div>
               )}
-              {appleClientId && <div className="a-btn" id="appleid-signin" data-mode="center-align" data-type="continue" data-color="black" data-border="false" data-border-radius="22" data-width="100%" data-height="44" />}
+              {appleClientId && <div className="a-btn" id="appleid-signin" data-mode="center-align" data-type="continue" data-color="black" data-border="false" data-border-radius="50" data-width="100%" data-height="44" />}
               {!googleClientId && enviando && <span className="g-load">Verificando tu cuenta…</span>}
               {pendiente && (
                 <div className="g-pend" role="status">
