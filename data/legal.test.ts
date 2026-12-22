@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { LEGAL, SITE, TELEFONO, waLink } from "./site";
+import { orgJsonLd } from "@/lib/seo";
 
 describe("contacto", () => {
+  it("Facebook lleva a su página y Google recibe el horario", () => {
+    expect(SITE.facebook).toMatch(/^https:\/\/www\.facebook\.com\/[\w.]+$/);
+    const [semana, sabado] = orgJsonLd().openingHoursSpecification;
+    expect(semana).toMatchObject({ opens: "09:00", closes: "18:00" });
+    expect(semana.dayOfWeek).toHaveLength(5);
+    expect(sabado).toMatchObject({ dayOfWeek: ["Saturday"], opens: "09:00", closes: "14:00" });
+  });
   it("el WhatsApp es un número real de México y abre el chat", () => {
     expect(SITE.whatsapp).toMatch(/^52[1-9]\d{9}$/);
     expect(TELEFONO).toMatch(/^\d{3} \d{3} \d{4}$/);

@@ -29,7 +29,7 @@ export function Contacto() {
                 <h4>Te esperamos <span className="serif">en el estudio.</span></h4>
                 <div className="rows">
                   <div><span>Ciudad</span><span>{SITE.ciudad}</span></div>
-                  <div><span>Horario</span><span>{o.horario}</span></div>
+                  <div><span>Horario</span><span>{o.horario.map((h) => <span className="hr" key={h.dias}>{h.dias} · {h.abre.replace(/^0/, "")} a {h.cierra}</span>)}</span></div>
                   <div><span>Visitas</span><span>Con cita previa</span></div>
                 </div>
                 <div className="acts">

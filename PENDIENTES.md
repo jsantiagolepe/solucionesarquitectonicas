@@ -31,8 +31,8 @@ Todo se edita en `data/site.ts`, `data/casas.ts` y `data/proyectos.ts`.
 
 - [x] Número de **WhatsApp** real: 312 138 8912 (22 dic 2026)
 - [x] **Correo** real: info.solucionesenarquitectura@gmail.com (22 dic 2026)
-- [ ] **Facebook** real
-- [ ] **Horario** real de la oficina (hoy dice “Lun – Vie · 9:00 a 18:00”, inventado)
+- [x] **Facebook** real: facebook.com/solucionesenarquitecturaeinmobiliaria (22 dic 2026)
+- [x] **Horario** real: lunes a viernes de 9 a 18 h y sábados de 9 a 14 h (22 dic 2026)
 - [ ] **Precios, medidas y zonas reales** de cada casa en venta (hoy son de ejemplo)
 - [ ] **Nombre real del fraccionamiento o colonia** de cada casa (clave para búsquedas locales)
 - [ ] Nombres reales de los proyectos del carrusel

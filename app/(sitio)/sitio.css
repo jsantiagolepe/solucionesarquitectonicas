@@ -569,8 +569,9 @@ footer{position:relative;z-index:2;background:var(--ink);color:var(--paper);padd
       .office .info h4{font-size:1.55rem;font-weight:300;letter-spacing:-.035em;line-height:1.05}
       .office .rows{display:flex;flex-direction:column;border-top:1px solid var(--line-w)}
       .office .rows div{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line-w);font-size:.88rem}
-      .office .rows span:first-child{color:rgba(244,244,244,.45)}
-      .office .rows span:last-child{text-align:right}
+      .office .rows div > span:first-child{color:rgba(244,244,244,.45)}
+      .office .rows div > span:last-child{text-align:right}
+      .office .hr{display:block;white-space:nowrap}
       .office .acts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:auto}
       .office .acts a{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border-radius:999px;font-size:.85rem;border:1px solid var(--line-w);transition:.35s var(--out)}
       .office .acts a.pri{background:var(--paper);color:var(--ink);border-color:var(--paper)}

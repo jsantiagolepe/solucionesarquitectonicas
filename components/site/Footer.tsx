@@ -15,6 +15,7 @@ export function Footer() {
         <div className="foot-contact">
           <a href={waLink()} target="_blank" rel="noopener">WhatsApp {TELEFONO}</a>
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a href={SITE.facebook} target="_blank" rel="noopener">Facebook</a>
         </div>
         <div className="foot-bottom mono">
           <span>© {new Date().getFullYear()} {SITE.name}</span>

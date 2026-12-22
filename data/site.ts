@@ -9,14 +9,18 @@ export const SITE = {
   description:
     "Arquitectos en Colima: diseñamos, construimos y vendemos casas contemporáneas. Proyecto ejecutivo, renders 3D, construcción por contrato y casas en venta y preventa con crédito Infonavit o bancario.",
   whatsapp: "523121388912", // 52 + 10 dígitos, sin + ni espacios
-  facebook: "https://www.facebook.com/", // ← URL de la fanpage
+  facebook: "https://www.facebook.com/solucionesenarquitecturaeinmobiliaria",
   email: "info.solucionesenarquitectura@gmail.com",
   ciudad: "Colima, México",
   address: { locality: "Colima", region: "Colima", country: "MX" },
   oficina: {
     lat: 19.264293063554632,
     lng: -103.70248826076146,
-    horario: "Lun – Vie · 9:00 a 18:00", // ← horario de atención (por confirmar)
+    // Sale en Contacto y en los datos para Google (lib/seo.ts)
+    horario: [
+      { dias: "Lun – Vie", abre: "09:00", cierra: "18:00", google: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
+      { dias: "Sáb", abre: "09:00", cierra: "14:00", google: ["Saturday"] },
+    ],
   },
 } as const;
 

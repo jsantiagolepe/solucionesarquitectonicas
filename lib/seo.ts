@@ -17,6 +17,8 @@ export function orgJsonLd() {
     description: SITE.description,
     telephone: `+${SITE.whatsapp}`,
     email: SITE.email,
+    sameAs: [SITE.facebook],
+    openingHoursSpecification: SITE.oficina.horario.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.google, opens: h.abre, closes: h.cierra })),
     address: {
       "@type": "PostalAddress",
       addressLocality: SITE.address.locality,
