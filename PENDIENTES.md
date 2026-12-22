@@ -69,7 +69,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] Al guardar una casa o un proyecto, la página pública se actualiza al momento (revalidación por etiqueta)
 - [ ] **Dar el primer acceso**: `npm run soluciones:admin -- julioalberto.santiago@gmail.com` en backColimaApp (una vez)
 - [ ] Para que el arquitecto entre: agregar su correo como usuario de prueba en Google Cloud (Google Auth Platform → Público) y darle acceso en Panel → Usuarios
-- [ ] Cuando se use el dominio .com: agregarlo como origen autorizado del cliente web en Google Cloud
+- [x] Dominio .com agregado como origen autorizado del cliente web en Google Cloud (22 dic 2026)
 
 **Parte 3 · Clientes de obra y portal del cliente (hecho, 19 dic 2026)**
 - [x] Colección `clientes` (contrato único, datos, obra ligada, monto, abonado, vendedor, estado, notas internas) con los 7 clientes de la demo en el seed
