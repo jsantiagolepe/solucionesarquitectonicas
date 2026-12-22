@@ -28,7 +28,7 @@ export function Contacto() {
                 <span className="mono" style={{ color: "rgba(244,244,244,.5)" }}>Nuestra oficina</span>
                 <h4>Te esperamos <span className="serif">en el estudio.</span></h4>
                 <div className="rows">
-                  <div><span>Dirección</span><span>{SITE.address.street}<br />{SITE.address.colonia}, {SITE.address.cp}<br />{SITE.address.locality}, {SITE.address.region}</span></div>
+                  <div><span>Dirección</span><span>{SITE.address.street}<br />{SITE.address.colonia}<br />{SITE.address.cp} {SITE.address.locality}, Col.</span></div>
                   <div><span>Horario</span><span>{o.horario.map((h) => <span className="hr" key={h.dias}>{h.dias} · {h.abre.replace(/^0/, "")} a {h.cierra}</span>)}</span></div>
                   <div><span>Visitas</span><span>Con cita previa</span></div>
                 </div>
