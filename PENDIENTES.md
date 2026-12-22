@@ -69,7 +69,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] Colecciones nuevas `obras` y `modelos` con las 7 obras y 6 modelos de la demo (en el seed)
 - [x] Al guardar una casa o un proyecto, la página pública se actualiza al momento (revalidación por etiqueta)
 - [ ] **Dar el primer acceso**: `npm run soluciones:admin -- julioalberto.santiago@gmail.com` en backColimaApp (una vez)
-- [ ] Para que el arquitecto entre: agregar su correo como usuario de prueba en Google Cloud (Google Auth Platform → Público) y darle acceso en Panel → Usuarios
+- [ ] Para que el arquitecto entre: que entre a /login con Google y darle acceso en Panel → Usuarios
 - [x] Dominio .com agregado como origen autorizado del cliente web en Google Cloud (22 dic 2026)
 
 **Parte 3 · Clientes de obra y portal del cliente (hecho, 19 dic 2026)**
@@ -101,7 +101,9 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] **Superadministrador único** (julioalberto.santiago@gmail.com): solo él ve Configuración → Usuarios y decide qué es cada cuenta (admin, oficial nuevo o existente, cliente nuevo o existente, sin acceso)
 - [x] En las fichas de cliente y oficial: "Cuenta de Google" para ligar o desligar
 - [x] Respaldo: usuario y contraseña para admins, oficiales y clientes (no se repite entre ellos); "Entrar con usuario y contraseña" en /login
-- [ ] **Publicar la app de Google** (salir de "Prueba"): mientras siga en prueba, solo entran con Google los correos dados de alta como usuarios de prueba en Google Cloud (máximo 100). `/privacidad` y `/terminos` ya están (22 dic 2026; responsable, domicilio y correo en `LEGAL`, `data/site.ts`). Si cambia qué datos se guardan (por ejemplo GPS), hay que actualizar el texto
+- [x] **App de Google publicada** (en producción desde el 22 dic 2026): entra cualquier cuenta de Google, sin darla de alta antes; sin acceso queda como pendiente. Google no pide verificación porque los permisos no son sensibles. `/privacidad` y `/terminos` ya están (responsable, domicilio y correo en `LEGAL`, `data/site.ts`). Si cambia qué datos se guardan (por ejemplo GPS), hay que actualizar el texto
+- [ ] Opcional: que Google muestre "aP Soluciones en arquitectura" al pedir permiso (verificar la marca: primero demostrar en Search Console que el dominio es nuestro). **No subir logotipo** antes de eso: obliga a verificar
+- [ ] Que un abogado revise el aviso de privacidad y los términos
 
 **Tablero del equipo (22 dic 2026)**
 - [x] `/admin` es un tablero de tareas en 3 columnas (Por hacer, En proceso, Hecho) para 3 puestos: Desarrollo, Arquitectura y Ventas (Residente de obra está oculto por ahora; se vuelve a mostrar agregándolo en `PUESTOS`, `lib/panel/tipos.ts`). Alta rápida, arrastrar o usar el botón (celular), fecha y hora, nota, filtro por persona. Los números de antes están en `/admin/resumen`
@@ -112,7 +114,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] **Calendario del iPhone**: en el Tablero → "Conectar mi calendario", cada quien puede activar un enlace privado y suscribirse desde su iPhone, iPad o Mac (no necesita cuenta de Google). El iPhone lo actualiza por su cuenta (una hora o más). "Apagar enlace" lo invalida; también deja de servir si la cuenta pierde el acceso
 - [x] **Entrar con Apple** en /login (publicado el 22 dic 2026; Julio ya entró con su Apple). En Apple Developer: app `com.solucionesenarquitectura.app` (servirá para la app móvil) y página `com.solucionesenarquitectura.web`, con dominio `www.solucionesenarquitectura.com` y regreso `https://www.solucionesenarquitectura.com/login`
 - [ ] Conectar cada quien su calendario en el Tablero y probar con una tarea con fecha
-- [ ] Mientras la app de Google siga en "Prueba", el permiso del calendario vence a los 7 días y hay que darle "Reconectar". Se quita al publicarla (ver Parte 5)
+- [x] El permiso del calendario ya no vence a los 7 días (app publicada). Quien lo conectó antes del 22 dic 2026 en la noche tiene que conectarlo una vez más
 - [ ] Ventas (usa iPhone y no tiene Gmail): entra a /login con Apple, o con una cuenta de Google creada con su correo; luego hacerla administradora en Usuarios (decidido: puede ver todo el panel) y ponerla en Equipo → Ventas
 
 **Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**
