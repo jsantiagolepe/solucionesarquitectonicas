@@ -103,16 +103,14 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] **Publicar la app de Google** (salir de "Prueba"): mientras siga en prueba, solo entran con Google los correos dados de alta como usuarios de prueba en Google Cloud (máximo 100). Falta crear `/privacidad` y `/terminos` y llenar "Información de la marca"
 
 **Tablero del equipo (22 dic 2026)**
-- [x] `/admin` es un tablero de tareas en 3 columnas (Por hacer, En proceso, Hecho) para los 4 puestos: Desarrollo, Arquitectura, Ventas y Residente de obra. Alta rápida, arrastrar o usar el botón (celular), fecha y hora, nota, filtro por persona. Los números de antes están en `/admin/resumen`
+- [x] `/admin` es un tablero de tareas en 3 columnas (Por hacer, En proceso, Hecho) para 3 puestos: Desarrollo, Arquitectura y Ventas (Residente de obra está oculto por ahora; se vuelve a mostrar agregándolo en `PUESTOS`, `lib/panel/tipos.ts`). Alta rápida, arrastrar o usar el botón (celular), fecha y hora, nota, filtro por persona. Los números de antes están en `/admin/resumen`
 - [x] Las tareas se dejan al **puesto**: se le puede apuntar algo a Ventas aunque esa persona todavía no entre. El superadministrador elige quién ocupa cada puesto en el botón **Equipo**
 - [x] Google Calendar: cada quien conecta el suyo una vez y sus tareas con fecha se ponen, se mueven y se quitan solas, en un calendario aparte ("Tareas · Soluciones en arquitectura"). La app no puede ver sus otros calendarios. Mientras no esté configurado, cada tarea con fecha trae el botón "Agregar a mi Google Calendar"
-- [ ] **Activar Google Calendar** (una vez, en el proyecto `solucionesarquitectonicas` de Google Cloud):
-  1. APIs y servicios → Biblioteca → **Google Calendar API** → Habilitar
-  2. Google Auth Platform → Acceso a los datos → agregar el permiso `https://www.googleapis.com/auth/calendar.app.created`
-  3. Clientes → el cliente web → URIs de redireccionamiento autorizados: `https://www.solucionesenarquitectura.com/api/panel/calendario/regreso` (y `http://localhost:3000/api/panel/calendario/regreso` para probar en la Mac)
-  4. En ese mismo cliente, crear el **secreto** y ponerlo en el VPS, en `/docker/colimaapp-api/app.env`, como `SOLUCIONES_GOOGLE_CLIENT_SECRET=…` (nunca en el chat ni en el repo). Reiniciar el backend
+- [x] Google Cloud listo (22 dic 2026): Google Calendar API encendida, permiso `calendar.app.created` agregado (Google lo clasifica como **no sensible**), direcciones de regreso en el cliente web y el arquitecto como usuario de prueba
+- [ ] **Poner la clave secreta en el VPS** (una vez): Google Auth Platform → Clientes → "Panel aP Soluciones (web)" → botón ⓘ → **Add secret** → copiarla, doble clic en `~/migracion-vps/backend-secreto-google.command` y pegarla ahí. Nunca en el chat ni en el repo
+- [ ] Conectar cada quien su calendario en el Tablero y probar con una tarea con fecha
 - [ ] Mientras la app de Google siga en "Prueba", el permiso del calendario vence a los 7 días y hay que darle "Reconectar". Se quita al publicarla (ver Parte 5)
-- [ ] Dar acceso y puesto a Ventas y al Residente de obra. Ojo: hoy para ver el tablero necesitan ser administradores, y un administrador ve todo el panel (clientes, montos); si no debe ser así, hacer un acceso solo al tablero
+- [ ] Ventas: agregar su correo como usuario de prueba en Google Cloud, darle acceso en Usuarios y ponerlo en Equipo. Ojo: hoy para ver el tablero necesita ser administrador, y un administrador ve todo el panel (clientes, montos); si no debe ser así, hacer un acceso solo al tablero
 
 **Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**
 - [ ] Embudo de ventas (prospectos) → el formulario de contacto guarda el prospecto

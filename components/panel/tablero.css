@@ -6,7 +6,7 @@
 .tb-cal.on{color:var(--ok);border-color:rgba(63,125,88,.35)}
 
 /* equipo: también filtra */
-.tb-equipo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:.6rem}
+.tb-equipo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-bottom:.6rem}
 .tb-equipo button{display:flex;align-items:center;gap:.75rem;text-align:left;padding:.75rem .9rem;background:var(--white);border:1px solid var(--line);transition:.3s}
 .tb-equipo button:hover{border-color:var(--mute)}
 .tb-equipo button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -47,18 +47,14 @@
 .tb-mas{width:100%;padding:.6rem;font-size:.84rem;color:var(--mute-2)}
 .tb-mas:hover{color:var(--ink)}
 
-@media(max-width:1200px){.tb-equipo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){
   .tb-cols{grid-template-columns:minmax(0,1fr)}
+  .tb-equipo{grid-template-columns:minmax(0,1fr);gap:.4rem}
   .tb-cols .kcol{min-height:0}
   .tb-nueva{flex-wrap:wrap}
   .tb-nueva .q{flex:1 0 100%;border-bottom-color:var(--line)}
   .tb-nueva select,.tb-nueva input[type=date]{flex:1}
   .tb-nueva .btn{flex:1 0 100%;justify-content:space-between}
   .tb-pie .chip-btn{padding:.55rem .95rem}
-}
-@media(max-width:480px){
-  .tb-equipo button{padding:.6rem;gap:.5rem}
-  .tb-equipo b{white-space:normal;line-height:1.2;font-size:.85rem}
-  .tb-equipo .tb-cara{display:none}
+  .tb-equipo button{padding:.55rem .8rem}
 }

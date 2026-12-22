@@ -201,7 +201,9 @@ export interface Oficial {
 }
 
 /* ---- Tablero del equipo ---- */
-export const PUESTOS = [["desarrollo", "Desarrollo"], ["arquitectura", "Arquitectura"], ["ventas", "Ventas"], ["obra", "Residente de obra"]] as const;
+// Los que se usan hoy. El backend también conoce "obra" (Residente de obra):
+// para volver a mostrarlo basta con agregar aquí ["obra", "Residente de obra"].
+export const PUESTOS = [["desarrollo", "Desarrollo"], ["arquitectura", "Arquitectura"], ["ventas", "Ventas"]] as const;
 export type Puesto = (typeof PUESTOS)[number][0];
 export const TAREA_ESTADOS = [["pendiente", "Por hacer"], ["proceso", "En proceso"], ["hecha", "Hecho"]] as const;
 export type TareaEstado = (typeof TAREA_ESTADOS)[number][0];

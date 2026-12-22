@@ -82,7 +82,8 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
     correr(() => actualizarTarea(id, { estado }));
   }
 
-  const persona = (p: Puesto) => datos.equipo.find((e) => e.puesto === p)?.persona ?? null;
+  const equipoVisible = datos.equipo.filter((e) => e.puesto in LABEL);
+  const persona = (p: Puesto) => equipoVisible.find((e) => e.puesto === p)?.persona ?? null;
   const tareas = filtro ? datos.tareas.filter((t) => t.puesto === filtro) : datos.tareas;
   const actual = abierta ? datos.tareas.find((t) => t._id === abierta) ?? null : null;
   const c = datos.calendario;
@@ -109,7 +110,7 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
       {aviso && <div className={`tb-aviso ${aviso.ok ? "okmsg" : "errs"}`} role="status"><span>{aviso.text}</span><button onClick={() => setAviso(null)} aria-label="Cerrar aviso">×</button></div>}
 
       <div className="tb-equipo" role="group" aria-label="Ver las tareas de">
-        {datos.equipo.map((e) => {
+        {equipoVisible.map((e) => {
           const n = datos.tareas.filter((t) => t.puesto === e.puesto && t.estado !== "hecha").length;
           return (
             <button key={e.puesto} className={filtro === e.puesto ? "on" : ""} aria-pressed={filtro === e.puesto} onClick={() => setFiltro(filtro === e.puesto ? null : e.puesto)}>
@@ -141,7 +142,7 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
                   <article key={t._id} className={`kc tb-t${drag === t._id ? " drag" : ""}${estado === "hecha" ? " hecha" : ""}`} draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t._id); setDrag(t._id); }} onDragEnd={() => { setDrag(null); setOver(null); }}>
                     <button className="tb-abrir" onClick={() => setAbierta(t._id)}><b>{t.titulo}</b>{t.nota && <small>{t.nota}</small>}</button>
                     <div className="tb-pie">
-                      <span className="tb-quien"><Cara p={persona(t.puesto)} />{LABEL[t.puesto]}</span>
+                      <span className="tb-quien"><Cara p={persona(t.puesto)} />{LABEL[t.puesto] ?? "Sin asignar"}</span>
                       {v && <span className={`tb-fecha ${v.tono}`} title={t.enCalendario ? "Está en su Google Calendar" : undefined}>{t.enCalendario && <Icon name="calendario" />}{v.texto}</span>}
                       <button className="chip-btn" onClick={() => mover(t._id, SIGUIENTE[estado].a)} aria-label={`${SIGUIENTE[estado].label}: ${t.titulo}`}>{SIGUIENTE[estado].label}</button>
                     </div>
@@ -246,7 +247,7 @@ function Equipo({ datos, ocupado, onClose, asignar }: { datos: DatosTablero; ocu
     <Drawer title="Equipo" onClose={onClose}>
       <div className="body">
         <p className="note">Las tareas se dejan al puesto. Puedes apuntarle cosas a Ventas desde hoy: cuando entre esa persona, la eliges aquí y ya son suyas.</p>
-        {datos.equipo.map((e) => (
+        {datos.equipo.filter((e) => e.puesto in LABEL).map((e) => (
           <Campo key={e.puesto} label={e.label}>
             <select value={e.persona?.id ?? ""} disabled={ocupado} onChange={(ev) => asignar(e.puesto, ev.target.value || null)}>
               <option value="">Nadie todavía</option>
