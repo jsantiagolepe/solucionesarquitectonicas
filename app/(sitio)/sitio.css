@@ -620,6 +620,22 @@ section.related{padding:clamp(3rem,6vw,5rem) 0 clamp(4rem,8vw,6rem)}
 .nf h1{font-size:clamp(2.8rem,6.4vw,6rem);font-weight:300;letter-spacing:-.055em;line-height:.95;margin:1rem 0}
 .nf p{color:#555;max-width:44ch;margin-bottom:1.6rem;line-height:1.6}
 
+/* aviso de privacidad y términos */
+.legal-head h1{font-size:clamp(2.6rem,5.6vw,5.4rem);font-weight:300;letter-spacing:-.05em;line-height:.95}
+.legal-head p{max-width:60ch;margin-top:1.6rem;line-height:1.65;color:#444}
+.legal-head > .mono:last-child{display:block;margin-top:1.4rem;color:#6b6b6b}
+.legal{padding-top:1rem;padding-bottom:clamp(4rem,8vw,6rem)}
+.legal section{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:1rem 3rem;padding:2.2rem 0;border-top:1px solid var(--line)}
+.legal h2{font-size:1.35rem;font-weight:400;letter-spacing:-.025em;line-height:1.2}
+.legal section > div{max-width:68ch;line-height:1.7;color:#333}
+.legal p + p,.legal p + ul,.legal ul + p{margin-top:1rem}
+.legal ul{padding-left:1.1rem;list-style:disc}
+.legal li + li{margin-top:.5rem}
+.legal li::marker{color:var(--mute)}
+.legal b{font-weight:600;color:var(--ink)}
+.legal div a{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+@media (max-width:860px){.legal section{grid-template-columns:1fr;padding:1.8rem 0}}
+
 /* ajustes de la migración */
 a.browser{display:block;color:inherit}
 .flabel{display:block;color:rgba(244,244,244,.5);margin-bottom:.6rem}

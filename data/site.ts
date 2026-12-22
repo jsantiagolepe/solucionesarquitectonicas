@@ -20,6 +20,14 @@ export const SITE = {
   },
 } as const;
 
+/** Quién responde por los datos personales. Sale en /privacidad y /terminos (lo pide la ley: nombre y domicilio reales). */
+export const LEGAL = {
+  responsable: "PENDIENTE", // ← persona o empresa, con nombre completo
+  domicilio: "PENDIENTE", // ← calle, número, colonia, C.P., ciudad y estado
+  email: "PENDIENTE", // ← correo que sí se revisa: ahí llegan las solicitudes sobre datos
+  actualizado: "22 de diciembre de 2026", // cambiarla cada vez que cambie el texto
+} as const;
+
 export const waLink = (text?: string) =>
   `https://wa.me/${SITE.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 

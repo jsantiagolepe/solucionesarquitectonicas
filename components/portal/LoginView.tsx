@@ -227,7 +227,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
               <span><b>¿Primera vez?</b> Entra con Google{appleClientId ? " o Apple" : ""}: tu cuenta queda registrada y el estudio te da acceso. ¿Solo quieres conocer el portal? <a href="/cliente/demo" style={{ textDecoration: "underline" }}>Ve la demostración</a>.</span>
             </div>
           </div>
-          <div className="foot mono"><span>© {new Date().getFullYear()} aP</span><span>Conexión segura</span></div>
+          <div className="foot mono"><span>© {new Date().getFullYear()} aP</span><span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></span></div>
         </main>
       </div>
       <div id="go" className={go ? "on" : ""}>

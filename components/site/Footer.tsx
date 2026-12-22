@@ -15,6 +15,8 @@ export function Footer() {
         <div className="foot-bottom mono">
           <span>© {new Date().getFullYear()} {SITE.name}</span>
           <a href="/casas">Casas en venta en Colima</a>
+          <a href="/privacidad">Aviso de privacidad</a>
+          <a href="/terminos">Términos</a>
           <span>{SITE.ciudad}</span>
           <a href="#top">Volver arriba ↑</a>
         </div>
