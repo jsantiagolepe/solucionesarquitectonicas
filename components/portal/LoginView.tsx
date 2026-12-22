@@ -21,6 +21,7 @@ const AVISO: Record<string, string> = { admin: "Cargando el panel…", oficial: 
 
 declare global {
   interface Window {
+    AppleID?: { auth: { init: (o: object) => void } };
     google?: { accounts: { id: { initialize: (o: object) => void; renderButton: (el: HTMLElement, o: object) => void; disableAutoSelect: () => void } } };
   }
 }
@@ -35,15 +36,20 @@ function Logo({ className, draw }: { className?: string; draw?: boolean }) {
 
 type Respuesta = { ok?: boolean; destino?: string; tipo?: string; message?: string; pendiente?: boolean; email?: string | null };
 
-/** /login: una sola entrada para todos. Por defecto con Google; el backend
+// Botón oficial de Apple (lo pinta su propia librería en #appleid-signin).
+const APPLE_JS = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/es_MX/appleid.auth.js";
+type AppleOk = { authorization?: { id_token?: string; state?: string }; user?: { name?: { firstName?: string; lastName?: string } } };
+
+/** /login: una sola entrada para todos. Con Google o con Apple; el backend
     reconoce la cuenta y la manda al panel, al portal de oficiales o al del
     cliente. Si aún no tiene acceso, queda registrada y se le pide que lo
     solicite. Respaldo: usuario y contraseña que da el estudio. */
-export default function LoginView({ googleClientId, sesiones, error }: { googleClientId: string | null; sesiones: { admin: boolean; oficial: boolean; cliente: boolean }; error: string | null }) {
+export default function LoginView({ googleClientId, appleClientId, sesiones, error }: { googleClientId: string | null; appleClientId: string | null; sesiones: { admin: boolean; oficial: boolean; cliente: boolean }; error: string | null }) {
   const [idx, setIdx] = useState(0);
   const [go, setGo] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [gsiListo, setGsiListo] = useState(false);
+  const [appleListo, setAppleListo] = useState(false);
   const [msg, setMsg] = useState<string | null>(error ? ERRORES[error] ?? null : null);
   const [pendiente, setPendiente] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -74,13 +80,12 @@ export default function LoginView({ googleClientId, sesiones, error }: { googleC
     return false;
   }, []);
 
-  const entrarGoogle = useCallback(async (resp: { credential?: string }) => {
-    if (!resp.credential) return;
+  const entrarCon = useCallback(async (via: "google" | "apple", cuerpo: Record<string, string>) => {
     setEnviando(true);
     setMsg(null);
     setPendiente(null);
     try {
-      const res = await fetch("/api/auth/google", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential: resp.credential }) });
+      const res = await fetch(`/api/auth/${via}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
       const body = (await res.json().catch(() => ({}))) as Respuesta;
       if (!resultado(body, res.ok, setMsg)) setEnviando(false);
     } catch {
@@ -88,6 +93,30 @@ export default function LoginView({ googleClientId, sesiones, error }: { googleC
       setEnviando(false);
     }
   }, [resultado]);
+  const entrarGoogle = useCallback((resp: { credential?: string }) => {
+    if (resp.credential) entrarCon("google", { credential: resp.credential });
+  }, [entrarCon]);
+
+  // Apple: su librería pinta el botón y avisa con eventos. `state` confirma que
+  // la respuesta es de esta misma página.
+  useEffect(() => {
+    if (!appleListo || !appleClientId || !window.AppleID) return;
+    const state = crypto.randomUUID();
+    window.AppleID.auth.init({ clientId: appleClientId, scope: "name email", redirectURI: `${location.origin}/login`, state, usePopup: true });
+    const bien = (e: Event) => {
+      const d = (e as CustomEvent<AppleOk>).detail;
+      if (!d?.authorization?.id_token || d.authorization.state !== state) return setMsg("Apple no completó el inicio de sesión. Inténtalo de nuevo.");
+      const nombre = [d.user?.name?.firstName, d.user?.name?.lastName].filter(Boolean).join(" ");
+      entrarCon("apple", { identityToken: d.authorization.id_token, ...(nombre ? { nombre } : {}) });
+    };
+    const mal = (e: Event) => {
+      const error = (e as CustomEvent<{ error?: string }>).detail?.error;
+      if (error !== "popup_closed_by_user" && error !== "user_cancelled_authorize") setMsg("No se pudo abrir Apple. Inténtalo de nuevo o entra de otra forma.");
+    };
+    document.addEventListener("AppleIDSignInOnSuccess", bien);
+    document.addEventListener("AppleIDSignInOnFailure", mal);
+    return () => { document.removeEventListener("AppleIDSignInOnSuccess", bien); document.removeEventListener("AppleIDSignInOnFailure", mal); };
+  }, [appleListo, appleClientId, entrarCon]);
 
   // Pinta el botón de Google cuando la librería cargó.
   useEffect(() => {
@@ -120,6 +149,7 @@ export default function LoginView({ googleClientId, sesiones, error }: { googleC
   return (
     <>
       {googleClientId && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={() => setGsiListo(true)} />}
+      {appleClientId && <Script src={APPLE_JS} strategy="afterInteractive" onReady={() => setAppleListo(true)} />}
       <div className="split">
         <aside className="visual">
           <div id="slides">
@@ -150,7 +180,7 @@ export default function LoginView({ googleClientId, sesiones, error }: { googleC
           <div className="box">
             <Logo className="mark" draw />
             <h2>Bienve<span className="serif">nido.</span></h2>
-            <p>Entra con tu cuenta de Google. Según el acceso que te dio el estudio, entrarás a tu obra, a tus obras como oficial o al panel.</p>
+            <p>Entra con tu cuenta de Google{appleClientId ? " o de Apple" : ""}. Según el acceso que te dio el estudio, entrarás a tu obra, a tus obras como oficial o al panel.</p>
 
             <div className="g-wrap">
               {abiertas.map(([k, href, label]) => <div key={k} className="g-ok"><span>Ya tienes una sesión abierta.</span><a href={href}>{label} →</a></div>)}
@@ -159,13 +189,15 @@ export default function LoginView({ googleClientId, sesiones, error }: { googleC
                   <div className="g-btn" ref={btn} aria-busy={!gsiListo}>{!gsiListo && <span className="g-load">Cargando Google…</span>}</div>
                   {enviando && <span className="g-load">Verificando tu cuenta…</span>}
                 </>
-              ) : (
+              ) : !appleClientId && (
                 <div className="g-err">No se pudo conectar con el servidor para el acceso con Google. Inténtalo en un momento o entra con tu usuario.</div>
               )}
+              {appleClientId && <div className="a-btn" id="appleid-signin" data-mode="center-align" data-type="continue" data-color="black" data-border="false" data-border-radius="22" data-width="100%" data-height="44" />}
+              {!googleClientId && enviando && <span className="g-load">Verificando tu cuenta…</span>}
               {pendiente && (
                 <div className="g-pend" role="status">
                   <b>Tu cuenta quedó registrada.</b>
-                  <span>{pendiente} todavía no tiene acceso. Pide al estudio que te lo dé (como cliente, oficial o administrador); en cuanto lo haga, vuelve aquí y entra con Google.</span>
+                  <span>{pendiente} todavía no tiene acceso. Pide al estudio que te lo dé (como cliente, oficial o administrador); en cuanto lo haga, vuelve aquí y entra igual que hoy.</span>
                   <a className="btn ghost sm" href={waLink(`Hola, ya me registré en el portal de aP Soluciones con ${pendiente}. ¿Me das acceso?`)} target="_blank" rel="noopener">Pedir acceso por WhatsApp <i>↗</i></a>
                 </div>
               )}
@@ -183,7 +215,7 @@ export default function LoginView({ googleClientId, sesiones, error }: { googleC
                 <div className="field"><label className="mono" htmlFor="u2">Contraseña <button type="button" className="ver" onClick={() => setVerPass((v) => !v)}>{verPass ? "Ocultar" : "Mostrar"}</button></label><input id="u2" name="password" type={verPass ? "text" : "password"} autoComplete="current-password" /></div>
                 {pMsg && <div className="g-wrap"><div className="g-err" role="alert">{pMsg}</div></div>}
                 <div className="row">
-                  <span className="check" style={{ opacity: 0.7 }}>Para cuando no puedes usar Google</span>
+                  <span className="check" style={{ opacity: 0.7 }}>Para cuando no puedes usar lo de arriba</span>
                   <a href="#" className="forgot" onClick={(e) => { e.preventDefault(); setToast("Pídele al estudio una contraseña nueva"); setTimeout(() => setToast(null), 2800); }}>¿La olvidaste?</a>
                 </div>
                 <button className="btn submit" type="submit" disabled={pEnviando}>{pEnviando ? "Verificando…" : "Entrar"} <i>→</i></button>
@@ -192,7 +224,7 @@ export default function LoginView({ googleClientId, sesiones, error }: { googleC
 
             <div className="hint">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ flexShrink: 0, marginTop: 2 }}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16v.5" /></svg>
-              <span><b>¿Primera vez?</b> Entra con Google: tu cuenta queda registrada y el estudio te da acceso. ¿Solo quieres conocer el portal? <a href="/cliente/demo" style={{ textDecoration: "underline" }}>Ve la demostración</a>.</span>
+              <span><b>¿Primera vez?</b> Entra con Google{appleClientId ? " o Apple" : ""}: tu cuenta queda registrada y el estudio te da acceso. ¿Solo quieres conocer el portal? <a href="/cliente/demo" style={{ textDecoration: "underline" }}>Ve la demostración</a>.</span>
             </div>
           </div>
           <div className="foot mono"><span>© {new Date().getFullYear()} aP</span><span>Conexión segura</span></div>

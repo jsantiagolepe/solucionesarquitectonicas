@@ -5,6 +5,8 @@
 .tb-cal svg,.tb-fecha svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;flex-shrink:0}
 .tb-cal.on{color:var(--ok);border-color:rgba(63,125,88,.35)}
 
+.tb-ir{justify-self:start}
+
 /* equipo: también filtra */
 .tb-equipo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-bottom:.6rem}
 .tb-equipo button{display:flex;align-items:center;gap:.75rem;text-align:left;padding:.75rem .9rem;background:var(--white);border:1px solid var(--line);transition:.3s}

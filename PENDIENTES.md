@@ -107,10 +107,13 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] Las tareas se dejan al **puesto**: se le puede apuntar algo a Ventas aunque esa persona todavía no entre. El superadministrador elige quién ocupa cada puesto en el botón **Equipo**
 - [x] Google Calendar: cada quien conecta el suyo una vez y sus tareas con fecha se ponen, se mueven y se quitan solas, en un calendario aparte ("Tareas · Soluciones en arquitectura"). La app no puede ver sus otros calendarios. Mientras no esté configurado, cada tarea con fecha trae el botón "Agregar a mi Google Calendar"
 - [x] Google Cloud listo (22 dic 2026): Google Calendar API encendida, permiso `calendar.app.created` agregado (Google lo clasifica como **no sensible**), direcciones de regreso en el cliente web y el arquitecto como usuario de prueba
-- [ ] **Poner la clave secreta en el VPS** (una vez): Google Auth Platform → Clientes → "Panel aP Soluciones (web)" → botón ⓘ → **Add secret** → copiarla, doble clic en `~/migracion-vps/backend-secreto-google.command` y pegarla ahí. Nunca en el chat ni en el repo
+- [x] Clave secreta de Google puesta en el VPS (22 dic 2026)
+- [x] **Calendario del iPhone**: en el Tablero → "Conectar mi calendario", cada quien puede activar un enlace privado y suscribirse desde su iPhone, iPad o Mac (no necesita cuenta de Google). El iPhone lo actualiza por su cuenta (una hora o más). "Apagar enlace" lo invalida; también deja de servir si la cuenta pierde el acceso
+- [x] **Entrar con Apple** en /login (código listo; el botón aparece cuando el backend tiene el identificador de Apple)
+- [ ] Crear en Apple Developer el identificador de la página (Services ID con dominio `www.solucionesenarquitectura.com` y regreso `https://www.solucionesenarquitectura.com/login`) y ponerlo en el backend
 - [ ] Conectar cada quien su calendario en el Tablero y probar con una tarea con fecha
 - [ ] Mientras la app de Google siga en "Prueba", el permiso del calendario vence a los 7 días y hay que darle "Reconectar". Se quita al publicarla (ver Parte 5)
-- [ ] Ventas: agregar su correo como usuario de prueba en Google Cloud, darle acceso en Usuarios y ponerlo en Equipo. Ojo: hoy para ver el tablero necesita ser administrador, y un administrador ve todo el panel (clientes, montos); si no debe ser así, hacer un acceso solo al tablero
+- [ ] Ventas (usa iPhone y no tiene Gmail): entra a /login con Apple, o con una cuenta de Google creada con su correo; luego hacerla administradora en Usuarios (decidido: puede ver todo el panel) y ponerla en Equipo → Ventas
 
 **Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**
 - [ ] Embudo de ventas (prospectos) → el formulario de contacto guarda el prospecto

@@ -9,20 +9,23 @@ import "./login.css";
 
 export const metadata: Metadata = { title: "Acceso · aP Soluciones en arquitectura e inmobiliaria" };
 
-// El ID de cliente de Google lo da el backend (la web no guarda configuración
-// de acceso). Si el backend no responde, queda el usuario y contraseña.
-async function googleClientId(): Promise<string | null> {
+// Los ID de Google y Apple los da el backend (la web no guarda configuración de
+// acceso). Si el backend no responde, queda el usuario y contraseña.
+async function accesos(): Promise<{ google: string | null; apple: string | null }> {
   try {
-    const res = await fetch(`${API_URL}/auth/config`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) });
-    if (!res.ok) return null;
-    const body = (await res.json()) as { googleClientId?: string };
-    return typeof body.googleClientId === "string" && body.googleClientId.endsWith(".apps.googleusercontent.com") ? body.googleClientId : null;
+    const res = await fetch(`${API_URL}/auth/config`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return { google: null, apple: null };
+    const { googleClientId: g, appleClientId: a } = (await res.json()) as { googleClientId?: unknown; appleClientId?: unknown };
+    return {
+      google: typeof g === "string" && g.endsWith(".apps.googleusercontent.com") ? g : null,
+      apple: typeof a === "string" && /^[\w.-]{3,120}$/.test(a) ? a : null,
+    };
   } catch {
-    return null;
+    return { google: null, apple: null };
   }
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
-  const [clientId, sp, jar] = await Promise.all([googleClientId(), searchParams, cookies()]);
-  return <LoginView googleClientId={clientId} sesiones={{ admin: jar.has(PANEL_COOKIE), oficial: jar.has(OFICIAL_COOKIE), cliente: jar.has(CLIENTE_COOKIE) }} error={sp.e ?? null} />;
+  const [ids, sp, jar] = await Promise.all([accesos(), searchParams, cookies()]);
+  return <LoginView googleClientId={ids.google} appleClientId={ids.apple} sesiones={{ admin: jar.has(PANEL_COOKIE), oficial: jar.has(OFICIAL_COOKIE), cliente: jar.has(CLIENTE_COOKIE) }} error={sp.e ?? null} />;
 }

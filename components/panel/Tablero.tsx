@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  actualizarTarea, asignarPuesto, borrarTarea, crearTarea, desconectarCalendario, leerTablero, type TareaForm,
+  activarIphone, actualizarTarea, asignarPuesto, borrarTarea, crearTarea, desactivarIphone, desconectarCalendario, leerTablero, type TareaForm,
 } from "@/app/(portal)/admin/actions";
 import { relativo } from "@/lib/obra/bitacora";
 import { iniciales } from "@/lib/panel/metricas";
@@ -31,6 +31,7 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
   const [filtro, setFiltro] = useState<Puesto | null>(null);
   const [abierta, setAbierta] = useState<string | null>(null);
   const [equipo, setEquipo] = useState(false);
+  const [calendario, setCalendario] = useState(false);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<TareaEstado | null>(null);
   const [todasHechas, setTodasHechas] = useState(false);
@@ -96,12 +97,10 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
           <h1>Tab<span className="serif">lero.</span></h1>
         </div>
         <div className="acts">
-          {c.conectado ? (
-            <button className="chip-btn tb-cal on" title={`Conectado con ${c.email}`} onClick={() => confirm("¿Desconectar tu Google Calendar? Se quita el calendario de tareas de tu cuenta; las tareas siguen en el tablero.") && correr(desconectarCalendario)}>
-              <Icon name="calendario" />Google Calendar conectado
-            </button>
-          ) : c.disponible ? (
-            <a className="btn sm" href="/api/panel/calendario/conectar">{c.reconectar ? "Reconectar" : "Conectar"} mi Google Calendar <i>→</i></a>
+          {c.conectado || datos.iphone ? (
+            <button className="chip-btn tb-cal on" onClick={() => setCalendario(true)}><Icon name="calendario" />Mi calendario está conectado</button>
+          ) : c.disponible || datos.iphone === null ? (
+            <button className="btn sm" onClick={() => setCalendario(true)}>{c.reconectar ? "Reconectar" : "Conectar"} mi calendario <i>→</i></button>
           ) : null}
           {datos.cuentas.length > 0 && <button className="chip-btn" onClick={() => setEquipo(true)}>Equipo</button>}
         </div>
@@ -158,11 +157,12 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
 
       {actual && (
         <Editar
-          key={actual._id} t={actual} onClose={() => setAbierta(null)}
+          key={actual._id} t={actual} conEnlace={!datos.iphone} onClose={() => setAbierta(null)}
           guardar={(cambios) => correr(() => actualizarTarea(actual._id, cambios))}
           borrar={() => correr(() => borrarTarea(actual._id))}
         />
       )}
+      {calendario && <MiCalendario datos={datos} ocupado={enCurso > 0} onClose={() => setCalendario(false)} correr={correr} />}
       {equipo && <Equipo datos={datos} ocupado={enCurso > 0} onClose={() => setEquipo(false)} asignar={(p, id) => correr(() => asignarPuesto(p, id))} />}
     </>
   );
@@ -198,7 +198,7 @@ function Nueva({ puesto, enfocar, crear }: { puesto: Puesto; enfocar: boolean; c
   );
 }
 
-function Editar({ t, onClose, guardar, borrar }: { t: TareaTablero; onClose: () => void; guardar: (c: Partial<TareaForm>) => Promise<boolean>; borrar: () => Promise<boolean> }) {
+function Editar({ t, conEnlace, onClose, guardar, borrar }: { t: TareaTablero; conEnlace: boolean; onClose: () => void; guardar: (c: Partial<TareaForm>) => Promise<boolean>; borrar: () => Promise<boolean> }) {
   const [f, setF] = useState({ titulo: t.titulo, nota: t.nota, puesto: t.puesto, estado: t.estado, fecha: t.fecha, hora: t.hora });
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(false);
@@ -226,7 +226,7 @@ function Editar({ t, onClose, guardar, borrar }: { t: TareaTablero; onClose: () 
         <Campo label="Nota"><textarea value={f.nota} maxLength={2000} onChange={(e) => pon("nota", e.target.value)} placeholder="Detalles, enlaces, medidas…" /></Campo>
         {t.enCalendario ? (
           <p className="note">Está en el Google Calendar de quien la hace; si cambias la fecha, se mueve sola.</p>
-        ) : enlace ? (
+        ) : enlace && conEnlace ? (
           <a className="chip-btn tb-cal" href={enlace} target="_blank" rel="noopener"><Icon name="calendario" />Agregar a mi Google Calendar</a>
         ) : null}
         <p className="note">La pidió {t.creadaPor.nombre || "el equipo"} · {relativo(t.createdAt)}</p>
@@ -237,6 +237,62 @@ function Editar({ t, onClose, guardar, borrar }: { t: TareaTablero; onClose: () 
         <span className="sp" />
         <button type="submit" form="tb-editar" className="btn sm" disabled={ocupado}>{ocupado ? "Guardando…" : "Guardar"} <i>→</i></button>
       </div>
+    </Drawer>
+  );
+}
+
+/** Dónde quiere ver sus tareas cada quien: Google Calendar o el calendario de Apple. */
+function MiCalendario({ datos, ocupado, onClose, correr }: { datos: DatosTablero; ocupado: boolean; onClose: () => void; correr: (fn: () => Promise<ResultadoTablero>) => Promise<boolean> }) {
+  const c = datos.calendario;
+  const url = datos.iphone?.url;
+  const [copiado, setCopiado] = useState(false);
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(url!);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2500);
+    } catch {
+      prompt("Copia el enlace:", url);
+    }
+  }
+  return (
+    <Drawer title="Mi calendario" onClose={onClose}>
+      <div className="body">
+        <p className="note">Tus tareas con fecha aparecen solas en tu calendario, con aviso. Elige el que uses en tu teléfono.</p>
+        {c.disponible && (
+          <section className="fs">
+            <header><h2>Google Calendar</h2>{c.conectado && <span className="pill ok">Conectado</span>}{c.reconectar && <span className="pill warn">Hay que reconectar</span>}</header>
+            <p className="note">{c.conectado ? <>Conectado con <b>{c.email}</b>. Los cambios se ven al momento.</> : "Para quien entra con su cuenta de Google. Los cambios se ven al momento."}</p>
+            {c.conectado ? (
+              <div className="chips"><button className="chip-btn bad" disabled={ocupado} onClick={() => confirm("¿Desconectar tu Google Calendar? Se quita el calendario de tareas de tu cuenta; las tareas siguen en el tablero.") && correr(desconectarCalendario)}>Desconectar</button></div>
+            ) : (
+              <a className="btn sm tb-ir" href="/api/panel/calendario/conectar">{c.reconectar ? "Reconectar" : "Conectar"} Google Calendar <i>→</i></a>
+            )}
+          </section>
+        )}
+        {datos.iphone !== undefined && (
+          <section className="fs">
+            <header><h2>iPhone, iPad y Mac</h2>{url && <span className="pill ok">Activo</span>}</header>
+            {url ? (
+              <>
+                <p className="note">Abre esta página <b>en tu iPhone</b>, toca el botón y luego <b>Suscribirse</b>. Solo se hace una vez.</p>
+                <a className="btn sm tb-ir" href={url.replace(/^https:/, "webcal:")}>Agregar a mi iPhone <i>→</i></a>
+                <p className="note">El iPhone lo actualiza por su cuenta: un cambio puede tardar una hora o más en verse. El enlace es <b>privado</b>, no lo compartas: quien lo tenga puede ver tus tareas.</p>
+                <div className="chips">
+                  <button className="chip-btn" onClick={copiar}>{copiado ? "Copiado ✓" : "Copiar enlace"}</button>
+                  <button className="chip-btn bad" disabled={ocupado} onClick={() => confirm("¿Apagar este enlace? El calendario deja de actualizarse en tu iPhone; después lo puedes borrar ahí.") && correr(desactivarIphone)}>Apagar enlace</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="note">Para el calendario que ya trae el iPhone, aunque no tengas cuenta de Google.</p>
+                <button className="btn sm tb-ir" disabled={ocupado} onClick={() => correr(activarIphone)}>{ocupado ? "Preparando…" : "Usar el calendario del iPhone"} <i>→</i></button>
+              </>
+            )}
+          </section>
+        )}
+      </div>
+      <div className="form-bar"><span className="sp" /><button className="btn sm line" onClick={onClose}>Cerrar</button></div>
     </Drawer>
   );
 }
@@ -255,7 +311,7 @@ function Equipo({ datos, ocupado, onClose, asignar }: { datos: DatosTablero; ocu
             </select>
           </Campo>
         ))}
-        <p className="note">¿No aparece alguien? Que entre una vez en <b>/login</b> con su Google y dale acceso de administrador en <a href="/admin/usuarios" style={{ textDecoration: "underline" }}>Usuarios</a>.</p>
+        <p className="note">¿No aparece alguien? Que entre una vez en <b>/login</b> con su Google o su Apple y dale acceso de administrador en <a href="/admin/usuarios" style={{ textDecoration: "underline" }}>Usuarios</a>.</p>
       </div>
       <div className="form-bar"><span className="sp" /><button className="btn sm line" onClick={onClose}>Cerrar</button></div>
     </Drawer>

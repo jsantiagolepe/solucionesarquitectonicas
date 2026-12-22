@@ -27,6 +27,13 @@ describe("entrada única", () => {
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 
+  it("Apple usa la misma entrada: reenvía a /auth/apple y guarda la cookie que toca", async () => {
+    const f = responder(200, { tipo: "admin", token: "t", nombre: "Laura" });
+    const res = await entrar("/auth/apple", { identityToken: "a", nombre: "Laura" });
+    expect(String(f.mock.calls[0][0])).toMatch(/\/auth\/apple$/);
+    expect(await res.json()).toMatchObject({ ok: true, destino: "/admin" });
+  });
+
   it("contraseña mala → 401 genérico; tipo desconocido → no guarda nada", async () => {
     responder(401, { message: "x" });
     const r1 = await entrar("/auth/login", { username: "a", password: "b" });

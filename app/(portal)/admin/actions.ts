@@ -327,3 +327,12 @@ export async function asignarPuesto(puesto: Puesto, userId: string | null): Prom
 export async function desconectarCalendario(): Promise<ResultadoTablero> {
   return conTablero(mutar("/tablero/calendario", "DELETE"));
 }
+
+/** Enlace privado para ver mis tareas en el calendario del iPhone. */
+export async function activarIphone(): Promise<ResultadoTablero> {
+  return conTablero(mutar("/tablero/iphone", "POST"));
+}
+
+export async function desactivarIphone(): Promise<ResultadoTablero> {
+  return conTablero(mutar("/tablero/iphone", "DELETE"));
+}

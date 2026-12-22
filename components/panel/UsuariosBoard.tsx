@@ -48,12 +48,12 @@ export default function UsuariosBoard({ usuarios, yo, oficiales, clientes, obras
         <div>
           <span className="mono" style={{ color: "var(--mute)" }}>Configuración</span>
           <h1>Usua<span className="serif">rios.</span></h1>
-          <p>Todas las cuentas que han entrado con Google. Tú decides qué es cada una: administrador, oficial de obra o cliente.</p>
+          <p>Todas las cuentas que han entrado con Google o Apple. Tú decides qué es cada una: administrador, oficial de obra o cliente.</p>
         </div>
       </div>
       <p className="note" style={{ marginBottom: "1.2rem" }}>
-        Para dar acceso: la persona entra una vez en <b>/login</b> con su Google (le pedimos que solicite acceso) y aparece aquí como <b>pendiente</b>.
-        Ábrela y asígnale qué es. Mientras la app de Google siga en modo de prueba, su correo también debe estar como usuario de prueba del proyecto
+        Para dar acceso: la persona entra una vez en <b>/login</b> con su Google o su Apple (le pedimos que solicite acceso) y aparece aquí como <b>pendiente</b>.
+        Ábrela y asígnale qué es. Con Google, mientras la app siga en modo de prueba, su correo también debe estar como usuario de prueba del proyecto
         <b> solucionesarquitectonicas</b> en Google Cloud; si no, entra con usuario y contraseña.
       </p>
       <div className="us-filtros">

@@ -17,8 +17,8 @@ const COOKIES: Record<TipoCuenta, { nombre: string; max: number; destino: string
 
 const fallo = (body: Record<string, unknown>, status: number) => NextResponse.json({ ok: false, ...body }, { status });
 
-/** Reenvía el login al backend (Google o contraseña) y guarda la sesión que corresponda. */
-export async function entrar(ruta: "/auth/google" | "/auth/login", cuerpo: Record<string, string>) {
+/** Reenvía el login al backend (Google, Apple o contraseña) y guarda la sesión que corresponda. */
+export async function entrar(ruta: "/auth/google" | "/auth/apple" | "/auth/login", cuerpo: Record<string, string>) {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${ruta}`, {

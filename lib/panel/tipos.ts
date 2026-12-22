@@ -226,7 +226,8 @@ export interface DatosTablero {
   equipo: { puesto: Puesto; label: string; persona: PersonaTablero | null }[];
   miPuesto: Puesto | null;
   cuentas: PersonaTablero[]; // solo llega al superadministrador
-  calendario: { disponible: boolean; conectado: boolean; reconectar: boolean; email: string | null };
+  calendario: { disponible: boolean; conectado: boolean; reconectar: boolean; email: string | null }; // el Google Calendar de quien mira
+  iphone?: { url: string } | null; // su enlace privado para el calendario del iPhone (null = apagado)
   tareas: TareaTablero[];
 }
 
