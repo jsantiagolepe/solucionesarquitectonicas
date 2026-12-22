@@ -12,7 +12,7 @@ import { CASAS, type Casa } from "@/data/casas";
 import { HERO, PROYECTOS, type Proyecto } from "@/data/proyectos";
 
 export const API_URL = (
-  process.env.SOLUCIONES_API_URL || "https://api.colimago.mx/api/solucionesarquitectonicas"
+  process.env.SOLUCIONES_API_URL || "https://api.solucionesenarquitectura.com/api/solucionesarquitectonicas"
 ).replace(/\/+$/, "");
 export const REVALIDATE = 300;
 export const CACHE_TAG = "soluciones";
