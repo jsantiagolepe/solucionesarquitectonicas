@@ -23,15 +23,6 @@ export function slugify(texto: string): string {
 
 export const SLUG_OK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Siguiente código libre: AP-V-01, AP-V-02… (toma el mayor número usado). */
-export function siguienteCodigo(codigos: string[], prefijo = "AP-V-"): string {
-  const max = codigos.reduce((m, c) => {
-    const n = c?.startsWith(prefijo) ? Number.parseInt(c.slice(prefijo.length), 10) : NaN;
-    return Number.isFinite(n) && n > m ? n : m;
-  }, 0);
-  return `${prefijo}${String(max + 1).padStart(2, "0")}`;
-}
-
 /** "4,850,000" / "$ 4 850 000" → 4850000. Vacío o inválido → undefined. */
 export function numero(valor: string | number | undefined | null): number | undefined {
   if (typeof valor === "number") return Number.isFinite(valor) ? valor : undefined;
@@ -57,7 +48,8 @@ export interface CasaForm {
   slug: string;
   code: string;
   saleStatus: SaleStatus;
-  zone: string;
+  zone: string; // ya no se captura: solo la traen casas de antes sin fraccionamiento
+  city: string;
   colony: string;
   levels: string;
   delivery: string;
@@ -77,15 +69,15 @@ export interface CasaForm {
   order: string;
 }
 
-export const casaVacia = (codigo: string, orden: number): CasaForm => ({
-  title: "", slug: "", code: codigo, saleStatus: "disponible", zone: "", colony: "", levels: "1", delivery: "",
+export const casaVacia = (orden: number): CasaForm => ({
+  title: "", slug: "", code: "", saleStatus: "disponible", zone: "", city: "", colony: "", levels: "1", delivery: "",
   price: "", oldPrice: "", m2build: "", m2terrain: "", lotSize: "", rooms: "", toilets: "", parking: "",
   resume: "", details: [], photos: [], top: false, status: true, order: String(orden),
 });
 
 export const casaAForm = (c: Casa): CasaForm => ({
   title: c.title ?? "", slug: c.slug ?? "", code: c.code ?? "", saleStatus: c.saleStatus ?? "disponible",
-  zone: c.zone ?? "", colony: c.colony ?? "", levels: String(c.levels ?? 1), delivery: c.delivery ?? "",
+  zone: c.zone ?? "", city: c.city ?? "", colony: c.colony ?? "", levels: String(c.levels ?? 1), delivery: c.delivery ?? "",
   price: c.price ? String(c.price) : "", oldPrice: c.oldPrice ? String(c.oldPrice) : "",
   m2build: c.m2build ? String(c.m2build) : "", m2terrain: c.m2terrain ? String(c.m2terrain) : "",
   lotSize: c.lotSize ?? "", rooms: c.rooms != null ? String(c.rooms) : "", toilets: c.toilets != null ? String(c.toilets) : "",
@@ -110,6 +102,8 @@ export function validarCasa(f: CasaForm): Validacion<Record<string, unknown>> {
   if (toilets === undefined || toilets < 0) errores.push("Escribe cuántos baños tiene (puede ser 2.5).");
   const old = numero(f.oldPrice);
   if (old !== undefined && price !== undefined && old > 0 && old <= price) errores.push("El precio anterior debe ser mayor que el actual.");
+  const lote = texto(f.lotSize);
+  if (lote && !/^\d+(\.\d+)? × \d+(\.\d+)?$/.test(lote)) errores.push("Escribe el frente y el fondo del terreno, o deja los dos vacíos.");
   if (lista(f.photos).length === 0) errores.push("Agrega al menos una foto.");
   if (errores.length) return { errores };
   const entero = (v: string, def?: number) => {
@@ -121,7 +115,9 @@ export function validarCasa(f: CasaForm): Validacion<Record<string, unknown>> {
     datos: {
       title, slug, code,
       saleStatus: f.saleStatus,
-      zone: texto(f.zone),
+      // La tarjeta muestra el fraccionamiento; el texto viejo solo si no tiene.
+      zone: texto(f.colony) ? "" : texto(f.zone),
+      ...(texto(f.city) ? { city: texto(f.city) } : {}),
       colony: texto(f.colony),
       levels: Math.max(1, entero(f.levels, 1) ?? 1),
       delivery: f.saleStatus === "preventa" ? texto(f.delivery) : "",
@@ -129,7 +125,7 @@ export function validarCasa(f: CasaForm): Validacion<Record<string, unknown>> {
       oldPrice: f.saleStatus === "preventa" ? old ?? 0 : 0,
       m2build: numero(f.m2build) ?? 0,
       m2terrain: numero(f.m2terrain) ?? 0,
-      lotSize: texto(f.lotSize),
+      lotSize: lote,
       rooms,
       toilets,
       parking: entero(f.parking, 0),

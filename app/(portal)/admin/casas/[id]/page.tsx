@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {casa.status !== false && <a className="btn sm line" href={`/casas/${casa.slug}`} target="_blank" rel="noopener">Ver ficha <i>↗</i></a>}
         <Link className="btn sm line" href="/admin/casas">Inventario <i>←</i></Link>
       </PageHead>
-      <CasaForm key={casa._id} casa={casa} codigo={casa.code} orden={casa.order ?? 0} colonias={colonias.datos} logos={logos} />
+      <CasaForm key={casa._id} casa={casa} existentes={[]} orden={casa.order ?? 0} colonias={colonias.datos} logos={logos} />
     </section>
   );
 }

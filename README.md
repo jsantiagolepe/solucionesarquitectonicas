@@ -37,6 +37,7 @@ Variables opcionales en Vercel: `SOLUCIONES_API_URL` (otra URL del backend) y `S
 - El ID de cliente de Google lo da el backend (`GET /auth/config`).
 - Secciones: **Estudio** (tablero de tareas, resumen, obras, modelos, clientes) · **Operación** (cuadrillas, proveedores, materiales) · **Casas en venta** (inventario, nueva casa, fraccionamientos con su ubicación en el mapa, logos para fotos) · **Configuración** (página web, usuarios). Las marcadas *Ejemplo* todavía usan datos de muestra (`lib/panel/demo.ts`).
 - Las fotos se aligeran en el navegador y suben a Cloudinary por el backend (`/api/panel/foto`).
+- **Nueva casa**: el fraccionamiento se elige de la lista y de ahí salen solos el nombre, el código y la dirección (Punto Rioja → `PURI01`, `/casas/puntorioja01`; `lib/panel/alta-casa.ts`). Una casa ya publicada conserva su código y su dirección.
 - **Logos para fotos** (`/admin/casas/configuracion`): dos logos, el normal y el de fondo transparente. El de por defecto se pone solo en las fotos nuevas de las casas; antes de subir se ve dónde queda y se puede mover, cambiar o quitar foto por foto. Los de fábrica están en `public/brand/`; si se cambian, el nuevo se guarda por el backend (`/logos`).
 - Código: `app/(portal)/admin/*` (páginas y acciones), `components/panel/*`, `lib/panel/*`.
 - Dar acceso: la persona entra una vez con Google y un admin le cambia el rol en **Usuarios**. El primer admin: `npm run soluciones:admin -- correo@gmail.com` en backColimaApp.

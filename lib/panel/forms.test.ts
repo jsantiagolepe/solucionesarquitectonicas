@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  casaAForm, casaVacia, mover, numero, obraVacia, siguienteCodigo, slugify,
+  casaAForm, casaVacia, mover, numero, obraVacia, slugify,
   validarCasa, validarModelo, validarObra, validarProyecto, modeloVacio, proyectoVacio,
 } from "./forms";
 import type { Casa } from "./tipos";
@@ -11,11 +11,6 @@ describe("ayudas de formularios", () => {
     expect(slugify("  Cocina · Comedor  ")).toBe("cocina-comedor");
     expect(slugify("Señorío de Álamos #2")).toBe("senorio-de-alamos-2");
     expect(slugify("x".repeat(100))).toHaveLength(80);
-  });
-
-  it("siguienteCodigo toma el mayor y suma uno", () => {
-    expect(siguienteCodigo(["AP-V-01", "AP-V-06", "AP-V-03", "OTRO-9"])).toBe("AP-V-07");
-    expect(siguienteCodigo([])).toBe("AP-V-01");
   });
 
   it("numero entiende pesos con comas y signos", () => {
@@ -35,7 +30,8 @@ describe("ayudas de formularios", () => {
 
 describe("validarCasa", () => {
   const llena = () => ({
-    ...casaVacia("AP-V-07", 7),
+    ...casaVacia(7),
+    code: "AP-V-07",
     title: "Casa Nueva",
     price: "2,500,000",
     rooms: "3",
@@ -57,11 +53,23 @@ describe("validarCasa", () => {
   });
 
   it("explica qué falta", () => {
-    const { datos, errores } = validarCasa(casaVacia("", 1));
+    const { datos, errores } = validarCasa(casaVacia(1));
     expect(datos).toBeUndefined();
     expect(errores).toEqual(expect.arrayContaining(["Escribe el nombre de la casa.", "Falta el código.", "Agrega al menos una foto."]));
     expect(validarCasa({ ...llena(), price: "2500000.50" }).errores).toContain("Escribe el precio en pesos, sin centavos.");
     expect(validarCasa({ ...llena(), slug: "Mal Slug" }).errores[0]).toMatch(/slug/);
+  });
+
+  it("con fraccionamiento ya no manda el texto de la zona; sin él lo conserva", () => {
+    expect(validarCasa({ ...llena(), zone: "Zona norte", colony: "Punto Rioja", city: "Colima" }).datos).toMatchObject({ zone: "", colony: "Punto Rioja", city: "Colima" });
+    const vieja = validarCasa({ ...llena(), zone: "Zona norte" }).datos;
+    expect(vieja).toMatchObject({ zone: "Zona norte", colony: "" });
+    expect(vieja).not.toHaveProperty("city");
+  });
+
+  it("terreno: frente y fondo juntos", () => {
+    expect(validarCasa({ ...llena(), lotSize: "12 × 25" }).datos).toMatchObject({ lotSize: "12 × 25" });
+    expect(validarCasa({ ...llena(), lotSize: "12 ×" }).errores).toHaveLength(1);
   });
 
   it("ida y vuelta desde una casa del backend", () => {

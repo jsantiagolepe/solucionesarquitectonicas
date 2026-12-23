@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cld } from "@/lib/cloudinary";
+import { limpiarNumero, mostrarNumero, type ModoNumero } from "@/lib/panel/alta-casa";
 import { mover } from "@/lib/panel/forms";
 import { subirFoto } from "@/lib/panel/foto";
 import { Icon } from "./Icon";
@@ -15,6 +16,39 @@ export function Campo({ label, hint, children }: { label: string; hint?: string;
       {children}
       {hint && <small>{hint}</small>}
     </label>
+  );
+}
+
+/** Solo números. En "pesos" las comas se ponen solas; el valor se guarda sin comas. */
+export function Numero({ value, onChange, modo = "decimal", ...resto }: { value: string; onChange: (v: string) => void; modo?: ModoNumero; placeholder?: string; "aria-label"?: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const cursor = useRef<number | null>(null); // cifras a la izquierda del cursor
+  const texto = mostrarNumero(value, modo);
+  // Al entrar o salir una coma el cursor debe seguir junto a la misma cifra.
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (cursor.current === null || !el || document.activeElement !== el) return;
+    let i = 0;
+    for (let n = cursor.current; i < texto.length && n > 0; i++) if (texto[i] !== ",") n--;
+    el.setSelectionRange(i, i);
+    cursor.current = null;
+  });
+  const [, repintar] = useState(0);
+  return (
+    <input
+      {...resto}
+      ref={input}
+      inputMode={modo === "decimal" ? "decimal" : "numeric"}
+      autoComplete="off"
+      value={texto}
+      onChange={(e) => {
+        const corte = e.target.selectionStart ?? e.target.value.length;
+        const nuevo = limpiarNumero(e.target.value, modo);
+        cursor.current = Math.min(nuevo.length, e.target.value.slice(0, corte).replace(modo === "decimal" ? /[^\d.,]/g : /\D/g, "").length);
+        if (nuevo === value) repintar((n) => n + 1);
+        else onChange(nuevo);
+      }}
+    />
   );
 }
 

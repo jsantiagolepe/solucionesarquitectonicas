@@ -280,6 +280,11 @@ body{background:var(--paper)}
 .fs > header h2{font-size:1.25rem;font-weight:400;letter-spacing:-.02em}
 .fs > header .mono{color:var(--mute)}
 .fr{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.fr-col{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) 110px}
+.auto-c{display:flex;flex-wrap:wrap;gap:.8rem 2rem;padding:.85rem 1rem;background:var(--bone)}
+.auto-c dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute-2)}
+.auto-c dd{margin-top:.25rem;overflow-wrap:anywhere}
+.ff .suf.lote em{border-right:0}.ff .suf.lote em:last-child{border-right:1px solid var(--line)}
 .ff{display:flex;flex-direction:column;gap:.35rem}
 .ff > span{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .ff input,.ff select,.ff textarea{width:100%;border:1px solid var(--line);background:var(--paper);padding:.75rem .85rem;font-size:.95rem;font-weight:300;border-radius:0;transition:border-color .3s,background .3s}
