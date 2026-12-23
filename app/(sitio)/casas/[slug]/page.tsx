@@ -4,7 +4,6 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import SiteEffects from "@/components/site/SiteEffects";
 import Gallery from "@/components/casas/Gallery";
-import MortgageCalc from "@/components/casas/MortgageCalc";
 import { CasaCard } from "@/components/casas/CasaCard";
 import { JsonLd } from "@/components/JsonLd";
 import { ESTADO, casaLoc } from "@/data/casas";
@@ -65,19 +64,14 @@ export default async function CasaPage({ params }: Props) {
             <div className="f-price">
               {c.st === "sold" ? "Vendida" : <>{money(c.price)}{c.old && <> <s style={{ fontSize: "1rem", color: "var(--mute)" }}>{money(c.old)}</s></>} <span className="mono" style={{ fontSize: ".7rem", color: "var(--mute)" }}>MXN</span></>}
             </div>
+            <div className="f-cta">
+              <a href={waLink(`Hola, me interesa ${c.title} (${c.code}). ¿Me pueden dar más información?`)} className="send" target="_blank" rel="noopener">Preguntar por WhatsApp <i>→</i></a>
+            </div>
             <dl className="f-grid">
               {grid.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
             <p className="f-desc">{c.desc}</p>
             <ul className="f-ams">{c.ams.map((a) => <li key={a}>{a}</li>)}</ul>
-            {(c.st === "disp" || c.st === "pre") && <MortgageCalc price={c.price} />}
-            <div className="f-cta">
-              {c.st !== "sold" && (
-                <a href={waLink(`Hola, quiero agendar una visita a ${c.title} (${c.code}).`)} className="send" target="_blank" rel="noopener">Agendar visita <i>→</i></a>
-              )}
-              <a href={waLink(`Hola, me interesa ${c.title} (${c.code}). ¿Me pueden dar más información?`)} className="alt" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
-            </div>
-            <p className="mono" style={{ color: "var(--mute)", marginTop: "1rem", fontSize: ".6rem" }}>Precio y datos de ejemplo para presentación</p>
           </div>
         </article>
         {otras.length > 0 && (

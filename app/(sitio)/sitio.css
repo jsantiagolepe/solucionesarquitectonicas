@@ -462,21 +462,9 @@ footer{position:relative;z-index:2;background:var(--ink);color:var(--paper);padd
 .f-desc{color:#444;line-height:1.7}
 .f-ams{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.2rem 0 1.6rem}
 .f-ams span{padding:.45rem .9rem;border:1px solid var(--line);border-radius:999px;font-size:.85rem}
-.calc{background:var(--ink);color:var(--paper);padding:1.6rem}
-.calc h4{font-weight:300;font-size:1.4rem;letter-spacing:-.03em;margin:.4rem 0 1rem}
-.calc label{display:flex;justify-content:space-between;color:rgba(244,244,244,.55);margin:1rem 0 .5rem}
-.calc label b{color:var(--paper);font-weight:400;font-family:var(--sans);letter-spacing:0;text-transform:none;font-size:.9rem}
-.calc input[type=range]{width:100%;accent-color:#fff}
-.calc .seg{display:flex;gap:.4rem}
-.calc .seg button{flex:1;padding:.6rem;border:1px solid var(--line-w);border-radius:999px;color:var(--paper);font-size:.85rem}
-.calc .seg button.on{background:var(--paper);color:var(--ink)}
-.calc .out{display:flex;justify-content:space-between;align-items:flex-end;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--line-w)}
-.calc .out b{font-size:2.2rem;font-weight:200;letter-spacing:-.04em}
-.calc small.note{display:block;opacity:.45;font-size:.74rem;margin-top:.8rem;line-height:1.5}
 .f-cta{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
-.f-cta .send{margin:0;background:var(--ink);color:var(--paper)}
+.f-cta .send{margin:0;flex:1;justify-content:space-between;background:var(--ink);color:var(--paper)}
 .f-cta .send i{background:var(--paper);color:var(--ink)}
-.f-cta .alt{display:inline-flex;align-items:center;padding:1.1rem 1.5rem;border:1px solid var(--ink);border-radius:999px;font-weight:500}
 @media (max-width:900px){.f-body{grid-template-columns:1fr}.f-info{position:static}.f-grid{grid-template-columns:1fr 1fr}}
 
 
@@ -620,7 +608,6 @@ section.page-body{padding:1rem 0 clamp(5rem,10vw,8rem)}
 .gal .f-main img.on{opacity:1}
 .gal .f-main .nv{z-index:2}
 .gal-count{position:absolute;left:1rem;bottom:1rem;z-index:2;background:rgba(19,19,19,.6);color:#fff;padding:.35rem .6rem;border-radius:999px;backdrop-filter:blur(6px)}
-.calc .lbl{display:flex;color:rgba(244,244,244,.55);margin:1rem 0 .5rem}
 section.related{padding:clamp(3rem,6vw,5rem) 0 clamp(4rem,8vw,6rem)}
 .related .sec-label a{transition:opacity .3s}
 .related .sec-label a:hover{opacity:.6}
