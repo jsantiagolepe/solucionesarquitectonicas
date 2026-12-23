@@ -2,16 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { prepararFoto, subirFoto } from "@/lib/panel/foto";
+import { ahorro, enMB } from "@/lib/panel/peso";
 import { cargarImagen, ponerLogo, razon } from "@/lib/panel/logo-foto";
 import { ANCHO_LOGO, ANCHO_MAX, ANCHO_MIN, dentro, medidaLogo, POSICIONES, puntoDe, type LogosConfig, type LogoSlot, type Posicion, type Punto } from "@/lib/panel/logos";
 import { cld } from "@/lib/cloudinary";
 import { Fotos } from "./campos";
+
+// Copia de trabajo para acomodar el logo: ya a su tamaño final pero casi sin
+// comprimir, para que la foto solo pierda calidad una vez (al subirla).
+const COPIA = { calidad: 0.96, targetBytes: 12 * 1024 * 1024, siempre: true };
 
 type Eleccion = LogoSlot | "sin";
 
 interface Pendiente {
   id: string;
   file: File;
+  pesaba: number; // bytes del archivo original
   vista: string; // object URL
   razon: number; // ancho / alto
   logo?: Eleccion; // sin elegir = el de todas
@@ -25,6 +31,7 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
   const [lista, setLista] = useState<Pendiente[]>([]);
   const [preparando, setPreparando] = useState(0);
   const [avisos, setAvisos] = useState<string[]>([]);
+  const [resumen, setResumen] = useState<{ fotos: number; antes: number; ahora: number } | null>(null);
   const listaRef = useRef(lista);
   listaRef.current = lista;
   const actual = useRef(value);
@@ -33,8 +40,9 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
 
   useEffect(() => () => listaRef.current.forEach((p) => URL.revokeObjectURL(p.vista)), []);
 
-  async function agregar(entradas: { nombre: string; leer: () => Promise<File>; reemplaza?: string }[]) {
+  async function agregar(entradas: { nombre: string; pesaba?: number; leer: () => Promise<File>; reemplaza?: string }[]) {
     setAvisos([]);
+    setResumen(null);
     setPreparando((n) => n + entradas.length);
     for (const e of entradas) {
       let vista = "";
@@ -42,7 +50,7 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
         const file = await e.leer();
         vista = URL.createObjectURL(file);
         const img = await cargarImagen(vista);
-        const nueva: Pendiente = { id: `${++siguiente.current}-${e.nombre}`, file, vista, razon: razon(img), reemplaza: e.reemplaza };
+        const nueva: Pendiente = { id: `${++siguiente.current}-${e.nombre}`, file, pesaba: e.pesaba ?? 0, vista, razon: razon(img), reemplaza: e.reemplaza };
         setLista((l) => [...l, nueva]);
       } catch (error) {
         if (vista) URL.revokeObjectURL(vista);
@@ -61,7 +69,7 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
         const res = await fetch(src).catch(() => null);
         if (!res?.ok) throw new Error("no se pudo abrir la foto.");
         const blob = await res.blob();
-        return prepararFoto(new File([blob], "foto.jpg", { type: blob.type }));
+        return prepararFoto(new File([blob], "foto.jpg", { type: blob.type }), COPIA);
       },
     })));
 
@@ -70,7 +78,8 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
     setLista((l) => l.filter((p) => !ids.includes(p.id)));
   }
 
-  function subida(p: Pendiente, url: string) {
+  function subida(p: Pendiente, url: string, bytes: number) {
+    if (p.pesaba) setResumen((r) => ({ fotos: (r?.fotos ?? 0) + 1, antes: (r?.antes ?? 0) + p.pesaba, ahora: (r?.ahora ?? 0) + bytes }));
     const v = actual.current;
     // Si la original se quitó mientras tanto, la nueva se agrega al final.
     const nuevo = p.reemplaza && v.includes(p.reemplaza) ? v.map((x) => (x === p.reemplaza ? url : x)) : [...v, url];
@@ -85,13 +94,14 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
         value={value}
         onChange={onChange}
         carpeta="casas"
-        alElegir={(files) => agregar(files.map((f) => ({ nombre: f.name, leer: () => prepararFoto(f) })))}
+        alElegir={(files) => agregar(files.map((f) => ({ nombre: f.name, pesaba: f.size, leer: () => prepararFoto(f, COPIA) })))}
         alLogo={(src) => yaSubidas([src])}
       />
       {value.length > 0 && (
         <button type="button" className="chip-btn" style={{ justifySelf: "start" }} disabled={preparando > 0} onClick={() => yaSubidas(value)}>Poner logo a las fotos ya subidas</button>
       )}
-      {preparando > 0 && lista.length === 0 && <small className="note" role="status">Preparando {preparando} {preparando === 1 ? "foto" : "fotos"}…</small>}
+      {preparando > 0 && lista.length === 0 && <small className="note" role="status">Aligerando {preparando} {preparando === 1 ? "foto" : "fotos"}…</small>}
+      {resumen && lista.length === 0 && <div className="okmsg" role="status">{ahorro(resumen)}</div>}
       {avisos.length > 0 && lista.length === 0 && <div className="errs" role="alert">{avisos.map((a) => <span key={a}>{a}</span>)}</div>}
       {lista.length > 0 && (
         <EditorLogo
@@ -113,7 +123,7 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
 function EditorLogo({ lista, preparando, avisos, logos, cambiar, reacomodar, mismoLogo, quitar, subida }: {
   lista: Pendiente[]; preparando: number; avisos: string[]; logos: LogosConfig;
   cambiar: (id: string, c: Partial<Pendiente>) => void; reacomodar: () => void; mismoLogo: () => void;
-  quitar: (ids: string[]) => void; subida: (p: Pendiente, url: string) => void;
+  quitar: (ids: string[]) => void; subida: (p: Pendiente, url: string, bytes: number) => void;
 }) {
   const [logo, setLogo] = useState<Eleccion>(logos.porDefecto);
   const [posicion, setPosicion] = useState<Posicion>("abajoDerecha");
@@ -158,8 +168,8 @@ function EditorLogo({ lista, preparando, avisos, logos, cambiar, reacomodar, mis
       // Una ya subida y "sin logo" se queda como estaba.
       if (p.reemplaza && !l) { quitar([p.id]); continue; }
       try {
-        const file = l ? await ponerLogo(p.file, l.url, colocar(p, l.slot).punto, ancho) : p.file;
-        subida(p, await subirFoto(file, "casas"));
+        const file = l ? await ponerLogo(p.file, l.url, colocar(p, l.slot).punto, ancho) : await prepararFoto(p.file, { siempre: true });
+        subida(p, await subirFoto(file, "casas"), file.size);
       } catch (e) {
         cambiar(p.id, { error: (e as Error).message || "No se pudo subir." });
       }
@@ -208,11 +218,12 @@ function EditorLogo({ lista, preparando, avisos, logos, cambiar, reacomodar, mis
                 </select>
                 <button type="button" className="chip-btn" disabled={ocupado} onClick={() => quitar([p.id])}>{p.reemplaza ? "Dejar igual" : "Quitar"}</button>
               </figcaption>
+              {p.pesaba > 0 && <small className="note">El original pesa {enMB(p.pesaba)}. Se sube ligera, máximo 1.5 MB.</small>}
               {p.error && <small style={{ color: "var(--bad)" }} role="alert">{p.error}</small>}
             </figure>
           );
         })}
-        {preparando > 0 && <div className="note" role="status">Preparando {preparando} más…</div>}
+        {preparando > 0 && <div className="note" role="status">Aligerando {preparando} más…</div>}
       </div>
       <footer>
         <span className="note" role="status">{avance ? `Subiendo ${avance.va} de ${avance.de}…` : "Al terminar, guarda la casa para publicar los cambios."}</span>

@@ -1,11 +1,11 @@
-/* En el navegador: deja la foto lista para subir (igual que el panel de Inmo
-   Js). Vercel rechaza cuerpos de más de 4.5 MB, así que una foto pesada o en
-   un formato que no se lee (HEIC) se vuelve a dibujar como JPEG con el lado
-   largo a 2400 px como máximo, bajando la calidad hasta que quepa. */
+/* En el navegador: aligera la foto ANTES de subirla. El fotógrafo entrega
+   archivos de 10 a 20 MB; la página nunca muestra más de unos 2000 px, así que
+   se suben a 2560 px en JPEG de calidad 85: normalmente entre 0.5 y 1.5 MB, sin
+   diferencia a la vista (medido el 23 dic 2026). El original no se toca. */
 
-const TARGET_BYTES = 3.5 * 1024 * 1024;
-const MAX_SIDE = 2400;
-const QUALITIES = [0.9, 0.82, 0.74, 0.66, 0.58];
+import { FOTO_WEB, yaEsLigera } from "./peso";
+
+const QUALITIES = [0.85, 0.8, 0.74, 0.66, 0.58];
 const READABLE = ["image/jpeg", "image/png", "image/webp"];
 
 export class PhotoError extends Error {}
@@ -31,14 +31,14 @@ async function decode(file: File) {
 /** Opciones: las fotos de obra (bitácora) se redibujan SIEMPRE (2000 px,
     ~1.5 MB): suben rápido con datos del celular y salen sin EXIF (sin la
     ubicación del teléfono); la hora de toma se lee antes, en lib/obra. */
-export interface OpcionesFoto { maxSide?: number; targetBytes?: number; siempre?: boolean }
+export interface OpcionesFoto { maxSide?: number; targetBytes?: number; siempre?: boolean; calidad?: number }
 
 export async function prepararFoto(file: File, op: OpcionesFoto = {}): Promise<File> {
-  const target = op.targetBytes ?? TARGET_BYTES;
-  const maxSide = op.maxSide ?? MAX_SIDE;
-  if (!op.siempre && file.size <= target && READABLE.includes(file.type)) return file;
+  const target = op.targetBytes ?? FOTO_WEB.bytes;
+  const maxSide = op.maxSide ?? FOTO_WEB.lado;
   const photo = await decode(file);
   try {
+    if (!op.siempre && READABLE.includes(file.type) && yaEsLigera(file.size, photo.width, photo.height, target, maxSide)) return file;
     const scale = Math.min(1, maxSide / Math.max(photo.width, photo.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(photo.width * scale));
@@ -49,7 +49,7 @@ export async function prepararFoto(file: File, op: OpcionesFoto = {}): Promise<F
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(photo.source, 0, 0, canvas.width, canvas.height);
-    for (const q of QUALITIES) {
+    for (const q of op.calidad ? [op.calidad, ...QUALITIES] : QUALITIES) {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
       if (blob && blob.size <= target) return new File([blob], `${file.name.replace(/\.[^./\\]+$/, "")}.jpg`, { type: "image/jpeg" });
     }
@@ -61,7 +61,8 @@ export async function prepararFoto(file: File, op: OpcionesFoto = {}): Promise<F
 
 /** Prepara y sube una foto; regresa la URL de Cloudinary. */
 export async function subirFoto(file: File, carpeta: "casas" | "obras" | "modelos" | "proyectos" | "logos"): Promise<string> {
-  const lista = await prepararFoto(file);
+  // Los logos ya vienen listos (PNG): como JPEG perderían la transparencia.
+  const lista = carpeta === "logos" ? file : await prepararFoto(file);
   const form = new FormData();
   form.append("folder", carpeta);
   form.append("image", lista);

@@ -4,10 +4,11 @@
 
 import { dentro, medidaLogo, type Punto } from "./logos";
 import { PhotoError } from "./foto";
+import { FOTO_WEB } from "./peso";
 
-const TARGET_BYTES = 3.5 * 1024 * 1024; // Vercel no acepta más de 4.5 MB
-const MAX_SIDE = 2400;
-const CALIDADES = [0.92, 0.85, 0.78, 0.7, 0.6];
+const LOGO_BYTES = 3.5 * 1024 * 1024; // Vercel no acepta más de 4.5 MB
+const LOGO_LADO = 2400;
+const CALIDADES = [0.85, 0.8, 0.74, 0.66, 0.58];
 
 export async function cargarImagen(url: string): Promise<HTMLImageElement> {
   const img = new Image();
@@ -54,7 +55,7 @@ export async function ponerLogo(file: File, logoUrl: string, punto: Punto, ancho
   const url = URL.createObjectURL(file);
   try {
     const [foto, logo] = await Promise.all([cargarImagen(url), cargarImagen(logoUrl)]);
-    const escala = Math.min(1, MAX_SIDE / Math.max(foto.naturalWidth, foto.naturalHeight));
+    const escala = Math.min(1, FOTO_WEB.lado / Math.max(foto.naturalWidth, foto.naturalHeight));
     const { canvas, ctx } = lienzo(foto.naturalWidth * escala, foto.naturalHeight * escala);
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -67,7 +68,7 @@ export async function ponerLogo(file: File, logoUrl: string, punto: Punto, ancho
 
     for (const q of CALIDADES) {
       const blob = await aBlob(canvas, "image/jpeg", q);
-      if (blob && blob.size <= TARGET_BYTES) return new File([blob], `${sinExtension(file.name)}.jpg`, { type: "image/jpeg" });
+      if (blob && blob.size <= FOTO_WEB.bytes) return new File([blob], `${sinExtension(file.name)}.jpg`, { type: "image/jpeg" });
     }
     throw new PhotoError("La foto pesa demasiado y no se pudo aligerar.");
   } finally {
@@ -86,13 +87,13 @@ export async function prepararLogo(file: File): Promise<File> {
     const svg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
     const w0 = img.naturalWidth || 1000, h0 = img.naturalHeight || 1000;
     // Un SVG se puede agrandar sin perder calidad; una foto no.
-    let escala = MAX_SIDE / Math.max(w0, h0);
+    let escala = LOGO_LADO / Math.max(w0, h0);
     if (!svg) escala = Math.min(1, escala);
     for (let i = 0; i < 4; i++, escala /= 1.5) {
       const { canvas, ctx } = lienzo(w0 * escala, h0 * escala);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const blob = await aBlob(canvas, "image/png");
-      if (blob && blob.size <= TARGET_BYTES) return new File([blob], `${sinExtension(file.name)}.png`, { type: "image/png" });
+      if (blob && blob.size <= LOGO_BYTES) return new File([blob], `${sinExtension(file.name)}.png`, { type: "image/png" });
     }
     throw new PhotoError("El logo pesa demasiado.");
   } finally {

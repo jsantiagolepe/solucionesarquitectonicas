@@ -174,7 +174,7 @@ export function Fotos({ value, onChange, carpeta, label = "Fotos", alElegir, alL
         >
           <Icon name="subir" />
           Agregar fotos
-          <small style={{ opacity: 0.7 }}>o arrástralas aquí</small>
+          <small style={{ opacity: 0.7 }}>o arrástralas aquí · se aligeran solas</small>
         </button>
       </div>
       <input ref={input} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { if (e.target.files) subir(e.target.files); e.target.value = ""; }} />
