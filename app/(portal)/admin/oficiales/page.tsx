@@ -3,7 +3,7 @@ import { ErrorBand } from "@/components/panel/ui";
 import { panelLista, requireAdmin } from "@/lib/panel/session";
 import type { Avance, Obra, Oficial, UsuarioPanel } from "@/lib/panel/tipos";
 
-export const metadata = { title: "Oficiales" };
+export const metadata = { title: "Residente de obra" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ v?: string }> }) {
   const [oficiales, obras, avances, sp] = await Promise.all([

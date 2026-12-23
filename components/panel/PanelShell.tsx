@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/Logo";
 import { NAV, navActivo } from "@/lib/panel/nav";
 import type { PanelUser } from "@/lib/panel/tipos";
@@ -12,20 +12,12 @@ import { Icon } from "./Icon";
 type Conteos = Partial<Record<"obras" | "modelos" | "casas" | "clientes" | "oficiales", number>>;
 
 /** Marco del panel: menú lateral (agrupado), barra superior y contenido. */
-export default function PanelShell({ user, conteos, avisos, children }: { user: PanelUser; conteos: Conteos; avisos: number; children: React.ReactNode }) {
+export default function PanelShell({ user, conteos, children }: { user: PanelUser; conteos: Conteos; children: React.ReactNode }) {
   const pathname = usePathname();
   const activo = navActivo(pathname);
   const [abierto, setAbierto] = useState(false);
-  const [quick, setQuick] = useState(false);
-  const quickRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setAbierto(false), [pathname]);
-  useEffect(() => {
-    if (!quick) return;
-    const cerrar = (e: MouseEvent) => { if (!quickRef.current?.contains(e.target as Node)) setQuick(false); };
-    addEventListener("mousedown", cerrar);
-    return () => removeEventListener("mousedown", cerrar);
-  }, [quick]);
 
   return (
     <div className={`panel${abierto ? " nav-open" : ""}`}>
@@ -72,23 +64,6 @@ export default function PanelShell({ user, conteos, avisos, children }: { user: 
             <Icon name="buscar" />
             <input name="q" placeholder="Buscar casa, obra, modelo, cliente…" aria-label="Buscar en el panel" />
           </form>
-          <span className="sp" />
-          <div className="quick" ref={quickRef}>
-            <button className="ib" onClick={() => setQuick((v) => !v)} aria-label="Agregar" aria-expanded={quick}><Icon name="mas" /></button>
-            {quick && (
-              <div className="menu-q" role="menu">
-                <Link href="/admin?nueva=1" role="menuitem" onClick={() => setQuick(false)}><Icon name="tablero" />Nueva tarea</Link>
-                <Link href="/admin/casas/nueva" role="menuitem" onClick={() => setQuick(false)}><Icon name="nueva" />Nueva casa en venta</Link>
-                <Link href="/admin/obras?nueva=1" role="menuitem" onClick={() => setQuick(false)}><Icon name="obras" />Nueva obra</Link>
-                <Link href="/admin/modelos?nuevo=1" role="menuitem" onClick={() => setQuick(false)}><Icon name="modelos" />Nuevo modelo</Link>
-                <Link href="/admin/portafolio?nuevo=1" role="menuitem" onClick={() => setQuick(false)}><Icon name="web" />Nuevo proyecto en la página</Link>
-              </div>
-            )}
-          </div>
-          <Link className="ib" href="/admin/resumen#avisos" aria-label={`Avisos: ${avisos}`}>
-            <Icon name="campana" />
-            {avisos > 0 && <b>{avisos > 9 ? "9+" : avisos}</b>}
-          </Link>
         </div>
         {children}
       </main>

@@ -351,7 +351,7 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
               <aside className="reply">
                 <span className="mono">Tu equipo</span>
                 <div className="team">
-                  {o.oficiales.map((n) => <div key={n}><span>{n}<small>Oficial de obra · fotos semanales</small></span></div>)}
+                  {o.oficiales.map((n) => <div key={n}><span>{n}<small>Residente de obra · fotos semanales</small></span></div>)}
                   {o.resident && <div><span>{o.resident}<small>Residente de obra</small></span></div>}
                   {c.seller && <div><span>{c.seller}<small>Asesor · pagos y documentos</small></span></div>}
                   <div><span>Soluciones en arquitectura e inmobiliaria<small>Arquitecto responsable</small></span></div>

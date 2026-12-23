@@ -143,7 +143,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
     }
   }
 
-  const abiertas = ([["admin", "/admin", "Panel del estudio"], ["oficial", "/oficial", "Mis obras (oficial)"], ["cliente", "/cliente", "Mi obra"]] as const).filter(([k]) => sesiones[k]);
+  const abiertas = ([["admin", "/admin", "Panel del estudio"], ["oficial", "/oficial", "Mis obras (residente)"], ["cliente", "/cliente", "Mi obra"]] as const).filter(([k]) => sesiones[k]);
 
   return (
     <>
@@ -179,7 +179,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
           <div className="box">
             <Logo className="mark" draw />
             <h2>Bienve<span className="serif">nido.</span></h2>
-            <p>Entra con tu cuenta de Google{appleClientId ? " o de Apple" : ""}. Según el acceso que te dio el estudio, entrarás a tu obra, a tus obras como oficial o al panel.</p>
+            <p>Entra con tu cuenta de Google{appleClientId ? " o de Apple" : ""}. Según el acceso que te dio el estudio, entrarás a tu obra, a tus obras como residente o al panel.</p>
 
             <div className="g-wrap">
               {abiertas.map(([k, href, label]) => <div key={k} className="g-ok"><span>Ya tienes una sesión abierta.</span><a href={href}>{label} →</a></div>)}
@@ -196,7 +196,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
               {pendiente && (
                 <div className="g-pend" role="status">
                   <b>Tu cuenta quedó registrada.</b>
-                  <span>{pendiente} todavía no tiene acceso. Pide al estudio que te lo dé (como cliente, oficial o administrador); en cuanto lo haga, vuelve aquí y entra igual que hoy.</span>
+                  <span>{pendiente} todavía no tiene acceso. Pide al estudio que te lo dé (como cliente, residente o administrador); en cuanto lo haga, vuelve aquí y entra igual que hoy.</span>
                   <a className="btn ghost sm" href={waLink(`Hola, ya me registré en el portal de Soluciones en arquitectura e inmobiliaria con ${pendiente}. ¿Me das acceso?`)} target="_blank" rel="noopener">Pedir acceso por WhatsApp <i>↗</i></a>
                 </div>
               )}

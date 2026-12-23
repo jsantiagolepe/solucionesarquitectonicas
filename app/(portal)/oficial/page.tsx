@@ -14,7 +14,7 @@ export default async function Page() {
     <>
       <OficialTop nombre={oficial.name} />
       <main className="of-wrap">
-        <p className="mono of-kick">Portal de oficiales</p>
+        <p className="mono of-kick">Portal de residentes</p>
         <h1>Hola, {oficial.name.replace(/^Arq\.?\s*/i, "").split(" ")[0]}. <span className="serif">¿Qué obra visitas hoy?</span></h1>
         <p className="of-lead">
           Elige la obra, toma las fotos y súbelas ahí mismo. Queda registrada la hora en que tomas y subes cada foto, y el cliente las ve al momento.

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import PanelShell from "@/components/panel/PanelShell";
-import { alertas } from "@/lib/panel/metricas";
 import { panelLista, requireAdmin } from "@/lib/panel/session";
 import type { Casa, Cliente, Modelo, Obra, Oficial } from "@/lib/panel/tipos";
 import "./panel.css";
@@ -21,12 +20,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     panelLista<Cliente>("/clientes"),
     panelLista<Oficial>("/oficiales"),
   ]);
-  const avisos = alertas(obras.datos, casas.datos, modelos.datos).length;
   return (
     <PanelShell
       user={user}
       conteos={{ obras: obras.datos.length, modelos: modelos.datos.length, casas: casas.datos.length, clientes: clientes.datos.length, oficiales: oficiales.datos.length }}
-      avisos={avisos}
     >
       {children}
     </PanelShell>

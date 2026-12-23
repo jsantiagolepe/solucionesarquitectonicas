@@ -361,7 +361,7 @@ export function validarOficial(f: OficialForm): Validacion<Record<string, unknow
   const errores: string[] = [];
   const name = texto(f.name);
   const email = texto(f.email).toLowerCase();
-  if (name.length < 2 || /^arq\.?$/i.test(name)) errores.push("Escribe el nombre del oficial.");
+  if (name.length < 2 || /^arq\.?$/i.test(name)) errores.push("Escribe el nombre del residente.");
   if (email && !CORREO_OK.test(email)) errores.push("El correo no es válido.");
   const obraIds = [...new Set(f.obraIds.filter((id) => /^[a-f0-9]{24}$/i.test(id)))];
   if (errores.length) return { errores };

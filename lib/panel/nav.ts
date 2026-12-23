@@ -3,7 +3,7 @@
    configuración. `demo` = todavía con datos de ejemplo; `pronto` = pendiente. */
 
 export type IconName =
-  | "tablero" | "resumen" | "obras" | "modelos" | "clientes" | "cuadrillas" | "proveedores" | "materiales"
+  | "tablero" | "obras" | "modelos" | "clientes" | "cuadrillas" | "proveedores" | "materiales"
   | "oficiales" | "inventario" | "nueva" | "ajustes" | "colonias" | "documentos" | "stats"
   | "web" | "usuarios";
 
@@ -27,7 +27,6 @@ export const NAV: NavGroup[] = [
     label: "Estudio",
     items: [
       { href: "/admin", label: "Tablero", icon: "tablero" },
-      { href: "/admin/resumen", label: "Resumen", icon: "resumen" },
       { href: "/admin/obras", label: "Obras", icon: "obras", count: "obras" },
       { href: "/admin/modelos", label: "Modelos", icon: "modelos", count: "modelos" },
       { href: "/admin/clientes", label: "Clientes", icon: "clientes", count: "clientes" },
@@ -36,7 +35,7 @@ export const NAV: NavGroup[] = [
   {
     label: "Operación",
     items: [
-      { href: "/admin/oficiales", label: "Oficiales", icon: "oficiales", count: "oficiales" },
+      { href: "/admin/oficiales", label: "Residente de obra", icon: "oficiales", count: "oficiales" },
       { href: "/admin/cuadrillas", label: "Cuadrillas", icon: "cuadrillas", demo: true },
       { href: "/admin/proveedores", label: "Proveedores", icon: "proveedores", demo: true },
       { href: "/admin/materiales", label: "Materiales", icon: "materiales", demo: true },

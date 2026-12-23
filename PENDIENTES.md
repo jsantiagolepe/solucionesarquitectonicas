@@ -85,6 +85,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Recuperar contraseña sin el estudio (hoy se la cambia el admin y se la manda por WhatsApp)
 
 **Parte 4 · Oficiales de obra y bitácora de fotos (hecho, 19 dic 2026)**
+- [x] (Desde el 23 dic 2026 en pantalla se llama **Residente de obra**; en el código, las rutas y el backend sigue siendo "oficial")
 - [x] Panel → Operación → **Oficiales** (arriba de Cuadrillas): alta, edición, baja, obras asignadas, acceso al portal (usuario y contraseña) y su actividad
 - [x] **Bitácora de fotos** en el mismo apartado: cada subida con la hora en que se tomó (EXIF de la foto o la fecha del archivo) y la hora en que se subió (la pone el servidor); avisa si una foto se subió días después o sin fecha; ocultar al cliente, quitar fotos, eliminar
 - [x] El **admin también puede subir fotos** (a nombre del estudio) cuando el oficial no pudo
@@ -107,7 +108,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Que un abogado revise el aviso de privacidad y los términos
 
 **Tablero del equipo (22 dic 2026)**
-- [x] `/admin` es un tablero de tareas en 3 columnas (Por hacer, En proceso, Hecho) para 3 puestos: Desarrollo, Arquitectura y Ventas (Residente de obra está oculto por ahora; se vuelve a mostrar agregándolo en `PUESTOS`, `lib/panel/tipos.ts`). Alta rápida, arrastrar o usar el botón (celular), fecha y hora, nota, filtro por persona. Los números de antes están en `/admin/resumen`
+- [x] `/admin` es un tablero de tareas en 3 columnas (Por hacer, En proceso, Hecho) para 3 puestos: Desarrollo, Arquitectura y Ventas (Residente de obra está oculto por ahora; se vuelve a mostrar agregándolo en `PUESTOS`, `lib/panel/tipos.ts`). Alta rápida, arrastrar o usar el botón (celular), fecha y hora, nota, filtro por persona. Los números de antes están en `/admin/resumen` (ya no sale en el menú; se quitó el 23 dic 2026 junto con el botón + y la campana)
 - [x] En pantalla se lee el nombre de cada quien (Julio Santiago, Arturo Palacios, Saul Navarro) y su puesto en chico; los nombres están en `PUESTOS`, `lib/panel/tipos.ts`
 - [x] Las tareas se dejan al **puesto**: se le puede apuntar algo a Ventas aunque esa persona todavía no entre. El superadministrador elige quién ocupa cada puesto en el botón **Equipo**
 - [x] Google Calendar: cada quien conecta el suyo una vez y sus tareas con fecha se ponen, se mueven y se quitan solas, en un calendario aparte ("Tareas · Soluciones en arquitectura"). La app no puede ver sus otros calendarios. Mientras no esté configurado, cada tarea con fecha trae el botón "Agregar a mi Google Calendar"

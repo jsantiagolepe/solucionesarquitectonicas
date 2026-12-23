@@ -15,12 +15,12 @@ import { Campo } from "./campos";
 import { useAccion } from "./useAccion";
 
 type Filtro = "pendiente" | "todos" | "admin" | "oficial" | "cliente";
-const FILTROS: [Filtro, string][] = [["pendiente", "Pendientes"], ["todos", "Todos"], ["admin", "Administradores"], ["oficial", "Oficiales"], ["cliente", "Clientes"]];
+const FILTROS: [Filtro, string][] = [["pendiente", "Pendientes"], ["todos", "Todos"], ["admin", "Administradores"], ["oficial", "Residentes"], ["cliente", "Clientes"]];
 
 function Es({ u }: { u: UsuarioPanel }) {
   if (u.estado === "superadmin") return <span className="pill super">Superadministrador</span>;
   if (u.estado === "admin") return <span className="pill ink">Administrador</span>;
-  if (u.estado === "oficial") return <span className="pill ok">Oficial · {u.oficial?.name}</span>;
+  if (u.estado === "oficial") return <span className="pill ok">Residente · {u.oficial?.name}</span>;
   if (u.estado === "cliente") return <span className="pill ok">Cliente · {u.cliente?.contract}</span>;
   return <span className="pill warn">Pendiente</span>;
 }
@@ -48,7 +48,7 @@ export default function UsuariosBoard({ usuarios, yo, oficiales, clientes, obras
         <div>
           <span className="mono" style={{ color: "var(--mute)" }}>Configuración</span>
           <h1>Usua<span className="serif">rios.</span></h1>
-          <p>Todas las cuentas que han entrado con Google o Apple. Tú decides qué es cada una: administrador, oficial de obra o cliente.</p>
+          <p>Todas las cuentas que han entrado con Google o Apple. Tú decides qué es cada una: administrador, residente de obra o cliente.</p>
         </div>
       </div>
       <p className="note" style={{ marginBottom: "1.2rem" }}>
@@ -98,7 +98,7 @@ function Asignar({ u, oficiales, clientes, obras, onClose }: { u: UsuarioPanel; 
 
   const TIPOS: [EstadoCuenta | "ninguno", string, string][] = [
     ["admin", "Administrador", "Entra al panel completo"],
-    ["oficial", "Oficial de obra", "Sube fotos de sus obras"],
+    ["oficial", "Residente de obra", "Sube fotos de sus obras"],
     ["cliente", "Cliente", "Ve el avance de su obra"],
     ["ninguno", "Sin acceso", "Queda registrada"],
   ];
@@ -138,12 +138,12 @@ function Asignar({ u, oficiales, clientes, obras, onClose }: { u: UsuarioPanel; 
             <header><h2>Administrador</h2></header>
             {u.estado === "admin" ? (
               <>
-                <p className="note">Entra al panel con Google. Si también tiene ficha de oficial o cliente, con Google siempre entra al panel.</p>
+                <p className="note">Entra al panel con Google. Si también tiene ficha de residente o cliente, con Google siempre entra al panel.</p>
                 <div className="chips"><button className="chip-btn bad" disabled={pendiente} onClick={() => confirm(`¿Quitarle el panel a ${u.email}?`) && correr(() => actualizarUsuario(u.id, { role: "user" }))}>Quitar administrador</button></div>
               </>
             ) : (
               <>
-                <p className="note">Tendrá el panel completo (obras, clientes, casas, oficiales). Solo tú das o quitas accesos.</p>
+                <p className="note">Tendrá el panel completo (obras, clientes, casas, residentes). Solo tú das o quitas accesos.</p>
                 <button className="btn sm" disabled={pendiente} onClick={() => correr(() => actualizarUsuario(u.id, { role: "admin" }))}>Hacer administrador <i>→</i></button>
               </>
             )}
@@ -159,19 +159,19 @@ function Asignar({ u, oficiales, clientes, obras, onClose }: { u: UsuarioPanel; 
 
         {tipo === "oficial" && (
           <section className="fs">
-            <header><h2>Oficial de obra</h2></header>
+            <header><h2>Residente de obra</h2></header>
             {u.oficial ? (
               <>
-                <p className="note">Entra con Google a sus obras como <b>{u.oficial.name}</b>. Sus obras, datos y contraseña de respaldo se editan en Operación → Oficiales.</p>
+                <p className="note">Entra con Google a sus obras como <b>{u.oficial.name}</b>. Sus obras, datos y contraseña de respaldo se editan en Operación → Residente de obra.</p>
                 <div className="chips">
-                  <a className="chip-btn" href="/admin/oficiales">Ir a Oficiales</a>
+                  <a className="chip-btn" href="/admin/oficiales">Ir a Residente de obra</a>
                   <button className="chip-btn bad" disabled={pendiente} onClick={() => correr(() => desligarGoogle("oficial", u.oficial!.id))}>Desligar cuenta</button>
                 </div>
               </>
             ) : (
               <>
                 <div className="us-op">
-                  <label><input type="radio" checked={modo === "nuevo"} onChange={() => setModo("nuevo")} />Crear oficial nuevo</label>
+                  <label><input type="radio" checked={modo === "nuevo"} onChange={() => setModo("nuevo")} />Crear residente nuevo</label>
                   <label><input type="radio" checked={modo === "existente"} onChange={() => setModo("existente")} disabled={!ofLibres.length} />Ligar a uno que ya existe ({ofLibres.length})</label>
                 </div>
                 {modo === "nuevo" ? (
@@ -184,9 +184,9 @@ function Asignar({ u, oficiales, clientes, obras, onClose }: { u: UsuarioPanel; 
                     </div>
                   </>
                 ) : (
-                  <Campo label="Oficial"><select value={existente} onChange={(e) => setExistente(e.target.value)}><option value="">Elige…</option>{ofLibres.map((o) => <option key={o._id} value={o._id}>{o.name}</option>)}</select></Campo>
+                  <Campo label="Residente"><select value={existente} onChange={(e) => setExistente(e.target.value)}><option value="">Elige…</option>{ofLibres.map((o) => <option key={o._id} value={o._id}>{o.name}</option>)}</select></Campo>
                 )}
-                <button className="btn sm" disabled={pendiente || (modo === "existente" ? !existente : nombre.trim().length < 3)} onClick={asignarOficial}>{modo === "nuevo" ? "Crear oficial y dar acceso" : "Ligar y dar acceso"} <i>→</i></button>
+                <button className="btn sm" disabled={pendiente || (modo === "existente" ? !existente : nombre.trim().length < 3)} onClick={asignarOficial}>{modo === "nuevo" ? "Crear residente y dar acceso" : "Ligar y dar acceso"} <i>→</i></button>
               </>
             )}
           </section>

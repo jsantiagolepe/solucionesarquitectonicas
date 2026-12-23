@@ -7,7 +7,7 @@ import {
 import {
   clienteAForm, clienteVacio, mensajeAcceso, validarCliente, type ClienteForm,
 } from "@/lib/panel/forms";
-import { corto, iniciales, money, suma } from "@/lib/panel/metricas";
+import { iniciales, money } from "@/lib/panel/metricas";
 import { CLIENTE_ESTADOS, type Cliente, type Obra, type UsuarioPanel } from "@/lib/panel/tipos";
 import { sumaPagado } from "@/lib/panel/portal-forms";
 import { DocumentosEditor, PagosEditor } from "./PortalEditors";
@@ -15,7 +15,7 @@ import AccesoPortal, { EstadoPortal } from "./AccesoPortal";
 import CuentaGoogle from "./CuentaGoogle";
 import Drawer from "./Drawer";
 import { Campo, Errores, Radios } from "./campos";
-import { Kpi, Vacio } from "./ui";
+import { Vacio } from "./ui";
 import { useAccion } from "./useAccion";
 
 type Filtro = "Todos" | "En obra" | "Atrasado" | "Entregado" | "Con acceso";
@@ -34,17 +34,11 @@ const Portal = ({ c }: { c: Cliente }) => <EstadoPortal username={c.username} us
 /** Clientes de obra: alta, edición, baja y acceso al portal (/cliente). */
 export default function ClientesBoard({ clientes, obras, usuarios = [], superadmin = false }: { clientes: Cliente[]; obras: Obra[]; usuarios?: UsuarioPanel[]; superadmin?: boolean }) {
   const [filtro, setFiltro] = useState<Filtro>("Todos");
-  const [q, setQ] = useState("");
   const [editando, setEditando] = useState<string | "nuevo" | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const abrir = (id: string | "nuevo" | null) => { setAviso(null); setEditando(id); };
   const obraDe = useMemo(() => new Map(obras.map((o) => [o._id, o])), [obras]);
-  const activos = clientes.filter((c) => c.status !== "Entregado");
-  const lista = clientes.filter((c) => {
-    const pasa = filtro === "Todos" || (filtro === "Con acceso" ? (!!c.username || !!c.userId) && c.accessEnabled : c.status === filtro);
-    const texto = `${c.name} ${c.contract} ${c.email} ${c.phone} ${c.modelo} ${c.seller} ${obraDe.get(c.obraId ?? "")?.title ?? ""}`.toLowerCase();
-    return pasa && texto.includes(q.trim().toLowerCase());
-  });
+  const lista = clientes.filter((c) => filtro === "Todos" || (filtro === "Con acceso" ? (!!c.username || !!c.userId) && c.accessEnabled : c.status === filtro));
   const actual = editando && editando !== "nuevo" ? clientes.find((c) => c._id === editando) ?? null : null;
 
   return (
@@ -52,23 +46,13 @@ export default function ClientesBoard({ clientes, obras, usuarios = [], superadm
       <div className="vh">
         <div>
           <span className="mono" style={{ color: "var(--mute)" }}>Estudio</span>
-          <h1>Clientes <span className="serif">de obra.</span></h1>
+          <h1>Clientes</h1>
           <p>Contratos de construcción: etapa, saldo, vendedor y acceso al portal para que vean su obra.</p>
         </div>
         <div className="acts">
           <div className="seg">{FILTROS.map((f) => <button key={f} className={filtro === f ? "on" : ""} onClick={() => setFiltro(f)}>{f}</button>)}</div>
           <button className="btn sm" onClick={() => abrir("nuevo")}>Nuevo cliente <i>+</i></button>
         </div>
-      </div>
-      <div className="grid kpis">
-        <Kpi dark label="Clientes activos" value={activos.length} sub={`${clientes.length - activos.length} entregados`} />
-        <Kpi label="Por cobrar" value={corto(suma(activos, (c) => c.balance))} sub={`De ${corto(suma(activos, (c) => c.contractAmount))} contratados`} />
-        <Kpi label="Con acceso al portal" value={clientes.filter((c) => (c.username || c.userId) && c.accessEnabled).length} sub="Ven su obra en línea" />
-        <Kpi label="Atrasados" value={clientes.filter((c) => c.status === "Atrasado").length} sub="Requieren seguimiento" />
-      </div>
-      <div className="search" style={{ maxWidth: 420, marginBottom: "1rem" }}>
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, contrato, obra o vendedor" aria-label="Buscar clientes" />
       </div>
       {clientes.length === 0 ? (
         <Vacio title="Todavía no hay clientes" text="Registra el primer contrato y dale acceso al portal para que vea el avance de su obra.">

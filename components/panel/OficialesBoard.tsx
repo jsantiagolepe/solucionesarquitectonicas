@@ -6,7 +6,7 @@ import {
   guardarOficial, quitarAccesoOficial, quitarFotoAvance,
 } from "@/app/(portal)/admin/actions";
 import SubirAvance from "@/components/obra/SubirAvance";
-import { PARTIDA_GENERAL, brecha, fechaHora, fotosRecientes, partidaDe, partidasDeObra, relativo } from "@/lib/obra/bitacora";
+import { PARTIDA_GENERAL, brecha, fechaHora, partidaDe, partidasDeObra, relativo } from "@/lib/obra/bitacora";
 import { mensajeAccesoOficial, oficialAForm, oficialVacio, validarOficial, type OficialForm } from "@/lib/panel/forms";
 import { iniciales } from "@/lib/panel/metricas";
 import type { Avance, Obra, Oficial, UsuarioPanel } from "@/lib/panel/tipos";
@@ -14,13 +14,13 @@ import AccesoPortal, { EstadoPortal } from "./AccesoPortal";
 import CuentaGoogle from "./CuentaGoogle";
 import Drawer from "./Drawer";
 import { Campo, Errores, Toggle } from "./campos";
-import { Kpi, Vacio } from "./ui";
+import { Vacio } from "./ui";
 import { useAccion } from "./useAccion";
 
 type Vista = "oficiales" | "bitacora";
 const DIA = 864e5;
 
-/** Operación > Oficiales: quién sube las fotos de cada obra y la bitácora completa. */
+/** Operación > Residente de obra (en el código y el backend, "oficial"): quién sube las fotos de cada obra y la bitácora completa. */
 export default function OficialesBoard({ oficiales, obras, avances, vistaInicial = "oficiales", usuarios = [], superadmin = false }: { oficiales: Oficial[]; obras: Obra[]; avances: Avance[]; vistaInicial?: Vista; usuarios?: UsuarioPanel[]; superadmin?: boolean }) {
   const [vista, setVista] = useState<Vista>(vistaInicial);
   const [editando, setEditando] = useState<string | "nuevo" | null>(null);
@@ -33,7 +33,6 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
   const obraDe = useMemo(() => new Map(obras.map((o) => [o._id, o])), [obras]);
   const activas = obras.filter((o) => o.stage !== "Entregada");
   const conFotosSemana = new Set(avances.filter((a) => a.fotos.some((f) => ahora - new Date(f.subidaEn).getTime() < 7 * DIA)).map((a) => a.obraId));
-  const asignadas = new Set(oficiales.filter((o) => o.active).flatMap((o) => o.obraIds));
   const sinFotos = activas.filter((o) => !conFotosSemana.has(o._id));
   const oficialDeObra = (id: string) => oficiales.filter((o) => o.active && o.obraIds.includes(id)).map((o) => o.name);
   const actual = editando && editando !== "nuevo" ? oficiales.find((o) => o._id === editando) ?? null : null;
@@ -46,38 +45,32 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
       <div className="vh">
         <div>
           <span className="mono" style={{ color: "var(--mute)" }}>Operación</span>
-          <h1>Oficiales <span className="serif">de obra.</span></h1>
+          <h1>Residente <span className="serif">de obra.</span></h1>
           <p>Arquitectos que visitan cada obra, toman las fotos de avance y las suben desde su celular. El cliente las ve al momento en su portal.</p>
         </div>
         <div className="acts">
           <div className="seg">
-            <button className={vista === "oficiales" ? "on" : ""} onClick={() => setVista("oficiales")}>Oficiales</button>
+            <button className={vista === "oficiales" ? "on" : ""} onClick={() => setVista("oficiales")}>Residentes</button>
             <button className={vista === "bitacora" ? "on" : ""} onClick={() => setVista("bitacora")}>Bitácora de fotos</button>
           </div>
           {vista === "oficiales"
-            ? <button className="btn sm" onClick={() => setEditando("nuevo")}>Nuevo oficial <i>+</i></button>
+            ? <button className="btn sm" onClick={() => setEditando("nuevo")}>Nuevo residente <i>+</i></button>
             : <button className="btn sm" onClick={() => setSubiendo(true)}>Subir fotos <i>↑</i></button>}
         </div>
       </div>
 
-      <div className="grid kpis">
-        <Kpi dark label="Oficiales activos" value={oficiales.filter((o) => o.active).length} sub={`${oficiales.filter((o) => o.accessEnabled).length} con acceso al portal`} />
-        <Kpi label="Fotos esta semana" value={fotosRecientes(avances, ahora)} sub="Últimos 7 días" />
-        <Kpi label="Obras al día" value={`${activas.length - sinFotos.length} / ${activas.length}`} sub="Con fotos en los últimos 7 días" />
-        <Kpi label="Obras sin oficial" value={activas.filter((o) => !asignadas.has(o._id)).length} sub="Nadie sube sus fotos" />
-      </div>
 
       <div className="of-cuerpo">
       {vista === "oficiales" ? (
         <>
           {oficiales.length === 0 ? (
-            <Vacio title="Todavía no hay oficiales" text="Da de alta al arquitecto que visita las obras, asígnale sus obras y dale acceso para que suba las fotos desde su celular.">
-              <button className="btn sm" onClick={() => setEditando("nuevo")}>Nuevo oficial <i>+</i></button>
+            <Vacio title="Todavía no hay residentes" text="Da de alta al arquitecto que visita las obras, asígnale sus obras y dale acceso para que suba las fotos desde su celular.">
+              <button className="btn sm" onClick={() => setEditando("nuevo")}>Nuevo residente <i>+</i></button>
             </Vacio>
           ) : (
             <div className="card scroll">
               <table className="t">
-                <thead><tr><th>Oficial</th><th>Obras asignadas</th><th>Última subida</th><th className="r">Fotos 7 días</th><th>Portal</th><th>Estado</th><th /></tr></thead>
+                <thead><tr><th>Residente</th><th>Obras asignadas</th><th>Última subida</th><th className="r">Fotos 7 días</th><th>Portal</th><th>Estado</th><th /></tr></thead>
                 <tbody>
                   {oficiales.map((o) => (
                     <tr key={o._id} style={o.active ? undefined : { opacity: 0.55 }}>
@@ -104,7 +97,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
                   return (
                     <li key={o._id}>
                       <b>{o.title}</b>
-                      <span>{quien.length ? quien.join(", ") : <em>Sin oficial asignado</em>}</span>
+                      <span>{quien.length ? quien.join(", ") : <em>Sin residente asignado</em>}</span>
                       <span className="mono">Última: {relativo(ult, ahora)}</span>
                       <button className="chip-btn" onClick={() => { setFiltroObra(o._id); setVista("bitacora"); setSubiendo(true); }}>Subir yo</button>
                     </li>
@@ -149,7 +142,7 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
       {subiendo && (
         <Drawer title="Subir fotos de avance" onClose={() => setSubiendo(false)}>
           <div className="body">
-            <p className="note">Se registran a nombre del estudio. Úsalo cuando el oficial no pudo subirlas; la fecha de toma se lee de cada foto.</p>
+            <p className="note">Se registran a nombre del estudio. Úsalo cuando el residente no pudo subirlas; la fecha de toma se lee de cada foto.</p>
             <SubirAvance key={filtroObra} obras={obras.filter((o) => o.stage !== "Entregada").map((o) => ({ _id: o._id, title: o.title, partidas: partidasDeObra(o) }))} obraInicial={filtroObra || undefined} crearAvance={crearAvanceAdmin} rutaFoto="/api/panel/avance-foto" />
           </div>
         </Drawer>
@@ -167,7 +160,7 @@ function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
       <header>
         <div>
           <b>{a.obra?.title ?? obra?.title ?? "Obra eliminada"}</b>
-          <span>{a.autor.nombre || "—"} · {a.autor.tipo === "admin" ? "Estudio" : "Oficial"}</span>
+          <span>{a.autor.nombre || "—"} · {a.autor.tipo === "admin" ? "Estudio" : "Residente"}</span>
         </div>
         <div className="bt-meta">
           <span className="sa-tag">{partidaDe(a)}</span>
@@ -236,7 +229,7 @@ function OficialEditor({ oficial, obras, avances, onCreado, onClose, usuarios, s
   }
 
   return (
-    <Drawer title={oficial ? oficial.name : "Nuevo oficial"} onClose={onClose}>
+    <Drawer title={oficial ? oficial.name : "Nuevo residente"} onClose={onClose}>
       <div className="body">
         <section className="fs" style={{ padding: 0, border: 0, background: "transparent" }}>
           <header><h2>Datos</h2></header>
@@ -261,17 +254,17 @@ function OficialEditor({ oficial, obras, avances, onCreado, onClose, usuarios, s
             ))}
           </ul>
         </section>
-        <Campo label="Notas internas" hint="El oficial no las ve."><textarea value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Campo>
+        <Campo label="Notas internas" hint="El residente no las ve."><textarea value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Campo>
         <Errores errores={errores} />
         {msg && <div className={msg.ok ? "okmsg" : "errs"}>{msg.text}</div>}
         {oficial && <CuentaGoogle tipo="oficial" registroId={oficial._id} userId={oficial.userId} usuarios={usuarios} superadmin={superadmin} />}
         {oficial ? (
           <AccesoPortal
             nombre={oficial.name} telefono={oficial.phone} email={oficial.email} username={oficial.username} accessEnabled={oficial.accessEnabled} lastLoginAt={oficial.lastLoginAt}
-            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso para subir fotos de obra · Soluciones en arquitectura e inmobiliaria" quien="el oficial" mensaje={mensajeAccesoOficial}
+            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso para subir fotos de obra · Soluciones en arquitectura e inmobiliaria" quien="el residente" mensaje={mensajeAccesoOficial}
             dar={(u, p) => darAccesoOficial(oficial._id, u, p)} cambiar={(en) => cambiarAccesoOficial(oficial._id, en)} quitar={() => quitarAccesoOficial(oficial._id)}
           />
-        ) : <p className="note">Guarda el oficial para darle usuario y contraseña.</p>}
+        ) : <p className="note">Guarda al residente para darle usuario y contraseña.</p>}
         {oficial && (
           <section className="fs">
             <header><h2>Actividad</h2><span className="mono">{oficial.fotosTotal} fotos en total</span></header>
@@ -287,7 +280,7 @@ function OficialEditor({ oficial, obras, avances, onCreado, onClose, usuarios, s
         {oficial && <button className="btn sm danger" onClick={eliminar} disabled={pendiente}>Eliminar</button>}
         <span className="sp" />
         <button className="btn sm line" onClick={onClose}>Cerrar</button>
-        <button className="btn sm" onClick={guardar} disabled={pendiente}>{pendiente ? "Guardando…" : oficial ? "Guardar cambios" : "Crear oficial"} <i>→</i></button>
+        <button className="btn sm" onClick={guardar} disabled={pendiente}>{pendiente ? "Guardando…" : oficial ? "Guardar cambios" : "Crear residente"} <i>→</i></button>
       </div>
     </Drawer>
   );

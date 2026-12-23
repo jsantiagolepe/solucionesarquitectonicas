@@ -15,7 +15,7 @@ describe("menú del panel", () => {
 
   it("marca la ruta más específica", () => {
     expect(navActivo("/admin")).toBe("/admin");
-    expect(navActivo("/admin/resumen")).toBe("/admin/resumen");
+    expect(navActivo("/admin/resumen")).toBeNull(); // sigue abriendo, pero ya no está en el menú
     expect(navActivo("/admin/casas")).toBe("/admin/casas");
     expect(navActivo("/admin/casas/nueva")).toBe("/admin/casas/nueva");
     expect(navActivo("/admin/casas/6ad03583e0b2b55e60e8184d")).toBe("/admin/casas");
@@ -30,8 +30,8 @@ describe("menú del panel", () => {
     expect(navActivo("/admin/casas/configuracion")).toBe("/admin/casas/configuracion");
   });
 
-  it("lo primero es el tablero de tareas; los números van en Resumen", () => {
-    expect(NAV[0].items.slice(0, 2).map((i) => i.label)).toEqual(["Tablero", "Resumen"]);
+  it("lo primero es el tablero de tareas; Resumen ya no está en el menú", () => {
+    expect(NAV[0].items.slice(0, 2).map((i) => i.label)).toEqual(["Tablero", "Obras"]);
   });
 
   it("hrefs únicos", () => {
