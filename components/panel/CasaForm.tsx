@@ -64,7 +64,7 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos }: {
       <div className="form-grid">
         <div className="form">
           <section className="fs">
-            <header><h2>Datos de la casa</h2><span className="mono">Aparecen en la ficha</span></header>
+            <header><h2>Datos de la casa</h2></header>
             <div className="fr-col">
               <Campo label="Fraccionamiento">
                 <select value={clave} onChange={(e) => { const c = opciones.find((x) => `${x.city}|${x.colony}` === e.target.value); setF((x) => ({ ...x, city: c?.city ?? x.city, colony: c?.colony ?? "" })); }}>
@@ -85,7 +85,6 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos }: {
               <div><dt>Código</dt><dd>{casa ? f.code : auto?.code ?? "—"}</dd></div>
               <div><dt>Dirección en la página</dt><dd>/casas/{casa ? f.slug : auto?.slug ?? "…"}</dd></div>
             </dl>
-            {!casa && <small className="note">{auto ? "Se ponen solos según el fraccionamiento." : "Elige el fraccionamiento y se ponen solos."}</small>}
             <Radios label="Estado" value={f.saleStatus} options={SALE_STATUSES.map((s) => [s, ESTADO_CASA[s].label] as [typeof s, string])} onChange={(v) => set("saleStatus", v)} />
             {f.saleStatus === "preventa" && <Campo label="Entrega estimada"><input value={f.delivery} onChange={(e) => set("delivery", e.target.value)} placeholder="dic 2027" /></Campo>}
           </section>
@@ -126,7 +125,7 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos }: {
 
         <div className="form">
           <section className="fs">
-            <header><h2>Fotos</h2><span className="mono">Se suben a Cloudinary</span></header>
+            <header><h2>Fotos</h2></header>
             <FotosCasa value={f.photos} onChange={(v) => set("photos", v)} logos={logos} />
           </section>
           <section className="fs">
@@ -134,10 +133,6 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos }: {
             <Toggle checked={f.status} onChange={(v) => set("status", v)} label="Publicada en la página" />
             <Toggle checked={f.top} onChange={(v) => set("top", v)} label="Destacada (tarjeta grande)" />
             <Campo label="Orden en el listado" hint="Menor primero."><Numero modo="entero" value={f.order} onChange={(v) => set("order", v)} /></Campo>
-          </section>
-          <section className="fs">
-            <header><h2>Pendiente (del panel de Inmo Js)</h2></header>
-            <p className="note">Constructora, apartado, ubicación de la casa en el mapa y exportar la ficha. Ver <b>PENDIENTES.md</b>.</p>
           </section>
         </div>
       </div>

@@ -10,7 +10,7 @@ export default async function Page() {
   const [casas, colonias, logos] = await Promise.all([panelLista<Casa>("/todas"), panelLista<Colonia>("/colonias"), getLogos()]);
   return (
     <section className="view">
-      <PageHead kicker="Casas en venta" title="Nueva casa" serif="en venta." sub="Sus datos y sus fotos. Al publicarla aparece en la página y en /casas." />
+      <PageHead kicker="Casas en venta" title="Nueva casa" />
       <ErrorBand error={casas.error} />
       <CasaForm casa={null} existentes={casas.datos.map(({ code, slug }) => ({ code, slug }))} orden={casas.datos.length + 1} colonias={colonias.datos} logos={logos} />
     </section>
