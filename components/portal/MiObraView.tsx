@@ -332,7 +332,7 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
                       <span className="av">{a.autor.tipo === "admin" ? "SA" : iniciales(a.autor.nombre.replace(/^Arq\.?\s*/i, ""))}</span>
                       <div>
                         <header>
-                          <span><span className="mo-tag">{partidaDe(a)}</span> <b>{a.autor.tipo === "admin" ? "Soluciones en arquitectura e inmobiliaria" : a.autor.nombre}</b> <span className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>{a.autor.tipo === "admin" ? "Estudio" : "Oficial de obra"}</span></span>
+                          <span><span className="mo-tag">{partidaDe(a)}</span> <b>{a.autor.tipo === "admin" ? "Soluciones en arquitectura e inmobiliaria" : a.autor.nombre}</b> <span className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>{a.autor.tipo === "admin" ? "Estudio" : "Residente de obra"}</span></span>
                           <small>{sem ? `Sem ${sem} · ` : ""}{fechaHora(a.createdAt)}</small>
                         </header>
                         {a.comentario && <p>{a.comentario}</p>}
