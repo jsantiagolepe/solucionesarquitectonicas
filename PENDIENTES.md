@@ -102,7 +102,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] En las fichas de cliente y oficial: "Cuenta de Google" para ligar o desligar
 - [x] Respaldo: usuario y contraseña para admins, oficiales y clientes (no se repite entre ellos); "Entrar con usuario y contraseña" en /login
 - [x] **App de Google publicada** (en producción desde el 22 dic 2026): entra cualquier cuenta de Google, sin darla de alta antes; sin acceso queda como pendiente. Google no pide verificación porque los permisos no son sensibles. `/privacidad` y `/terminos` ya están (responsable, domicilio y correo en `LEGAL`, `data/site.ts`). Si cambia qué datos se guardan (por ejemplo GPS), hay que actualizar el texto
-- [ ] Opcional: que Google muestre "Soluciones en arquitectura e inmobiliaria" al pedir permiso (verificar la marca: primero demostrar en Search Console que el dominio es nuestro). **No subir logotipo** antes de eso: obliga a verificar
+- [x] Google muestra "Soluciones en arquitectura e inmobiliaria" al pedir permiso (marca verificada y publicada el 23 dic 2026). Si se cambia el nombre o se sube logotipo, hay que verificar otra vez
 - [ ] **Perfil de Empresa en Google**: creado el 22 dic 2026 como "Soluciones en Arquitectura" (igual al letrero). Falta subir logo y fotos, y verificarlo con un video grabado en la oficina; hasta entonces no se ve. Si el letrero cambia a "e Inmobiliaria", cambiar el nombre ahí
 - [ ] Que un abogado revise el aviso de privacidad y los términos
 
@@ -146,7 +146,8 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 
 ## Fase 3 · SEO técnico y velocidad
 
-- [ ] Dar de alta el sitio en **Google Search Console** y enviar `sitemap.xml`
+- [x] Sitio dado de alta en **Google Search Console** (propiedad de dominio) y portada enviada a indexar (23 dic 2026). **No borrar** en Hostinger el TXT `google-site-verification`: con él Google sabe que el dominio es nuestro
+- [ ] Enviar `sitemap.xml` en Search Console cuando las casas sean reales (trae las fichas de cada casa)
 - [ ] Dar de alta en **Bing Webmaster Tools**
 - [ ] Páginas propias por proyecto: `/proyectos/[slug]` con texto, fotos y datos
 - [ ] Páginas por zona cuando haya varias casas: “Casas en venta en [fraccionamiento], Colima”
@@ -179,7 +180,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] Comprar el dominio: solucionesenarquitectura.com (Hostinger)
 - [x] Conectarlo en Vercel → Settings → Domains (principal: www.solucionesenarquitectura.com; sin www redirige)
 - [x] Dirección del sitio cambiada al dominio nuevo en data/site.ts (sitemap, canonical y enlaces compartidos)
-- [ ] Actualizar Search Console y el Perfil de Empresa en Google con el nuevo dominio
+- [x] Search Console y Perfil de Empresa en Google con el dominio nuevo
 - [ ] Correo profesional con el dominio (contacto@…)
 
 ---
