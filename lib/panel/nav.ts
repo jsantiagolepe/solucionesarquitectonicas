@@ -1,10 +1,10 @@
 /* Menú del panel: primero lo del estudio (arquitectura y construcción), luego
-   la venta de casas (lo que viene del panel de Inmo Js) y al final la
-   configuración. `demo` = todavía con datos de ejemplo; `pronto` = pendiente. */
+   la venta de casas y al final la
+   configuración. */
 
 export type IconName =
   | "tablero" | "obras" | "modelos" | "clientes" | "cuadrillas" | "proveedores" | "materiales"
-  | "oficiales" | "inventario" | "nueva" | "ajustes" | "colonias" | "documentos" | "stats"
+  | "oficiales" | "inventario" | "nueva" | "ajustes" | "colonias"
   | "web" | "usuarios";
 
 export interface NavItem {
@@ -12,9 +12,7 @@ export interface NavItem {
   label: string;
   icon: IconName;
   count?: "obras" | "modelos" | "casas" | "clientes" | "oficiales";
-  demo?: boolean;
   superadmin?: boolean; // solo lo ve el superadministrador
-  pronto?: boolean;
 }
 
 export interface NavGroup {
@@ -47,8 +45,6 @@ export const NAV: NavGroup[] = [
       { href: "/admin/casas", label: "Inventario", icon: "inventario", count: "casas" },
       { href: "/admin/casas/nueva", label: "Nueva casa", icon: "nueva" },
       { href: "/admin/fraccionamientos", label: "Fraccionamientos", icon: "colonias" },
-      { href: "/admin/documentacion", label: "Documentación", icon: "documentos", pronto: true },
-      { href: "/admin/estadisticas", label: "Estadísticas", icon: "stats", pronto: true },
       { href: "/admin/casas/configuracion", label: "Logos para fotos", icon: "ajustes" },
     ],
   },

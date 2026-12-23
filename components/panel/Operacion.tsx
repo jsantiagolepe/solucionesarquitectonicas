@@ -3,10 +3,10 @@
 import { useState } from "react";
 import type { Obra } from "@/lib/panel/tipos";
 
-/** Aviso mientras el servidor no tenga estas secciones (o si falló). */
+/** Aviso si no se pudieron leer los datos. */
 export function SinServidor({ error }: { error: string | null }) {
   if (!error) return null;
-  return <div className="err-band">{/ 404 /.test(` ${error} `) ? "Esta sección ya está lista, pero falta publicar la versión nueva del backend. Mientras tanto no se puede guardar." : `No se pudieron leer los datos del servidor (${error}). Recarga la página en un momento.`}</div>;
+  return <div className="err-band">No se pudieron leer los datos. Recarga la página en un momento.</div>;
 }
 
 /** Casillas para elegir una o varias obras. */

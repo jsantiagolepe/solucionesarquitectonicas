@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Foto, Kpi } from "@/components/panel/ui";
-import { AGENDA } from "@/lib/panel/demo";
 import { alertas, corto, enVenta, margen, money, obrasActivas, promedio, sobreEjercida, suma } from "@/lib/panel/metricas";
 import { panelLista, requireAdmin } from "@/lib/panel/session";
 import { ESTADO_CASA, type Casa, type Modelo, type Obra } from "@/lib/panel/tipos";
@@ -59,7 +58,7 @@ export default async function Resumen() {
         <Kpi label="Presupuesto en obra" value={corto(presupuesto)} sub={presupuesto ? `${Math.round((ejercido / presupuesto) * 100)}% ejercido · ${corto(ejercido)}` : "Sin obras activas"} />
         <Kpi label="Modelos en catálogo" value={modelos.length} sub={modelos.length ? `Margen promedio ${Math.round(margenProm * 100)}%` : "Agrega tu primer modelo"} href="/admin/modelos" />
       </div>
-      <div className="grid dash">
+      <div className="grid" style={{ marginTop: "1rem" }}>
         <div className="card">
           <div className="ch"><h3>Presupuesto vs. ejercido por obra</h3><span className="mono" style={{ color: "var(--mute)" }}>MXN</span></div>
           {activas.length === 0 ? (
@@ -80,14 +79,6 @@ export default async function Resumen() {
             </div>
           )}
           <div className="lg"><span style={{ ["--c" as string]: "var(--ink)" }}>Avance físico</span><span style={{ ["--c" as string]: "var(--wood)" }}>Ejercido</span><span style={{ ["--c" as string]: "var(--bad)" }}>Ejercido de más</span></div>
-        </div>
-        <div className="card">
-          <div className="ch"><h3>Agenda de hoy</h3><span className="pill warn">Ejemplo</span></div>
-          <div className="agenda">
-            {AGENDA.map((a) => (
-              <div key={a[0]}><span className="h">{a[0]}</span><span><b>{a[1]}</b><small>{a[2]}</small></span></div>
-            ))}
-          </div>
         </div>
       </div>
       <div className="grid obras-mini">

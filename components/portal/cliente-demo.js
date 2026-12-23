@@ -65,7 +65,7 @@ const setZ=v=>{z=Math.min(3,Math.max(1,v));cv.style.transform=`scale(${z})`;};
 $("#zin").onclick=()=>setZ(z+.4);$("#zout").onclick=()=>setZ(z-.4);
 $("#sheet").addEventListener("wheel",e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)<1)return;e.preventDefault();setZ(z-e.deltaY*.002);},{passive:false});
 $("#sheet").addEventListener("mousemove",e=>{if(z<=1)return;const r=e.currentTarget.getBoundingClientRect();cv.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;});
-$$(".demo-dl").forEach(b=>b.addEventListener("click",()=>toast("Disponible en la versión final del portal")));
+$$(".demo-dl").forEach(b=>b.addEventListener("click",()=>toast("Pídelo a tu equipo por WhatsApp")));
 
 /* ---------- pagos ---------- */
 const TOTAL=4150000;
@@ -75,7 +75,7 @@ $("#payRows").innerHTML=PAGOS.map(p=>`<tr><td>${p[0]}</td><td class="mono" style
 const parts=[["Pagado",paid,"var(--paper)"],["Próximo",415000,"var(--wood)"],["Por pagar",TOTAL-paid-415000,"rgba(255,255,255,.2)"]];
 $("#stack").innerHTML=parts.map(p=>`<i style="flex:${p[1]};background:${p[2]}"></i>`).join("");
 $("#legend").innerHTML=parts.map(p=>`<span style="--c:${p[2]}">${p[0]} · ${money(p[1])}</span>`).join("");
-$(".demo-pay").addEventListener("click",()=>toast("Te enviaremos la referencia de pago por WhatsApp (demo)"));
+$(".demo-pay").addEventListener("click",()=>toast("Te enviaremos la referencia de pago por WhatsApp"));
 
 /* ---------- acabados ---------- */
 const FIN=[["Piso de mármol travertino","Planta baja · 60×120 cm, pulido","/img/piedra-3.webp","ok"],["Muro de piedra laja negra","Recibidor y sala · iluminación al piso","/img/piedra-4.webp","ok"],["Plafón de madera tzalam","Doble altura · retícula de vigas","/img/piedra-5.webp","warn"],["Barandal de vidrio templado","Escalera y pasillo · 12 mm con botones","/img/piedra-1.webp","ok"],["Pintura exterior blanco ostión","Fachada · acabado mate elastomérico","/img/blanca-3.webp","warn"],["Cocina en madera oscura","Alacenas a techo · jaladeras acero","/img/verde-5.webp","warn"]];
@@ -96,7 +96,7 @@ $("#notaria").innerHTML=NOT.map((n,i)=>`<div class="ns ${n[2]}"><i>${n[2]==="y"?
 const POSTS=[
  {a:"LM",who:"Ing. Luis Medina",rol:"Residente de obra",t:"Hoy",x:"Quedó colocado el barandal de vidrio templado de la escalera. La próxima semana arrancamos con el plafón de madera en la doble altura; necesitamos que apruebes el tono.",p:["/img/piedra-1.webp","/img/piedra-5.webp"]},
  {a:"FR",me:1,who:"Familia Ramírez",rol:"Tú",t:"Ayer",x:"¡Se ve increíble el muro de piedra! ¿Las luces del piso se pueden controlar aparte?"},
- {a:"aP",who:"Arquitecto responsable",rol:"aP Soluciones",t:"Ayer",x:"Sí, van en un circuito independiente con su propio apagador junto a la entrada. Lo dejamos marcado en el plano IE-02.",p:["/img/piedra-2.webp"]},
+ {a:"aP",who:"Arquitecto responsable",rol:"Arquitecto",t:"Ayer",x:"Sí, van en un circuito independiente con su propio apagador junto a la entrada. Lo dejamos marcado en el plano IE-02.",p:["/img/piedra-2.webp"]},
  {a:"LM",who:"Ing. Luis Medina",rol:"Residente de obra",t:"Hace 5 días",x:"Terminamos la colocación del mármol en planta baja. Se protegió con cartón para los trabajos que siguen.",p:["/img/piedra-3.webp"]}
 ];
 const renderPosts=()=>$("#posts").innerHTML=POSTS.map(p=>`<article class="post"><span class="av ${p.me?"me":""}">${p.a}</span><div><header><span><b>${p.who}</b> <span class="mono" style="color:var(--mute);font-size:.62rem">${p.rol}</span></span><small>${p.t}</small></header><p></p>${p.p?`<div class="pics">${p.p.map(s=>`<img src="${s}" alt="" loading="lazy">`).join("")}</div>`:""}</div></article>`).join("");
@@ -104,7 +104,7 @@ function paintPosts(){renderPosts();$$("#posts .post p").forEach((el,i)=>el.text
 paintPosts();
 $("#send").addEventListener("click",()=>{const v=$("#msg").value.trim();if(!v){$("#msg").focus();return;}POSTS.unshift({a:"FR",me:1,who:"Familia Ramírez",rol:"Tú",t:"Ahora",x:v});$("#msg").value="";paintPosts();toast("Mensaje enviado a tu equipo");});
 $("#team").innerHTML=[["Arquitecto responsable","Diseño y supervisión"],["Ing. Luis Medina","Residente de obra"],["Atención a clientes","Pagos y documentos"]].map(t=>`<div><span>${t[0]}<small>${t[1]}</small></span><a href="#" aria-label="WhatsApp" class="wa">↗</a></div>`).join("");
-$$(".wa").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();toast("Abre WhatsApp con tu equipo (demo)");}));
+$$(".wa").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();toast("Abre WhatsApp con tu equipo");}));
 
 /* ---------- hero ---------- */
 const entrega=new Date(2027,3,15),hoy=new Date();

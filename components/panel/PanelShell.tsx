@@ -32,10 +32,10 @@ export default function PanelShell({ user, conteos, children }: { user: PanelUse
             <div key={g.label} style={{ display: "contents" }}>
               <small className="mono">{g.label}</small>
               {g.items.filter((i) => !i.superadmin || user.superadmin).map((i) => (
-                <Link key={i.href} href={i.href} className={`${activo === i.href ? "on" : ""}${i.pronto ? " soon" : ""}`} aria-current={activo === i.href ? "page" : undefined}>
+                <Link key={i.href} href={i.href} className={activo === i.href ? "on" : ""} aria-current={activo === i.href ? "page" : undefined}>
                   <Icon name={i.icon} />
                   {i.label}
-                  {i.count && conteos[i.count] !== undefined ? <em>{conteos[i.count]}</em> : i.pronto ? <span className="tag">Pronto</span> : i.demo ? <span className="tag">Ejemplo</span> : null}
+                  {i.count && conteos[i.count] !== undefined ? <em>{conteos[i.count]}</em> : null}
                 </Link>
               ))}
             </div>

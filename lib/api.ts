@@ -3,12 +3,13 @@
    - Se leen en el servidor (ISR): cada página se regenera como máximo cada
      REVALIDATE segundos, así que un cambio en el CRM aparece en la web en ~5 min
      sin volver a publicar.
-   - Si el backend falla o todavía no tiene datos, se usan los datos locales de
+   - Casas en venta: solo las del panel (ver getCasas).
+   - Proyectos: si el backend falla o no tiene datos, se usan los locales de
      /data (los mismos que se cargaron con el seed), para que la web nunca se
      quede vacía. Cuando el CRM ya sea la fuente real, pon SOLUCIONES_FALLBACK=off
      en Vercel: entonces un error deja la última versión buena en vez de la local. */
 
-import { CASAS, type Casa } from "@/data/casas";
+import type { Casa } from "@/data/casas";
 import { HERO, PROYECTOS, type Proyecto } from "@/data/proyectos";
 
 export const API_URL = (
@@ -155,7 +156,20 @@ async function conRespaldo<A, W>(ruta: string, convertir: (a: A[]) => W[], local
 
 const soloValidos = <A, W>(fn: (a: A) => W | null) => (lista: A[]) => lista.map(fn).filter((x): x is W => x !== null);
 
-export const getCasas = () => conRespaldo<ApiPropiedad, Casa>("", soloValidos(aCasa), CASAS);
+/** Casas en venta: SOLO las del panel, nunca casas de ejemplo. Si el servidor
+    falla, el error deja publicada la última versión buena (ISR); al compilar no
+    hay versión anterior, así que sale la lista vacía y se corrige en 5 min. */
+export async function getCasas(): Promise<Casa[]> {
+  try {
+    const datos = await pedir<ApiPropiedad[]>("");
+    if (!Array.isArray(datos)) throw new Error("Respuesta inesperada en las casas");
+    return soloValidos(aCasa)(datos);
+  } catch (error) {
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw error;
+    console.warn(`[api] ${(error as Error).message}; se compila sin casas`);
+    return [];
+  }
+}
 
 export async function getCasa(slug: string): Promise<Casa | undefined> {
   return (await getCasas()).find((c) => c.slug === slug);

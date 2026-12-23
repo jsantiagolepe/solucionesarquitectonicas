@@ -35,12 +35,11 @@ export function Portal() {
               ))}
             </ul>
             <div className="p-ctas rv d3">
-              <a href="/login" className="send">Ver demo del portal <i>→</i></a>
-              <a href="/login" className="ghost">Ya soy cliente</a>
+              <a href="/login" className="send">Entrar al portal <i>→</i></a>
             </div>
           </div>
           <div className="stage rv d1" id="stage">
-            <a className="browser" id="browser" href="/login" aria-label="Abrir demo del portal del cliente">
+            <a className="browser" id="browser" href="/login" aria-label="Entrar al portal del cliente">
               <div className="b-bar"><span><i /><i /><i /></span><span className="b-url">portal · Residencia Blanca · en vivo</span><span style={{ width: 46 }} /></div>
               <div className="screen"><img src="/img/portal-desktop.webp" alt="Vista del portal del cliente en computadora" loading="lazy" /></div>
             </a>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { cld } from "@/lib/cloudinary";
-import { Icon, type IconKey } from "./Icon";
 
 /** Encabezado de cada pantalla (título con la cursiva de la marca). */
 export function PageHead({ kicker, title, serif, sub, children }: { kicker?: string; title: string; serif?: string; sub?: string; children?: React.ReactNode }) {
@@ -49,18 +48,9 @@ export function Kpi({ label, value, sub, dark, spark, href }: { label: string; v
   );
 }
 
-export function DemoBand({ children }: { children?: React.ReactNode }) {
-  return (
-    <div className="demo-band">
-      <span className="pill warn">Datos de ejemplo</span>
-      <span>{children ?? <>Esta sección todavía no está conectada al backend: sirve para mostrar cómo funcionará. Ver <b>PENDIENTES.md</b>.</>}</span>
-    </div>
-  );
-}
-
 export function ErrorBand({ error }: { error: string | null }) {
   if (!error) return null;
-  return <div className="err-band">No se pudieron leer los datos del servidor ({error}). Recarga la página en un momento.</div>;
+  return <div className="err-band">No se pudieron leer los datos ({error}). Recarga la página en un momento.</div>;
 }
 
 export function Vacio({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
@@ -77,20 +67,4 @@ export function Vacio({ title, text, children }: { title: string; text: string; 
 export function Foto({ src, w = 640, alt = "", className }: { src?: string; w?: number; alt?: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return src ? <img src={cld(src, w)} alt={alt} loading="lazy" className={className} /> : <div className={className} style={{ background: "var(--bone)", width: "100%", height: "100%" }} />;
-}
-
-export function SoonCard({ icon, title, serif, text, items }: { icon: IconKey; title: string; serif: string; text: string; items: string[] }) {
-  return (
-    <div className="card soon-card">
-      <div className="tx">
-        <span className="pill warn">Próximamente</span>
-        <h2 style={{ marginTop: "1rem" }}>
-          {title} <span className="serif">{serif}</span>
-        </h2>
-        <p>{text}</p>
-        <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul>
-      </div>
-      <div className="ph"><Icon name={icon} /></div>
-    </div>
-  );
 }

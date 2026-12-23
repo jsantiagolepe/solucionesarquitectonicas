@@ -15,10 +15,7 @@ export default function LogosManager({ config }: { config: LogosConfig }) {
   return (
     <>
       {!config.conectado && (
-        <div className="demo-band">
-          <span className="pill warn">Logos de fábrica</span>
-          <span>Estos dos logos ya se ponen en las fotos. Para cambiarlos por otros hace falta publicar la versión nueva del backend.</span>
-        </div>
+        <div className="err-band">No se pudo leer la configuración de los logos. Se usan los originales; recarga la página en un momento.</div>
       )}
       <div className="grid logos">
         {config.logos.map((l) => (

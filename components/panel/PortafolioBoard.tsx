@@ -32,7 +32,7 @@ export default function PortafolioBoard({ proyectos, nuevo }: { proyectos: Proye
       </div>
       {msg && <div className={msg.ok ? "okmsg" : "errs"} style={{ marginBottom: "1rem" }}>{msg.text}</div>}
       {proyectos.length === 0 ? (
-        <Vacio title="Todavía no hay proyectos en el backend" text="La página muestra los proyectos de respaldo hasta que agregues el primero (o corras el seed).">
+        <Vacio title="Todavía no hay proyectos" text="Agrega el primero para mostrarlo en la página.">
           <button className="btn sm" onClick={() => setEditando("nuevo")}>Nuevo proyecto <i>+</i></button>
         </Vacio>
       ) : (

@@ -11,6 +11,7 @@ export default function CasasGrid({ casas }: { casas: Casa[] }) {
   const ok = (c: Casa) => pasaFiltro(c, f);
   const visibles = casas.filter(ok).length;
   const aLaVenta = enVenta(casas).length;
+  if (casas.length === 0) return <p style={{ color: "var(--mute)", padding: "2rem 0" }}>Por ahora no hay casas publicadas. Escríbenos por WhatsApp y te avisamos de las próximas.</p>;
   return (
     <>
       <div className="sale-bar">

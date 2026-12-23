@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CASAS } from "@/data/casas";
 import { HERO, PROYECTOS } from "@/data/proyectos";
 import { API_URL, CACHE_TAG, REVALIDATE, aCasa, aHero, aProyecto, getCasa, getCasas, getHero, getProyectos, type ApiPropiedad, type ApiProyecto } from "./api";
 
@@ -156,21 +155,29 @@ describe("lectura con respaldo local", () => {
 
   it("si el backend falla, usa los datos locales", async () => {
     fetchMock.mockRejectedValue(new Error("ECONNREFUSED"));
-    expect(await getCasas()).toBe(CASAS);
     expect(await getProyectos()).toBe(PROYECTOS);
     expect(await getHero()).toBe(HERO);
   });
 
   it("si responde error HTTP o algo que no es lista, usa los locales", async () => {
     responder({ message: "boom" }, 500);
-    expect(await getCasas()).toBe(CASAS);
+    expect(await getProyectos()).toBe(PROYECTOS);
     responder({ no: "es lista" });
-    expect(await getCasas()).toBe(CASAS);
+    expect(await getProyectos()).toBe(PROYECTOS);
   });
 
   it("si todavía no hay datos (lista vacía), usa los locales", async () => {
     responder([]);
-    expect(await getCasas()).toBe(CASAS);
+    expect(await getProyectos()).toBe(PROYECTOS);
+  });
+
+  it("las casas nunca salen de ejemplo: vacío es vacío y un error se propaga, salvo al compilar", async () => {
+    responder([]);
+    expect(await getCasas()).toEqual([]);
+    fetchMock.mockRejectedValue(new Error("caído"));
+    await expect(getCasas()).rejects.toThrow("caído");
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    expect(await getCasas()).toEqual([]);
   });
 
   it("con SOLUCIONES_FALLBACK=off: vacío es vacío y un error se propaga (ISR conserva la última buena)", async () => {

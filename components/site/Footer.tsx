@@ -23,7 +23,7 @@ export function Footer() {
           <a href="/privacidad">Aviso de privacidad</a>
           <a href="/terminos">Términos</a>
           <span>{SITE.ciudad}</span>
-          <a href="#top">Volver arriba ↑</a>
+          <a href="#">Volver arriba ↑</a>
         </div>
       </div>
     </footer>

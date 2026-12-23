@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const desde = disponibles.length ? ` desde ${money(Math.min(...disponibles.map((c) => c.price)))} MXN` : "";
   return {
     title: "Casas en venta en Colima · Terminadas y en preventa",
-    description: `Casas en venta en Colima diseñadas y construidas por arquitectos: ${disponibles.length} disponibles${desde}. Terminadas o en preventa, con crédito Infonavit, Fovissste o bancario.`,
+    description: `Casas en venta en Colima diseñadas y construidas por arquitectos${disponibles.length ? `: ${disponibles.length} disponibles${desde}` : ""}. Terminadas o en preventa, con crédito Infonavit, Fovissste o bancario.`,
     alternates: { canonical: "/casas" },
     openGraph: { title: "Casas en venta en Colima", url: "/casas", images: casas[0] ? [{ url: casas[0].images[0] }] : undefined },
   };
@@ -50,7 +50,6 @@ export default async function CasasPage() {
         <section className="page-body">
           <div className="wrap">
             <CasasGrid casas={casas} />
-            <p className="mono" style={{ color: "var(--mute)", marginTop: "1.2rem", fontSize: ".62rem" }}>Precios y datos de ejemplo para presentación</p>
             <SaleStrip />
             <div className="cta-band rv">
               <div>
