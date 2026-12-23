@@ -4,11 +4,12 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import SiteEffects from "@/components/site/SiteEffects";
 import Gallery from "@/components/casas/Gallery";
+import Compartir from "@/components/casas/Compartir";
 import { CasaCard } from "@/components/casas/CasaCard";
 import { JsonLd } from "@/components/JsonLd";
 import { ESTADO, casaLoc } from "@/data/casas";
 import { getCasa, getCasas } from "@/lib/api";
-import { waLink } from "@/data/site";
+import { SITE, waLink } from "@/data/site";
 import { breadcrumbJsonLd, casaJsonLd } from "@/lib/seo";
 import { money } from "@/lib/format";
 
@@ -64,14 +65,18 @@ export default async function CasaPage({ params }: Props) {
             <div className="f-price">
               {c.st === "sold" ? "Vendida" : <>{money(c.price)}{c.old && <> <s style={{ fontSize: "1rem", color: "var(--mute)" }}>{money(c.old)}</s></>} <span className="mono" style={{ fontSize: ".7rem", color: "var(--mute)" }}>MXN</span></>}
             </div>
-            <div className="f-cta">
-              <a href={waLink(`Hola, me interesa ${c.title} (${c.code}). ¿Me pueden dar más información?`)} className="send" target="_blank" rel="noopener">Preguntar por WhatsApp <i>→</i></a>
-            </div>
             <dl className="f-grid">
               {grid.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
             <p className="f-desc">{c.desc}</p>
             <ul className="f-ams">{c.ams.map((a) => <li key={a}>{a}</li>)}</ul>
+            <div className="f-cta">
+              <a href={waLink(`Hola, me interesa ${c.title} (${c.code}). ¿Me pueden dar más información?`)} className="send" target="_blank" rel="noopener">Preguntar por WhatsApp <i>→</i></a>
+              <Compartir
+                url={`${SITE.url}/casas/${c.slug}`}
+                texto={`Mira esta casa en Colima: ${c.title}${c.st === "sold" ? "" : `, ${money(c.price)} MXN`}`}
+              />
+            </div>
           </div>
         </article>
         {otras.length > 0 && (

@@ -2,10 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import Visor from "./Visor";
 
-/** Galería de la ficha de una casa: foto grande, flechas, miniaturas, teclado y deslizar en celular. */
+/** Galería de la ficha de una casa: foto grande, flechas, miniaturas, teclado y deslizar en celular.
+    Al tocar la foto se abre a pantalla completa (Visor). */
 export default function Gallery({ images, title }: { images: string[]; title: string }) {
   const [i, setI] = useState(0);
+  const [grande, setGrande] = useState(false);
   const n = images.length;
   const go = (k: number) => setI((k + n) % n);
 
@@ -30,6 +33,9 @@ export default function Gallery({ images, title }: { images: string[]; title: st
           <Image key={src} src={src} alt={`${title} · foto ${k + 1} de ${n}`} fill priority={k === 0}
             sizes="(max-width:900px) 92vw, 54vw" className={k === i ? "on" : ""} />
         ))}
+        <button className="gal-ver" type="button" aria-label="Ver la foto a pantalla completa" onClick={() => setGrande(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
+        </button>
         {n > 1 && (
           <>
             <button className="nv p" type="button" aria-label="Foto anterior" onClick={() => go(i - 1)}>←</button>
@@ -47,6 +53,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
           ))}
         </div>
       )}
+      {grande && <Visor images={images} title={title} i={i} go={go} onClose={() => setGrande(false)} />}
     </div>
   );
 }

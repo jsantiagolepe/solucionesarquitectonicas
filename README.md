@@ -69,7 +69,7 @@ app/
 components/
   site/               menú, pie de página y efectos comunes
   home/               secciones de la portada
-  casas/              tarjeta, listado y galería
+  casas/              tarjeta, listado, galería con zoom a pantalla completa y compartir
   portal/             demos de login, portal y CRM
 data/                 contenido editable
 lib/                  api (backend), formato, crédito, filtros y SEO (+ sus *.test.ts)
