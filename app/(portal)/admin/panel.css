@@ -169,26 +169,9 @@ body{background:var(--paper)}
     .kc .f span{font-variant-numeric:tabular-nums}
   
 
-    .crews{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-    .cw{display:flex;flex-direction:column;gap:1rem}
-    .cw .top{display:flex;justify-content:space-between;align-items:flex-start}
-    .cw .ic{width:52px;height:52px;border-radius:14px;background:var(--bone);display:grid;place-items:center}
-    .cw .ic svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-    .cw h3{font-size:1.35rem;font-weight:300;letter-spacing:-.03em}
-    .cw .row{display:flex;justify-content:space-between;font-size:.88rem;padding:.55rem 0;border-top:1px solid var(--line)}
-    .cw .row span:first-child{color:var(--mute)}
   
 
     .mat{grid-template-columns:1.6fr 1fr;align-items:start}
-    .calc label{display:block;margin:1rem 0 .4rem;color:var(--mute)}
-    .calc input,.calc select{width:100%;border:0;border-bottom:1px solid var(--line);font-size:1.3rem;font-weight:300;padding:.4rem 0;background:transparent;border-radius:0}
-    .calc input:focus,.calc select:focus{outline:0;border-color:var(--ink)}
-    .calc .res div{display:flex;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--line-w);font-size:.95rem}
-    .calc .res b{font-weight:400;font-variant-numeric:tabular-nums}
-    .chg.up{color:var(--bad)}.chg.dn{color:var(--ok)}
-    .mi{display:flex;align-items:center;gap:.7rem}
-    .mi .sq{width:34px;height:34px;flex-shrink:0;border:1px solid var(--line)}
-    .stock{display:flex;align-items:center;gap:.5rem}
     @media(max-width:1100px){.mat{grid-template-columns:1fr}}
   
 
@@ -528,3 +511,26 @@ table.t select{border:1px solid var(--line);border-radius:999px;padding:.35rem .
 .logo-m > img.lg-i:active{cursor:grabbing}
 /* ---- mapa del fraccionamiento ---- */
 .mapa-col{height:300px;border:1px solid var(--line);background:var(--bone);z-index:0;isolation:isolate}
+/* ---- operación de las obras ---- */
+.mat-ob{list-style:none}
+.mat-ob button{display:grid;grid-template-columns:minmax(110px,220px) 1fr auto;gap:1rem;align-items:center;width:100%;text-align:left;padding:.6rem .5rem;border-top:1px solid var(--line)}
+.mat-ob button:hover{background:var(--paper)}
+.mat-ob button[aria-pressed=true]{background:var(--bone)}
+.mat-ob i{height:10px;background:rgba(19,19,19,.07)}
+.mat-ob u{display:block;height:100%;background:var(--ink)}
+.mat-ob b{font-weight:400;font-variant-numeric:tabular-nums}
+.mat-t{display:flex;justify-content:space-between;align-items:baseline;padding:.9rem 1rem;background:var(--bone)}
+.mat-t b{font-size:1.5rem;font-weight:300;font-variant-numeric:tabular-nums}
+.calc-m{margin-top:1rem}
+.calc-m summary{cursor:pointer}
+.calc-m .fr{margin:1.2rem 0 .8rem}
+.calc-m .ff b{font-size:1.3rem;font-weight:300}
+.ob-op{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ob-op > div{border:1px solid var(--line);background:var(--white);padding:1rem}
+.ob-op header{display:flex;justify-content:space-between;gap:.6rem;margin-bottom:.5rem;font-size:.9rem}
+.ob-op header b{font-weight:500}
+.ob-op header a{color:var(--mute-2);text-decoration:underline;font-size:.8rem;white-space:nowrap}
+.ob-op ul{list-style:none}
+.ob-op li{display:flex;justify-content:space-between;gap:.8rem;padding:.4rem 0;border-top:1px solid var(--line);font-size:.88rem}
+.ob-op li b{font-weight:500}.ob-op li small{color:var(--mute-2)}
+@media(max-width:640px){.ob-op{grid-template-columns:1fr}}

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { calcularMuro } from "./demo";
 import { NAV, navActivo } from "./nav";
 
 describe("menú del panel", () => {
@@ -39,11 +38,4 @@ describe("menú del panel", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("calculadora de muro", () => {
-    const r = calcularMuro(120);
-    expect(r.piezas).toBe(1575);
-    expect(r.cemento).toBe(20);
-    expect(r.costo).toBeGreaterThan(0);
-    expect(calcularMuro(-5).piezas).toBe(0);
-  });
 });

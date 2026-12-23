@@ -12,9 +12,13 @@ import {
   type CasaForm, type ClienteForm, type ModeloForm, type ObraForm, type OficialForm, type ProyectoForm,
 } from "@/lib/panel/forms";
 import { identidadCasa } from "@/lib/panel/alta-casa";
+import {
+  cambiosObras, cambiosResidente, nombreEnObra, residenteDe, validarCompra, validarProveedor, validarTrabajador,
+  type CompraForm, type ProveedorForm, type TrabajadorForm,
+} from "@/lib/panel/operacion";
 import { LOGO_SLOTS, MAX_NOMBRE_LOGO, type LogoSlot } from "@/lib/panel/logos";
 import { isRedirect, panelFetch, panelJson, requireAdmin } from "@/lib/panel/session";
-import { PUESTOS, type Casa, type DatosTablero, type Puesto, type Resultado, type ResultadoTablero, type SaleStatus, type TareaEstado } from "@/lib/panel/tipos";
+import { PUESTOS, type Casa, type DatosTablero, type Obra, type Oficial, type Puesto, type Resultado, type ResultadoTablero, type SaleStatus, type TareaEstado } from "@/lib/panel/tipos";
 import { esLinkCorto, leerCoordenadas, validarUbicacion, type UbicacionForm } from "@/lib/panel/ubicacion";
 
 const mensaje = (body: { message?: string | string[] }) => (Array.isArray(body.message) ? body.message.join(" ") : body.message);
@@ -94,11 +98,42 @@ export async function borrarCasa(id: string): Promise<Resultado> {
 
 /* ---------------- Estudio: obras y modelos ---------------- */
 
-export async function guardarObra(id: string | null, form: ObraForm): Promise<Resultado> {
+/** `residenteId`: a quién se eligió de la lista (null = nadie; undefined = no se tocó). */
+export async function guardarObra(id: string | null, form: ObraForm, residenteId?: string | null): Promise<Resultado> {
+  if (residenteId !== undefined) return conResidente(id, form, residenteId);
   const { datos, errores } = validarObra(form);
   if (!datos) return { ok: false, message: errores.join(" ") };
   if (id && !idOk(id)) return invalido;
   return con(false, id ? mutar(`/obras/${id}`, "PATCH", datos) : mutar("/obras", "POST", datos));
+}
+
+// Elegir residente cambia dos cosas: el nombre en la obra (lo ve el cliente) y
+// las obras asignadas del residente (le dan acceso para subir fotos).
+async function conResidente(id: string | null, form: ObraForm, residenteId: string | null): Promise<Resultado> {
+  if ((id && !idOk(id)) || (residenteId && !idOk(residenteId))) return invalido;
+  let oficiales: Oficial[], actual: Obra | undefined;
+  try {
+    const [o, obras] = await Promise.all([panelJson<Oficial[]>("/oficiales"), id ? panelJson<Obra[]>("/obras") : []]);
+    oficiales = o;
+    actual = obras.find((x) => x._id === id);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    return { ok: false, message: "No se pudo conectar con el servidor. Inténtalo de nuevo." };
+  }
+  const elegido = residenteId ? oficiales.find((x) => x._id === residenteId) : null;
+  if (residenteId && !elegido) return { ok: false, message: "Ese residente ya no existe. Recarga la página." };
+  const { datos, errores } = validarObra({ ...form, resident: elegido ? nombreEnObra(elegido.name) : "" });
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  const r = await (id ? mutar(`/obras/${id}`, "PATCH", datos) : mutar("/obras", "POST", datos));
+  const obraId = id ?? r.id;
+  if (r.ok && obraId) {
+    const anterior = actual ? residenteDe(actual, oficiales) : null;
+    const pasos = await Promise.all(cambiosResidente(obraId, residenteId, anterior?._id ?? null, oficiales).map((c) => mutar(`/oficiales/${c.id}`, "PATCH", { obraIds: c.obraIds })));
+    const mal = pasos.find((x) => !x.ok);
+    refrescar(false);
+    if (mal) return { ok: false, id: obraId, message: `La obra se guardó, pero no se pudo cambiar el acceso del residente: ${mal.message}` };
+  }
+  return r;
 }
 
 export async function borrarObra(id: string): Promise<Resultado> {
@@ -138,6 +173,44 @@ export async function cambiarProyecto(id: string, cambios: { hero?: boolean; sta
 export async function borrarProyecto(id: string): Promise<Resultado> {
   if (!idOk(id)) return invalido;
   return con(true, mutar(`/proyectos/${id}`, "DELETE"));
+}
+
+/* ---------------- Operación: personal, proveedores y compras de material ---------------- */
+
+export async function guardarTrabajador(id: string | null, form: TrabajadorForm): Promise<Resultado> {
+  const { datos, errores } = validarTrabajador(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(false, id ? mutar(`/personal/${id}`, "PATCH", datos) : mutar("/personal", "POST", datos));
+}
+
+export async function borrarTrabajador(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/personal/${id}`, "DELETE"));
+}
+
+export async function guardarProveedor(id: string | null, form: ProveedorForm): Promise<Resultado> {
+  const { datos, errores } = validarProveedor(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(false, id ? mutar(`/proveedores/${id}`, "PATCH", datos) : mutar("/proveedores", "POST", datos));
+}
+
+export async function borrarProveedor(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/proveedores/${id}`, "DELETE"));
+}
+
+export async function guardarCompra(id: string | null, form: CompraForm): Promise<Resultado> {
+  const { datos, errores } = validarCompra(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id && !idOk(id)) return invalido;
+  return con(false, id ? mutar(`/compras/${id}`, "PATCH", datos) : mutar("/compras", "POST", datos));
+}
+
+export async function borrarCompra(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return con(false, mutar(`/compras/${id}`, "DELETE"));
 }
 
 /* ---------------- Logos para las fotos de casas ---------------- */
@@ -217,16 +290,44 @@ export async function quitarAccesoCliente(id: string): Promise<Resultado> {
 
 /* ---------------- Oficiales de obra ---------------- */
 
+async function leerOficial(id: string): Promise<Oficial | null> {
+  try {
+    return await panelJson<Oficial>(`/oficiales/${id}`);
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    return null;
+  }
+}
+
+// El nombre del residente también va en la obra (es el que ve el cliente). Si
+// esto falla no se deshace lo demás: la obra solo se queda con el nombre anterior.
+async function nombrarEnObras(antes: Oficial | null, despues: { name: string; obraIds: string[] } | null) {
+  try {
+    const obras = await panelJson<Obra[]>("/obras");
+    await Promise.all(cambiosObras(antes, despues, obras).map((c) => mutar(`/obras/${c.id}`, "PATCH", { resident: c.resident })));
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+  }
+}
+
 export async function guardarOficial(id: string | null, form: OficialForm): Promise<Resultado> {
   const { datos, errores } = validarOficial(form);
   if (!datos) return { ok: false, message: errores.join(" ") };
   if (id && !idOk(id)) return invalido;
-  return con(false, id ? mutar(`/oficiales/${id}`, "PATCH", datos) : mutar("/oficiales", "POST", datos));
+  const antes = id ? await leerOficial(id) : null;
+  const r = await (id ? mutar(`/oficiales/${id}`, "PATCH", datos) : mutar("/oficiales", "POST", datos));
+  if (r.ok) await nombrarEnObras(antes, datos as { name: string; obraIds: string[] });
+  if (r.ok) refrescar(false);
+  return r;
 }
 
 export async function borrarOficial(id: string): Promise<Resultado> {
   if (!idOk(id)) return invalido;
-  return con(false, mutar(`/oficiales/${id}`, "DELETE"));
+  const antes = await leerOficial(id);
+  const r = await mutar(`/oficiales/${id}`, "DELETE");
+  if (r.ok) await nombrarEnObras(antes, null);
+  if (r.ok) refrescar(false);
+  return r;
 }
 
 export async function darAccesoOficial(id: string, username: string, password: string): Promise<Resultado> {

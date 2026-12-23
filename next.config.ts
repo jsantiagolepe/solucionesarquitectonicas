@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/login/index.html", destination: "/login", permanent: true },
       { source: "/cliente/index.html", destination: "/cliente", permanent: true },
+      { source: "/admin/cuadrillas", destination: "/admin/personal", permanent: false },
       { source: "/admin/index.html", destination: "/admin", permanent: true },
     ];
   },

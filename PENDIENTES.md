@@ -122,7 +122,8 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 
 **Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**
 - [x] Embudo y Comisiones quitados del panel (23 dic 2026): eran de ejemplo y no se van a usar
-- [ ] Cuadrillas, proveedores y materiales (con precios y bodega)
+- [x] Personal (antes Cuadrillas), proveedores y materiales comprados por obra (23 dic 2026)
+- [x] El residente se elige de la lista en cada obra (23 dic 2026)
 - [ ] Agenda de hoy (citas, visitas) → Google Calendar
 
 **De Inmo Js que falta traer**
@@ -138,7 +139,6 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Página por proyecto `/proyectos/[slug]` (la API ya tiene `GET /solucionesarquitectonicas/proyectos/:slug`)
 - [ ] Catálogo público de modelos (sin costos)
 - [ ] El formulario de contacto guarda el **prospecto en el CRM** además de abrir WhatsApp
-- [ ] Convertir las secciones de ejemplo del panel (cuadrillas, proveedores, materiales) a datos reales
 - [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos
 - [ ] Avisos automáticos por WhatsApp con **n8n** (fotos nuevas, pagos, cambio de etapa)
 - [ ] (Futuro) App móvil en **React Native** usando la misma API

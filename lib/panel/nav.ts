@@ -36,9 +36,9 @@ export const NAV: NavGroup[] = [
     label: "Operación",
     items: [
       { href: "/admin/oficiales", label: "Residente de obra", icon: "oficiales", count: "oficiales" },
-      { href: "/admin/cuadrillas", label: "Cuadrillas", icon: "cuadrillas", demo: true },
-      { href: "/admin/proveedores", label: "Proveedores", icon: "proveedores", demo: true },
-      { href: "/admin/materiales", label: "Materiales", icon: "materiales", demo: true },
+      { href: "/admin/personal", label: "Personal", icon: "cuadrillas" },
+      { href: "/admin/proveedores", label: "Proveedores", icon: "proveedores" },
+      { href: "/admin/materiales", label: "Materiales", icon: "materiales" },
     ],
   },
   {

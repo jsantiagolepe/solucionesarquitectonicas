@@ -210,7 +210,11 @@ function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
 }
 
 function OficialEditor({ oficial, obras, avances, onCreado, onClose, usuarios, superadmin }: { oficial: Oficial | null; obras: Obra[]; avances: Avance[]; onCreado: (id: string) => void; onClose: () => void; usuarios: UsuarioPanel[]; superadmin: boolean }) {
-  const [f, setF] = useState<OficialForm>(oficial ? oficialAForm(oficial) : oficialVacio());
+  const [f, setF] = useState<OficialForm>(() => {
+    const inicial = oficial ? oficialAForm(oficial) : oficialVacio();
+    // Una obra ya eliminada haría que el backend rechace el cambio.
+    return { ...inicial, obraIds: inicial.obraIds.filter((id) => obras.some((o) => o._id === id)) };
+  });
   const [errores, setErrores] = useState<string[]>([]);
   const { pendiente, msg, correr } = useAccion();
   const set = <K extends keyof OficialForm>(k: K, v: OficialForm[K]) => setF((x) => ({ ...x, [k]: v }));

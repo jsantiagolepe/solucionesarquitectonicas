@@ -248,3 +248,9 @@ export interface Resultado {
 export interface ResultadoTablero extends Resultado {
   tablero?: DatosTablero;
 }
+
+/* ---- Operación de las obras ---- */
+export interface Trabajador { _id: string; name: string; oficio: string; phone: string; pago: string; notes: string; active: boolean; obraIds: string[] }
+export interface Proveedor { _id: string; name: string; category: string; contact: string; phone: string; email: string; credit: string; delivery: string; notes: string; active: boolean }
+/** Un material comprado para una obra; el total lo calcula el backend. */
+export interface Compra { _id: string; obraId: string; proveedorId: string | null; date: string; material: string; unit: string; quantity: number; unitPrice: number; total: number; folio: string; notes: string }
