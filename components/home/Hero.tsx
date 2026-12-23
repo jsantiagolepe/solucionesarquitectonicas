@@ -1,5 +1,8 @@
 import Image from "next/image";
+import CasasPortada from "@/components/home/CasasPortada";
+import type { Casa } from "@/data/casas";
 import type { HeroSlide } from "@/lib/api";
+import { aLaVenta } from "@/lib/filtros";
 import { pad } from "@/lib/format";
 
 const TICKER = [
@@ -7,7 +10,11 @@ const TICKER = [
   "Visualización 3D", "Construcción", "Interiorismo", "Créditos Infonavit y bancarios",
 ];
 
-export function Hero({ slides }: { slides: HeroSlide[] }) {
+/** Cuántas casas pasan por la portada (las destacadas van primero). */
+const MAX_CASAS = 6;
+
+export function Hero({ slides, casas }: { slides: HeroSlide[]; casas: Casa[] }) {
+  const venta = aLaVenta(casas).sort((a, b) => Number(!!b.feature) - Number(!!a.feature));
   return (
     <>
       <section className="hero" id="inicio" style={{ padding: 0 }}>
@@ -31,17 +38,26 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
         </div>
         <div className="hero-content">
           <div className="wrap">
-            <p className="mono hero-kicker">Arquitectos en Colima · Diseño, construcción y venta de casas</p>
-            <h1>
-              <span className="ln"><span>Diseñamos</span></span>{" "}
-              <span className="ln"><span>espacios que</span></span>{" "}
-              <span className="ln"><span className="serif">se habitan.</span></span>
-            </h1>
+            <div className="hero-main">
+              <div>
+                <p className="mono hero-kicker">Arquitectos en Colima · Diseño, construcción y venta de casas</p>
+                <h1>
+                  <span className="ln"><span>Diseñamos</span></span>{" "}
+                  <span className="ln"><span>espacios que</span></span>{" "}
+                  <span className="ln"><span className="serif">se habitan.</span></span>
+                </h1>
+              </div>
+              <CasasPortada casas={venta.slice(0, MAX_CASAS)} total={venta.length} />
+            </div>
             <div className="hero-foot">
               <p>
                 Arquitectos en Colima: diseñamos, construimos y vendemos casas de líneas limpias, luz cálida y
                 materiales honestos. Del primer trazo a tus escrituras.
               </p>
+              <div className="hero-cta">
+                <a href="#venta" className="on">Comprar una casa</a>
+                <a href="#proceso">Construir mi casa</a>
+              </div>
               <div className="slide-meta">
                 <div className="slide-name mono"><span id="sIdx">Proyecto 01</span><b id="sName">{slides[0]?.name}</b></div>
                 <div className="slide-count mono">

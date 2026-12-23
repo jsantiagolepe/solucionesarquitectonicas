@@ -38,7 +38,7 @@ export default async function Home() {
       <Splash />
       <Header home />
       <main>
-        <Hero slides={hero} />
+        <Hero slides={hero} casas={casas} />
         <Estudio />
         <Caminos />
         <Proyectos proyectos={proyectos} />
