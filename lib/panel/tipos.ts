@@ -201,10 +201,12 @@ export interface Oficial {
 }
 
 /* ---- Tablero del equipo ---- */
-// Los que se usan hoy. El backend también conoce "obra" (Residente de obra):
-// para volver a mostrarlo basta con agregar aquí ["obra", "Residente de obra"].
-export const PUESTOS = [["desarrollo", "Desarrollo"], ["arquitectura", "Arquitectura"], ["ventas", "Ventas"]] as const;
+// Puesto y nombre de quien lo ocupa: en pantalla se lee el nombre. Si cambia la
+// persona, cambia aquí el nombre y en Tablero > Equipo su cuenta.
+// El backend también conoce "obra" (Residente de obra): se muestra agregándolo.
+export const PUESTOS = [["desarrollo", "Julio Santiago"], ["arquitectura", "Arturo Palacios"], ["ventas", "Saul Navarro"]] as const;
 export type Puesto = (typeof PUESTOS)[number][0];
+export const ROL: Record<Puesto, string> = { desarrollo: "Desarrollo", arquitectura: "Arquitectura", ventas: "Ventas" };
 export const TAREA_ESTADOS = [["pendiente", "Por hacer"], ["proceso", "En proceso"], ["hecha", "Hecho"]] as const;
 export type TareaEstado = (typeof TAREA_ESTADOS)[number][0];
 export interface TareaTablero {

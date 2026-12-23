@@ -7,7 +7,7 @@ import {
 import { relativo } from "@/lib/obra/bitacora";
 import { iniciales } from "@/lib/panel/metricas";
 import { AVISO_CALENDARIO, SIGUIENTE, columna, enlaceCalendario, hoyColima, vence } from "@/lib/panel/tablero";
-import { PUESTOS, TAREA_ESTADOS, type DatosTablero, type PersonaTablero, type Puesto, type ResultadoTablero, type TareaEstado, type TareaTablero } from "@/lib/panel/tipos";
+import { PUESTOS, ROL, TAREA_ESTADOS, type DatosTablero, type PersonaTablero, type Puesto, type ResultadoTablero, type TareaEstado, type TareaTablero } from "@/lib/panel/tipos";
 import Drawer from "./Drawer";
 import { Icon } from "./Icon";
 import { Campo, Radios } from "./campos";
@@ -15,12 +15,12 @@ import "./tablero.css";
 
 const CADA_MS = 60_000; // cada cuánto se ven los cambios de los demás
 const HECHAS_A_LA_VISTA = 6;
-const LABEL = Object.fromEntries(PUESTOS) as Record<Puesto, string>;
+const NOMBRE = Object.fromEntries(PUESTOS) as Record<Puesto, string>;
 type Aviso = { ok: boolean; text: string };
 
-function Cara({ p }: { p: PersonaTablero | null }) {
+function Cara({ p, nombre }: { p: PersonaTablero | null; nombre: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <span className={`tb-cara${p ? "" : " libre"}`}>{p?.img ? <img src={p.img} alt="" referrerPolicy="no-referrer" /> : p ? iniciales(p.name) : "+"}</span>;
+  return <span className={`tb-cara${p ? "" : " libre"}`}>{p?.img ? <img src={p.img} alt="" referrerPolicy="no-referrer" /> : iniciales(nombre)}</span>;
 }
 
 /** Panel > Tablero: las tareas del equipo en tres columnas. */
@@ -83,8 +83,13 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
     correr(() => actualizarTarea(id, { estado }));
   }
 
-  const equipoVisible = datos.equipo.filter((e) => e.puesto in LABEL);
+  const equipoVisible = datos.equipo.filter((e) => e.puesto in NOMBRE);
   const persona = (p: Puesto) => equipoVisible.find((e) => e.puesto === p)?.persona ?? null;
+  // La cuenta puede traer el correo en vez del nombre (Apple no siempre lo da).
+  const pidio = (t: TareaTablero) => {
+    const e = equipoVisible.find((x) => x.persona && x.persona.id === t.creadaPor.id);
+    return e ? NOMBRE[e.puesto] : t.creadaPor.nombre || "el equipo";
+  };
   const tareas = filtro ? datos.tareas.filter((t) => t.puesto === filtro) : datos.tareas;
   const actual = abierta ? datos.tareas.find((t) => t._id === abierta) ?? null : null;
   const c = datos.calendario;
@@ -113,8 +118,8 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
           const n = datos.tareas.filter((t) => t.puesto === e.puesto && t.estado !== "hecha").length;
           return (
             <button key={e.puesto} className={filtro === e.puesto ? "on" : ""} aria-pressed={filtro === e.puesto} onClick={() => setFiltro(filtro === e.puesto ? null : e.puesto)}>
-              <Cara p={e.persona} />
-              <span><b>{e.label}</b><small>{e.persona ? (e.persona.id === yo.id ? `${e.persona.name} (tú)` : e.persona.name) : "Todavía sin cuenta"}</small></span>
+              <Cara p={e.persona} nombre={NOMBRE[e.puesto]} />
+              <span><b>{NOMBRE[e.puesto]}{e.persona?.id === yo.id && " (tú)"}</b><small>{ROL[e.puesto]}{!e.persona && " · todavía sin cuenta"}</small></span>
               <em title={`${n} sin terminar`}>{n}</em>
             </button>
           );
@@ -141,7 +146,7 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
                   <article key={t._id} className={`kc tb-t${drag === t._id ? " drag" : ""}${estado === "hecha" ? " hecha" : ""}`} draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t._id); setDrag(t._id); }} onDragEnd={() => { setDrag(null); setOver(null); }}>
                     <button className="tb-abrir" onClick={() => setAbierta(t._id)}><b>{t.titulo}</b>{t.nota && <small>{t.nota}</small>}</button>
                     <div className="tb-pie">
-                      <span className="tb-quien"><Cara p={persona(t.puesto)} />{LABEL[t.puesto] ?? "Sin asignar"}</span>
+                      <span className="tb-quien" title={NOMBRE[t.puesto]}>{NOMBRE[t.puesto] ? <><Cara p={persona(t.puesto)} nombre={NOMBRE[t.puesto]} />{NOMBRE[t.puesto].split(" ")[0]}</> : "Sin asignar"}</span>
                       {v && <span className={`tb-fecha ${v.tono}`} title={t.enCalendario ? "Está en su Google Calendar" : undefined}>{t.enCalendario && <Icon name="calendario" />}{v.texto}</span>}
                       <button className="chip-btn" onClick={() => mover(t._id, SIGUIENTE[estado].a)} aria-label={`${SIGUIENTE[estado].label}: ${t.titulo}`}>{SIGUIENTE[estado].label}</button>
                     </div>
@@ -157,7 +162,7 @@ export default function Tablero({ inicial, yo, hoy: hoyInicial, cal, nueva }: { 
 
       {actual && (
         <Editar
-          key={actual._id} t={actual} conEnlace={!datos.iphone} onClose={() => setAbierta(null)}
+          key={actual._id} t={actual} pidio={pidio(actual)} conEnlace={!datos.iphone} onClose={() => setAbierta(null)}
           guardar={(cambios) => correr(() => actualizarTarea(actual._id, cambios))}
           borrar={() => correr(() => borrarTarea(actual._id))}
         />
@@ -198,7 +203,7 @@ function Nueva({ puesto, enfocar, crear }: { puesto: Puesto; enfocar: boolean; c
   );
 }
 
-function Editar({ t, conEnlace, onClose, guardar, borrar }: { t: TareaTablero; conEnlace: boolean; onClose: () => void; guardar: (c: Partial<TareaForm>) => Promise<boolean>; borrar: () => Promise<boolean> }) {
+function Editar({ t, pidio, conEnlace, onClose, guardar, borrar }: { t: TareaTablero; pidio: string; conEnlace: boolean; onClose: () => void; guardar: (c: Partial<TareaForm>) => Promise<boolean>; borrar: () => Promise<boolean> }) {
   const [f, setF] = useState({ titulo: t.titulo, nota: t.nota, puesto: t.puesto, estado: t.estado, fecha: t.fecha, hora: t.hora });
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(false);
@@ -229,7 +234,7 @@ function Editar({ t, conEnlace, onClose, guardar, borrar }: { t: TareaTablero; c
         ) : enlace && conEnlace ? (
           <a className="chip-btn tb-cal" href={enlace} target="_blank" rel="noopener"><Icon name="calendario" />Agregar a mi Google Calendar</a>
         ) : null}
-        <p className="note">La pidió {t.creadaPor.nombre || "el equipo"} · {relativo(t.createdAt)}</p>
+        <p className="note">La pidió {pidio} · {relativo(t.createdAt)}</p>
         {error && <div className="errs" role="alert">No se pudo guardar. Revisa los datos e inténtalo otra vez.</div>}
       </form>
       <div className="form-bar">
@@ -302,12 +307,12 @@ function Equipo({ datos, ocupado, onClose, asignar }: { datos: DatosTablero; ocu
   return (
     <Drawer title="Equipo" onClose={onClose}>
       <div className="body">
-        <p className="note">Las tareas se dejan al puesto. Puedes apuntarle cosas a Ventas desde hoy: cuando entre esa persona, la eliges aquí y ya son suyas.</p>
-        {datos.equipo.filter((e) => e.puesto in LABEL).map((e) => (
-          <Campo key={e.puesto} label={e.label}>
+        <p className="note">Elige con qué cuenta entra cada quien. Así sus tareas le llegan a su calendario.</p>
+        {datos.equipo.filter((e) => e.puesto in NOMBRE).map((e) => (
+          <Campo key={e.puesto} label={`${NOMBRE[e.puesto]} · ${ROL[e.puesto]}`}>
             <select value={e.persona?.id ?? ""} disabled={ocupado} onChange={(ev) => asignar(e.puesto, ev.target.value || null)}>
               <option value="">Nadie todavía</option>
-              {datos.cuentas.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.email}</option>)}
+              {datos.cuentas.map((c) => <option key={c.id} value={c.id}>{c.name === c.email ? c.email : `${c.name} · ${c.email}`}</option>)}
             </select>
           </Campo>
         ))}

@@ -108,6 +108,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 
 **Tablero del equipo (22 dic 2026)**
 - [x] `/admin` es un tablero de tareas en 3 columnas (Por hacer, En proceso, Hecho) para 3 puestos: Desarrollo, Arquitectura y Ventas (Residente de obra está oculto por ahora; se vuelve a mostrar agregándolo en `PUESTOS`, `lib/panel/tipos.ts`). Alta rápida, arrastrar o usar el botón (celular), fecha y hora, nota, filtro por persona. Los números de antes están en `/admin/resumen`
+- [x] En pantalla se lee el nombre de cada quien (Julio Santiago, Arturo Palacios, Saul Navarro) y su puesto en chico; los nombres están en `PUESTOS`, `lib/panel/tipos.ts`
 - [x] Las tareas se dejan al **puesto**: se le puede apuntar algo a Ventas aunque esa persona todavía no entre. El superadministrador elige quién ocupa cada puesto en el botón **Equipo**
 - [x] Google Calendar: cada quien conecta el suyo una vez y sus tareas con fecha se ponen, se mueven y se quitan solas, en un calendario aparte ("Tareas · Soluciones en arquitectura"). La app no puede ver sus otros calendarios. Mientras no esté configurado, cada tarea con fecha trae el botón "Agregar a mi Google Calendar"
 - [x] Google Cloud listo (22 dic 2026): Google Calendar API encendida, permiso `calendar.app.created` agregado (Google lo clasifica como **no sensible**), direcciones de regreso en el cliente web y el arquitecto como usuario de prueba
