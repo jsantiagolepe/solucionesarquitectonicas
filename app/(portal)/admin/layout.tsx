@@ -7,7 +7,7 @@ import "./panel.css";
 
 // Privado: no se indexa y cada título termina con el nombre del panel.
 export const metadata: Metadata = {
-  title: { default: "Panel · aP Soluciones", template: "%s · Panel aP Soluciones" },
+  title: { default: "Panel · Soluciones en arquitectura e inmobiliaria", template: "%s · Panel · Soluciones en arquitectura e inmobiliaria" },
   robots: { index: false, follow: false },
 };
 

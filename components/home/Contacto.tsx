@@ -38,7 +38,7 @@ export function Contacto() {
                 </div>
               </div>
               <div className="map">
-                <iframe src={m.embed} title="Ubicación de la oficina de aP en Colima" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                <iframe src={m.embed} title="Ubicación de la oficina en Colima" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
                 <span className="pin"><b><LogoMark strokeWidth={70} /></b></span>
                 <span className="coord mono">{Math.abs(o.lat).toFixed(4)}° N · {Math.abs(o.lng).toFixed(4)}° O</span>
               </div>

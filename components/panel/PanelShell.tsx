@@ -53,7 +53,7 @@ export default function PanelShell({ user, conteos, avisos, children }: { user: 
         <div className="prof">
           <span className="av">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {user.img ? <img src={user.img} alt="" referrerPolicy="no-referrer" /> : iniciales(user.name) || "aP"}
+            {user.img ? <img src={user.img} alt="" referrerPolicy="no-referrer" /> : iniciales(user.name) || "SA"}
           </span>
           <div>
             <b title={user.name}>{user.name}</b>

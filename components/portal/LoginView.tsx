@@ -197,7 +197,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
                 <div className="g-pend" role="status">
                   <b>Tu cuenta quedó registrada.</b>
                   <span>{pendiente} todavía no tiene acceso. Pide al estudio que te lo dé (como cliente, oficial o administrador); en cuanto lo haga, vuelve aquí y entra igual que hoy.</span>
-                  <a className="btn ghost sm" href={waLink(`Hola, ya me registré en el portal de aP Soluciones con ${pendiente}. ¿Me das acceso?`)} target="_blank" rel="noopener">Pedir acceso por WhatsApp <i>↗</i></a>
+                  <a className="btn ghost sm" href={waLink(`Hola, ya me registré en el portal de Soluciones en arquitectura e inmobiliaria con ${pendiente}. ¿Me das acceso?`)} target="_blank" rel="noopener">Pedir acceso por WhatsApp <i>↗</i></a>
                 </div>
               )}
               {msg && <div className="g-err" role="alert">{msg}</div>}
@@ -215,7 +215,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
                 {pMsg && <div className="g-wrap"><div className="g-err" role="alert">{pMsg}</div></div>}
                 <div className="row">
                   <span className="check" style={{ opacity: 0.7 }}>Para cuando no puedes usar lo de arriba</span>
-                  <a href={waLink("Hola, olvidé mi contraseña del portal de aP Soluciones. ¿Me ayudan con una nueva?")} className="forgot" target="_blank" rel="noopener">¿La olvidaste?</a>
+                  <a href={waLink("Hola, olvidé mi contraseña del portal de Soluciones en arquitectura e inmobiliaria. ¿Me ayudan con una nueva?")} className="forgot" target="_blank" rel="noopener">¿La olvidaste?</a>
                 </div>
                 <button className="btn submit" type="submit" disabled={pEnviando}>{pEnviando ? "Verificando…" : "Entrar"} <i>→</i></button>
               </form>
@@ -226,7 +226,7 @@ export default function LoginView({ googleClientId, appleClientId, sesiones, err
               <span><b>¿Primera vez?</b> Entra con Google{appleClientId ? " o Apple" : ""}: tu cuenta queda registrada y el estudio te da acceso. ¿Solo quieres conocer el portal? <a href="/cliente/demo" style={{ textDecoration: "underline" }}>Ve la demostración</a>.</span>
             </div>
           </div>
-          <div className="foot mono"><span>© {new Date().getFullYear()} aP</span><span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></span></div>
+          <div className="foot mono"><span>© {new Date().getFullYear()}</span><span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></span></div>
         </main>
       </div>
       <div id="go" className={go ? "on" : ""}>

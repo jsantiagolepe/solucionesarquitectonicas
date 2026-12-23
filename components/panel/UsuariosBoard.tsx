@@ -152,7 +152,7 @@ function Asignar({ u, oficiales, clientes, obras, onClose }: { u: UsuarioPanel; 
         {tipo === "admin" && u.estado === "admin" && (
           <AccesoPortal
             nombre={u.name} telefono="" email={u.email} username={u.username} accessEnabled={u.accessEnabled} lastLoginAt={null}
-            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso al panel · aP Soluciones" quien="el administrador" mensaje={mensajeAccesoAdmin}
+            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso al panel · Soluciones en arquitectura e inmobiliaria" quien="el administrador" mensaje={mensajeAccesoAdmin}
             dar={(us, p) => darAccesoUsuario(u.id, us, p)} cambiar={(en) => cambiarAccesoUsuario(u.id, en)} quitar={() => quitarAccesoUsuario(u.id)}
           />
         )}

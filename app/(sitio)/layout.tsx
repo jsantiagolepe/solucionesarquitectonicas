@@ -7,11 +7,11 @@ import "./sitio.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Arquitectos en Colima · Diseño, construcción y casas en venta | aP Soluciones",
-    template: "%s | aP Soluciones en arquitectura e inmobiliaria",
+    default: "Arquitectos en Colima · Diseño, construcción y casas en venta | Soluciones en arquitectura e inmobiliaria",
+    template: "%s | Soluciones en arquitectura e inmobiliaria",
   },
   description: SITE.description,
-  applicationName: SITE.shortName,
+  applicationName: SITE.name,
   authors: [{ name: SITE.name }],
   creator: SITE.name,
   publisher: SITE.name,

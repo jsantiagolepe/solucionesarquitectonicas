@@ -1,4 +1,4 @@
-# aP · Soluciones en arquitectura e inmobiliaria
+# Soluciones en arquitectura e inmobiliaria
 
 Sitio web, casas en venta, portal del cliente y CRM. Hecho con **Next.js 16** (App Router + TypeScript) y publicado en Vercel.
 

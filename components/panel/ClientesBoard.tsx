@@ -191,7 +191,7 @@ function ClienteEditor({ cliente, obras, contrato, aviso, onCreado, onClose, usu
         {cliente ? (
           <AccesoPortal
             nombre={cliente.name} telefono={cliente.phone} email={cliente.email} username={cliente.username} accessEnabled={cliente.accessEnabled} lastLoginAt={cliente.lastLoginAt}
-            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso al portal de tu obra · aP Soluciones" quien="el cliente" mensaje={mensajeAcceso}
+            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso al portal de tu obra · Soluciones en arquitectura e inmobiliaria" quien="el cliente" mensaje={mensajeAcceso}
             dar={(u, pw) => darAccesoCliente(cliente._id, u, pw)} cambiar={(en) => cambiarAccesoCliente(cliente._id, en)} quitar={() => quitarAccesoCliente(cliente._id)}
           />
         ) : <p className="note">Guarda el cliente para darle usuario y contraseña del portal.</p>}

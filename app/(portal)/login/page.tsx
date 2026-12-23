@@ -7,7 +7,7 @@ import { PANEL_COOKIE } from "@/lib/panel/session";
 import { CLIENTE_COOKIE } from "@/lib/portal/session";
 import "./login.css";
 
-export const metadata: Metadata = { title: "Acceso · aP Soluciones en arquitectura e inmobiliaria" };
+export const metadata: Metadata = { title: "Acceso · Soluciones en arquitectura e inmobiliaria" };
 
 // Los ID de Google y Apple los da el backend (la web no guarda configuración de
 // acceso). Si el backend no responde, queda el usuario y contraseña.

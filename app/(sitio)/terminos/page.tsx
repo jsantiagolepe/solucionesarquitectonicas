@@ -4,7 +4,7 @@ import { LEGAL, SITE, TELEFONO, waLink } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Términos de uso",
-  description: "Reglas para usar la página, el portal de clientes y el panel de aP Soluciones en arquitectura e inmobiliaria.",
+  description: "Reglas para usar la página, el portal de clientes y el panel de Soluciones en arquitectura e inmobiliaria.",
   alternates: { canonical: "/terminos" },
 };
 

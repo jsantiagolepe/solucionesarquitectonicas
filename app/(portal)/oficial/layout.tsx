@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./oficial.css";
 
 export const metadata: Metadata = {
-  title: { default: "Oficial de obra · aP Soluciones", template: "%s · Oficial de obra · aP Soluciones" },
+  title: { default: "Oficial de obra · Soluciones en arquitectura e inmobiliaria", template: "%s · Oficial de obra · Soluciones en arquitectura e inmobiliaria" },
   robots: { index: false, follow: false },
 };
 

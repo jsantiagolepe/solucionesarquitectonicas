@@ -13,11 +13,19 @@ import { Portal } from "@/components/home/Portal";
 import { Servicios } from "@/components/home/Servicios";
 import { Contacto } from "@/components/home/Contacto";
 import { JsonLd } from "@/components/JsonLd";
+import { SITE } from "@/data/site";
 import { orgJsonLd, websiteJsonLd } from "@/lib/seo";
 import { getCasas, getHero, getProyectos } from "@/lib/api";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  // Lo que sale al compartir por WhatsApp o Facebook. Es más corto que el título
+  // de Google porque ahí solo caben dos renglones y el nombre se cortaba.
+  openGraph: {
+    type: "website", locale: "es_MX", siteName: SITE.name, url: "/",
+    title: `Arquitectos en Colima · ${SITE.name}`,
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: SITE.name }],
+  },
 };
 
 // Casas, proyectos y fotos vienen del backend; la página se regenera cada 5 min.

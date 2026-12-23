@@ -14,7 +14,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
         <div className="slides" id="slides">
           {slides.map((s, i) => (
             <div key={s.img} className={`slide${i === 0 ? " active" : ""}`} data-name={s.name}>
-              <Image src={s.img} alt={`${s.name}, proyecto de aP Soluciones en arquitectura`} fill priority={i === 0} sizes="100vw" />
+              <Image src={s.img} alt={`${s.name}, proyecto de Soluciones en arquitectura e inmobiliaria`} fill priority={i === 0} sizes="100vw" />
             </div>
           ))}
         </div>

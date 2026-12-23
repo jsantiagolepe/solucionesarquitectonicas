@@ -379,5 +379,5 @@ export function mensajeAccesoOficial(nombre: string, usuario: string, password: 
 
 /** Mensaje para un administrador con su usuario de respaldo. */
 export function mensajeAccesoAdmin(nombre: string, usuario: string, password: string, url: string) {
-  return `Hola ${nombre}, ya tienes acceso al panel de aP Soluciones: ${url}\nEntra con tu cuenta de Google o, si no puedes, con:\nUsuario: ${usuario}\nContraseña: ${password}`;
+  return `Hola ${nombre}, ya tienes acceso al panel de Soluciones en arquitectura e inmobiliaria: ${url}\nEntra con tu cuenta de Google o, si no puedes, con:\nUsuario: ${usuario}\nContraseña: ${password}`;
 }

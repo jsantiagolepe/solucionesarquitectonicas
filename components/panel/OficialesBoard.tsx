@@ -268,7 +268,7 @@ function OficialEditor({ oficial, obras, avances, onCreado, onClose, usuarios, s
         {oficial ? (
           <AccesoPortal
             nombre={oficial.name} telefono={oficial.phone} email={oficial.email} username={oficial.username} accessEnabled={oficial.accessEnabled} lastLoginAt={oficial.lastLoginAt}
-            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso para subir fotos de obra · aP Soluciones" quien="el oficial" mensaje={mensajeAccesoOficial}
+            etiqueta="Respaldo de Google" rutaLogin="/login" asunto="Tu acceso para subir fotos de obra · Soluciones en arquitectura e inmobiliaria" quien="el oficial" mensaje={mensajeAccesoOficial}
             dar={(u, p) => darAccesoOficial(oficial._id, u, p)} cambiar={(en) => cambiarAccesoOficial(oficial._id, en)} quitar={() => quitarAccesoOficial(oficial._id)}
           />
         ) : <p className="note">Guarda el oficial para darle usuario y contraseña.</p>}

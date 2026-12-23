@@ -2,8 +2,7 @@
    CONFIGURACIÓN DEL SITIO — datos de contacto y SEO
    ========================================================= */
 export const SITE = {
-  name: "aP Soluciones en arquitectura e inmobiliaria",
-  shortName: "aP Soluciones",
+  name: "Soluciones en arquitectura e inmobiliaria",
   // Dominio propio (Hostinger → Vercel). NEXT_PUBLIC_SITE_URL lo puede reemplazar
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.solucionesenarquitectura.com").replace(/\/$/, ""),
   description:

@@ -4,7 +4,7 @@ import { LEGAL, SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Aviso de privacidad",
-  description: "Qué datos personales usa aP Soluciones en arquitectura e inmobiliaria, para qué, y cómo pedir que se corrijan o se borren.",
+  description: "Qué datos personales usa Soluciones en arquitectura e inmobiliaria, para qué, y cómo pedir que se corrijan o se borren.",
   alternates: { canonical: "/privacidad" },
 };
 

@@ -12,7 +12,7 @@ import {
 
 function Brand() {
   return (
-    <a href="/" className="brand" aria-label="aP Soluciones en arquitectura e inmobiliaria">
+    <a href="/" className="brand" aria-label="Soluciones en arquitectura e inmobiliaria">
       <svg viewBox="260 430 750 490" aria-hidden="true"><path className="logo-path" d={LOGO_D} /></svg>
       <span className="bar" />
       <span className="txt"><b>Soluciones</b>en arquitectura<span className="inm">e inmobiliaria</span></span>
@@ -329,10 +329,10 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
                   const sem = semanaDeObra(a.createdAt, o.startDate);
                   return (
                     <article key={a._id} className="post">
-                      <span className="av">{a.autor.tipo === "admin" ? "aP" : iniciales(a.autor.nombre.replace(/^Arq\.?\s*/i, ""))}</span>
+                      <span className="av">{a.autor.tipo === "admin" ? "SA" : iniciales(a.autor.nombre.replace(/^Arq\.?\s*/i, ""))}</span>
                       <div>
                         <header>
-                          <span><span className="mo-tag">{partidaDe(a)}</span> <b>{a.autor.tipo === "admin" ? "aP Soluciones" : a.autor.nombre}</b> <span className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>{a.autor.tipo === "admin" ? "Estudio" : "Oficial de obra"}</span></span>
+                          <span><span className="mo-tag">{partidaDe(a)}</span> <b>{a.autor.tipo === "admin" ? "Soluciones en arquitectura e inmobiliaria" : a.autor.nombre}</b> <span className="mono" style={{ color: "var(--mute)", fontSize: ".62rem" }}>{a.autor.tipo === "admin" ? "Estudio" : "Oficial de obra"}</span></span>
                           <small>{sem ? `Sem ${sem} · ` : ""}{fechaHora(a.createdAt)}</small>
                         </header>
                         {a.comentario && <p>{a.comentario}</p>}
@@ -354,7 +354,7 @@ export default function MiObraView({ datos }: { datos: MiObra }) {
                   {o.oficiales.map((n) => <div key={n}><span>{n}<small>Oficial de obra · fotos semanales</small></span></div>)}
                   {o.resident && <div><span>{o.resident}<small>Residente de obra</small></span></div>}
                   {c.seller && <div><span>{c.seller}<small>Asesor · pagos y documentos</small></span></div>}
-                  <div><span>aP Soluciones<small>Arquitecto responsable</small></span></div>
+                  <div><span>Soluciones en arquitectura e inmobiliaria<small>Arquitecto responsable</small></span></div>
                 </div>
                 <a className="btn" style={{ marginTop: "1.4rem" }} href={waLink(`Hola, soy ${c.name} (contrato ${c.contract}). Tengo una duda sobre mi obra.`)} target="_blank" rel="noopener">Escríbenos por WhatsApp <i>↗</i></a>
               </aside>

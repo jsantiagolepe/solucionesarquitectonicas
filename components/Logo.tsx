@@ -20,7 +20,7 @@ export function LogoMark({ className, draw, strokeWidth }: Props) {
 /** Logo completo: monograma + "Soluciones / en arquitectura / e inmobiliaria". */
 export function Brand({ href = "/" }: { href?: string }) {
   return (
-    <a href={href} className="brand" aria-label="aP Soluciones en arquitectura e inmobiliaria · inicio">
+    <a href={href} className="brand" aria-label="Soluciones en arquitectura e inmobiliaria · inicio">
       <LogoMark />
       <span className="bar" />
       <span className="txt">

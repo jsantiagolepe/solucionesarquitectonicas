@@ -10,7 +10,7 @@ export function orgJsonLd() {
     "@type": ["RealEstateAgent", "GeneralContractor"],
     "@id": `${SITE.url}/#negocio`,
     name: SITE.name,
-    alternateName: "aP Soluciones",
+    alternateName: "Soluciones en arquitectura",
     url: SITE.url,
     logo: abs("/logo.png"),
     image: abs("/og.jpg"),

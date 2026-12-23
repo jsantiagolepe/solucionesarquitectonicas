@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { LEGAL, SITE, TELEFONO, waLink } from "./site";
 import { orgJsonLd } from "@/lib/seo";
 
+it("el nombre del negocio va completo y sin el aP", () => {
+  expect(SITE.name).toBe("Soluciones en arquitectura e inmobiliaria");
+});
+
 describe("contacto", () => {
   it("Facebook lleva a su página y Google recibe el horario", () => {
     expect(SITE.facebook).toMatch(/^https:\/\/www\.facebook\.com\/[\w.]+$/);

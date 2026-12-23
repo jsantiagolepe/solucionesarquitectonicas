@@ -2,7 +2,7 @@
   "name": "solucionesarquitectonicas",
   "version": "1.0.0",
   "private": true,
-  "description": "aP Soluciones en arquitectura e inmobiliaria · sitio web, casas en venta, portal del cliente y CRM",
+  "description": "Soluciones en arquitectura e inmobiliaria · sitio web, casas en venta, portal del cliente y CRM",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
