@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { COMISIONES, CUADRILLAS, EMBUDO, MATERIALES, calcularMuro, type EtapaEmbudo, type Prospecto } from "@/lib/panel/demo";
-import { corto, iniciales, money } from "@/lib/panel/metricas";
+import { useMemo, useState } from "react";
+import { CUADRILLAS, MATERIALES, calcularMuro } from "@/lib/panel/demo";
+import { iniciales, money } from "@/lib/panel/metricas";
 
 /* Secciones con datos de ejemplo (venían en la demo del CRM). Mismo aspecto;
    se conectarán al backend en las siguientes partes (PENDIENTES.md). */
@@ -12,43 +12,6 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
     <div className="seg">
       {options.map((o) => <button key={o} className={value === o ? "on" : ""} onClick={() => onChange(o)}>{o}</button>)}
     </div>
-  );
-}
-
-export function EmbudoDemo() {
-  const [pipe, setPipe] = useState(EMBUDO);
-  const [drag, setDrag] = useState<{ de: EtapaEmbudo; id: string } | null>(null);
-  const [over, setOver] = useState<EtapaEmbudo | null>(null);
-  const total = Object.values(pipe).flat().reduce((a, x) => a + x.valor, 0);
-  function soltar(a: EtapaEmbudo) {
-    setOver(null);
-    if (!drag || drag.de === a) return;
-    setPipe((p) => {
-      const item = p[drag.de].find((x) => x.id === drag.id) as Prospecto;
-      return { ...p, [drag.de]: p[drag.de].filter((x) => x.id !== drag.id), [a]: [...p[a], item] };
-    });
-    setDrag(null);
-  }
-  return (
-    <>
-      <div className="vh">
-        <div><span className="mono" style={{ color: "var(--mute)" }}>Casas en venta</span><h1>Embudo <span className="serif">de ventas.</span></h1><p>Arrastra cada tarjeta para cambiar su etapa: de prospecto a escrituras.</p></div>
-        <div className="mono" style={{ color: "var(--mute)" }}>Valor en embudo · {corto(total)}</div>
-      </div>
-      <div className="kanban">
-        {(Object.keys(pipe) as EtapaEmbudo[]).map((k) => (
-          <div key={k} className={`kcol${over === k ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(k); }} onDragLeave={() => setOver(null)} onDrop={(e) => { e.preventDefault(); soltar(k); }}>
-            <header><b>{k}</b><small>{pipe[k].length} · {corto(pipe[k].reduce((a, x) => a + x.valor, 0))}</small></header>
-            {pipe[k].map((c) => (
-              <div key={c.id} className={`kc${drag?.id === c.id ? " drag" : ""}`} draggable onDragStart={() => setDrag({ de: k, id: c.id })} onDragEnd={() => setDrag(null)}>
-                <b>{c.nombre}</b><small>{c.interes}</small>
-                <div className="f"><span>{money(c.valor)}</span><span className="who"><span className="a" style={{ width: 26, height: 26, fontSize: ".6rem" }}>{iniciales(c.nombre)}</span></span></div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </>
   );
 }
 
@@ -116,51 +79,6 @@ export function MaterialesDemo() {
             {[["Block", `${r.piezas.toLocaleString("es-MX")} pzas`], ["Cemento", `${r.cemento} bultos`], ["Arena", `${r.arena} m³`], ["Costo de material", money(r.costo)]].map(([a, b]) => <div key={a}><span>{a}</span><b>{b}</b></div>)}
           </div>
           <p style={{ opacity: 0.45, fontSize: ".78rem", marginTop: "1rem", lineHeight: 1.5 }}>Incluye 5% de desperdicio. Mortero 1:4, rendimiento aproximado.</p>
-        </div>
-      </div>
-    </>
-  );
-}
-
-export function ComisionesDemo() {
-  const [com, setCom] = useState(COMISIONES);
-  const [w, setW] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setW(true), 60); return () => clearTimeout(t); }, []);
-  const asesores = [...new Set(com.map((c) => c.asesor))];
-  const tot = asesores.map((a) => {
-    const r = com.filter((c) => c.asesor === a);
-    return { a, pag: r.filter((c) => c.estado === "Pagada").reduce((s, c) => s + (c.valor * c.pct) / 100, 0), pen: r.filter((c) => c.estado !== "Pagada").reduce((s, c) => s + (c.valor * c.pct) / 100, 0) };
-  });
-  const mx = Math.max(...tot.map((t) => t.pag + t.pen));
-  return (
-    <>
-      <div className="vh">
-        <div><span className="mono" style={{ color: "var(--mute)" }}>Casas en venta</span><h1>Comi<span className="serif">siones.</span></h1><p>Ventas cerradas por asesor y comisión generada.</p></div>
-        <div className="acts"><button className="btn sm line" onClick={() => setCom((c) => c.map((x) => ({ ...x, estado: "Pagada" as const })))}>Marcar pendientes como pagadas <i>✓</i></button></div>
-      </div>
-      <div className="grid com">
-        <div className="card">
-          <div className="ch"><h3>Comisión por asesor</h3></div>
-          <div className="hb">
-            {tot.map((t) => (
-              <div key={t.a}>
-                <span>{t.a}</span>
-                <span className="tr"><i style={{ width: w ? `${(t.pag / mx) * 100}%` : 0 }} /><i style={{ width: w ? `${(t.pen / mx) * 100}%` : 0, left: `${(t.pag / mx) * 100}%` }} /></span>
-                <b>{corto(t.pag + t.pen)}</b>
-              </div>
-            ))}
-          </div>
-          <div className="lg"><span style={{ ["--c" as string]: "var(--ink)" }}>Pagada</span><span style={{ ["--c" as string]: "var(--wood)" }}>Pendiente</span></div>
-        </div>
-        <div className="card scroll">
-          <table className="t">
-            <thead><tr><th>Venta</th><th>Asesor</th><th className="r">Valor</th><th className="r">%</th><th className="r">Comisión</th><th>Estado</th></tr></thead>
-            <tbody>
-              {com.map((c) => (
-                <tr key={c.venta + c.asesor}><td>{c.venta}</td><td>{c.asesor}</td><td className="r">{money(c.valor)}</td><td className="r">{c.pct}%</td><td className="r">{money((c.valor * c.pct) / 100)}</td><td><span className={`pill ${c.estado === "Pagada" ? "ok" : "warn"}`}>{c.estado}</span></td></tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </div>
     </>

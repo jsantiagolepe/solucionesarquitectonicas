@@ -194,14 +194,6 @@ body{background:var(--paper)}
     @media(max-width:1100px){.mat{grid-template-columns:1fr}}
   
 
-    .com{grid-template-columns:1fr 1.4fr;align-items:start}
-    .hb div{display:grid;grid-template-columns:120px 1fr 90px;gap:1rem;align-items:center;padding:.7rem 0}
-    .hb .tr{height:26px;background:var(--bone);position:relative}
-    .hb .tr i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width 1.2s var(--ease);width:0}
-    .hb .tr i + i{background:var(--wood)}
-    .hb b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums;font-size:.9rem}
-    @media(max-width:1100px){.com{grid-template-columns:1fr}}
-
 
 /* ================= agregado para el panel real ================= */
 .side nav a .tag{margin-left:auto;font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;opacity:.55;border:1px solid var(--line-w);padding:.1rem .35rem;border-radius:999px}
@@ -512,3 +504,30 @@ table.t select{border:1px solid var(--line);border-radius:999px;padding:.35rem .
 @media(max-width:700px){.us-tipo{grid-template-columns:1fr 1fr}}
 .bt-partida{border:1px solid var(--line);border-radius:999px;background:var(--white);padding:.42rem .8rem;font:inherit;font-size:.8rem}
 .bt-meta .sa-tag{font-size:.72rem}
+/* ---- logos para fotos ---- */
+.logos{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.logo-c{display:grid;gap:1.1rem;align-content:start}
+/* cuadros claros y oscuros: se nota cuál logo tiene fondo y cuál no */
+.logo-v{display:grid;place-items:center;min-height:240px;padding:2rem;background:repeating-conic-gradient(#8d8d8d 0 25%,#7f7f7f 0 50%) 0 0/28px 28px}
+.logo-v img{max-width:min(100%,380px);max-height:200px;object-fit:contain}
+.logo-a{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.chip-btn[disabled]{opacity:.45;pointer-events:none}
+.logo-ed{position:fixed;inset:0;z-index:85;background:var(--paper);display:flex;flex-direction:column;outline:0;animation:fadein .25s}
+.logo-ed > header,.logo-ed > footer{display:flex;align-items:center;gap:.8rem;padding:1rem clamp(1rem,3vw,2rem);background:var(--white)}
+.logo-ed > header{justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo-ed > header h2{font-size:1.5rem;font-weight:300;letter-spacing:-.03em}
+.logo-ed > footer{border-top:1px solid var(--line);flex-wrap:wrap;justify-content:flex-end}
+.logo-ed > footer .note{margin-right:auto}
+.logo-op{border:0;display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end;padding:1rem clamp(1rem,3vw,2rem);border-bottom:1px solid var(--line)}
+.logo-op .ff select{padding:.55rem .8rem}
+.logo-op input[type=range]{padding:0;border:0;height:38px;width:200px;accent-color:var(--ink);background:transparent}
+.logo-g{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:1.4rem;align-content:start;align-items:start;padding:1.4rem clamp(1rem,3vw,2rem)}
+.logo-g figure{display:grid;gap:.6rem}
+.logo-g figcaption{display:flex;gap:.5rem;justify-content:space-between}
+.logo-g figcaption select{border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;font-size:.82rem;background:var(--white)}
+.logo-m{position:relative;overflow:hidden;background:var(--bone);width:100%;user-select:none}
+.logo-m > img{position:absolute;inset:0;width:100%;height:100%}
+.logo-m > img.lg-i{inset:auto;height:auto;max-width:none;transform:translate(-50%,-50%);cursor:grab;touch-action:none;outline:1px dashed rgba(255,255,255,.75);outline-offset:3px}
+.logo-m > img.lg-i:active{cursor:grabbing}
+/* ---- mapa del fraccionamiento ---- */
+.mapa-col{height:300px;border:1px solid var(--line);background:var(--bone);z-index:0;isolation:isolate}

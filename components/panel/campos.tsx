@@ -74,9 +74,11 @@ export function Chips({ value, onChange, label, placeholder }: { value: string[]
   );
 }
 
-/** Fotos: subir varias (se aligeran en el navegador y van a Cloudinary por el
+/** `alElegir` recibe las fotos en vez de subirlas (para ponerles el logo antes);
+    `alLogo` agrega el botón para ponérselo a una que ya está subida.
+    Fotos: subir varias (se aligeran en el navegador y van a Cloudinary por el
     backend), ordenar, elegir portada (la primera) y quitar. */
-export function Fotos({ value, onChange, carpeta, label = "Fotos" }: { value: string[]; onChange: (v: string[]) => void; carpeta: "casas" | "obras" | "modelos" | "proyectos"; label?: string }) {
+export function Fotos({ value, onChange, carpeta, label = "Fotos", alElegir, alLogo }: { value: string[]; onChange: (v: string[]) => void; carpeta: "casas" | "obras" | "modelos" | "proyectos"; label?: string; alElegir?: (files: File[]) => void; alLogo?: (src: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [subiendo, setSubiendo] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +89,7 @@ export function Fotos({ value, onChange, carpeta, label = "Fotos" }: { value: st
   async function subir(files: FileList | File[]) {
     const lista = [...files].filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
     if (!lista.length) return;
+    if (alElegir) return alElegir(lista);
     setError(null);
     setSubiendo((n) => n + lista.length);
     // De una en una: el backend limita las subidas por minuto.
@@ -117,6 +120,7 @@ export function Fotos({ value, onChange, carpeta, label = "Fotos" }: { value: st
                 <button type="button" aria-label="Mover a la derecha" disabled={i === value.length - 1} onClick={() => onChange(mover(value, i, i + 1))}>→</button>
               </span>
               <span style={{ display: "flex", gap: ".25rem" }}>
+                {alLogo && <button type="button" aria-label="Poner logo" title="Poner logo" onClick={() => alLogo(src)}>aP</button>}
                 {i > 0 && <button type="button" aria-label="Usar de portada" title="Usar de portada" onClick={() => onChange(mover(value, i, 0))}>★</button>}
                 <button type="button" aria-label="Quitar foto" title="Quitar" onClick={() => onChange(value.filter((x) => x !== src))}>×</button>
               </span>

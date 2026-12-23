@@ -6,13 +6,15 @@ import { useState, useTransition } from "react";
 import { borrarCasa, guardarCasa } from "@/app/(portal)/admin/actions";
 import { casaAForm, casaVacia, numero, slugify, validarCasa, type CasaForm as Form } from "@/lib/panel/forms";
 import { money } from "@/lib/panel/metricas";
+import type { LogosConfig } from "@/lib/panel/logos";
 import { ESTADO_CASA, SALE_STATUSES, type Casa, type Colonia } from "@/lib/panel/tipos";
-import { Campo, Chips, Errores, Fotos, Radios, Toggle } from "./campos";
+import { Campo, Chips, Errores, Radios, Toggle } from "./campos";
+import FotosCasa from "./FotosCasa";
 
 const SUGERIDAS = ["Doble altura", "Jardín", "Cochera techada", "Cocina integral", "Cuarto de servicio", "Roof garden", "Acepta Infonavit", "Acepta Fovissste", "Crédito bancario"];
 
 /** Alta y edición de una casa en venta (como "Nuevo" del panel de Inmo Js). */
-export default function CasaForm({ casa, codigo, orden, colonias }: { casa: Casa | null; codigo: string; orden: number; colonias: Colonia[] }) {
+export default function CasaForm({ casa, codigo, orden, colonias, logos }: { casa: Casa | null; codigo: string; orden: number; colonias: Colonia[]; logos: LogosConfig }) {
   const router = useRouter();
   const [f, setF] = useState<Form>(casa ? casaAForm(casa) : casaVacia(codigo, orden));
   const [slugTocado, setSlugTocado] = useState(!!casa);
@@ -112,7 +114,7 @@ export default function CasaForm({ casa, codigo, orden, colonias }: { casa: Casa
         <div className="form">
           <section className="fs">
             <header><h2>Fotos</h2><span className="mono">Se suben a Cloudinary</span></header>
-            <Fotos value={f.photos} onChange={(v) => set("photos", v)} carpeta="casas" />
+            <FotosCasa value={f.photos} onChange={(v) => set("photos", v)} logos={logos} />
           </section>
           <section className="fs">
             <header><h2>Publicación</h2></header>
@@ -122,7 +124,7 @@ export default function CasaForm({ casa, codigo, orden, colonias }: { casa: Casa
           </section>
           <section className="fs">
             <header><h2>Pendiente (del panel de Inmo Js)</h2></header>
-            <p className="note">Logo sobre las fotos, constructora, apartado, comisión, ubicación en el mapa y exportar la ficha. Ver <b>PENDIENTES.md</b>.</p>
+            <p className="note">Constructora, apartado, ubicación de la casa en el mapa y exportar la ficha. Ver <b>PENDIENTES.md</b>.</p>
           </section>
         </div>
       </div>

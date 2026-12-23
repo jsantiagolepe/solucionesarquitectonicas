@@ -120,24 +120,24 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Ventas (usa iPhone y no tiene Gmail): entra a /login con Apple, o con una cuenta de Google creada con su correo; luego hacerla administradora en Usuarios (decidido: puede ver todo el panel) y ponerla en Equipo → Ventas
 
 **Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**
-- [ ] Embudo de ventas (prospectos) → el formulario de contacto guarda el prospecto
-- [ ] Comisiones por asesor y venta
+- [x] Embudo y Comisiones quitados del panel (23 dic 2026): eran de ejemplo y no se van a usar
 - [ ] Cuadrillas, proveedores y materiales (con precios y bodega)
 - [ ] Agenda de hoy (citas, visitas) → Google Calendar
 
 **De Inmo Js que falta traer**
-- [ ] Logo sobre las fotos al subirlas (PhotoLogoEditor) y descargar la ficha
-- [ ] Constructora, apartado y comisión por casa; clientes compradores con INE
+- [x] Logo sobre las fotos al subirlas (23 dic 2026): dos logos en Casas en venta → Logos para fotos; se acomoda antes de subir y también se puede poner a las ya subidas
+- [ ] Descargar la ficha de la casa
+- [ ] Constructora y apartado por casa; clientes compradores con INE
 - [ ] Documentación: formato de apartado, devolución de anticipo, contratos (con folio)
 - [ ] Estadísticas de la página y de cada casa
-- [ ] Ubicación y contorno de cada fraccionamiento en el mapa
+- [x] Ubicación (latitud, longitud, radio) y contorno de cada fraccionamiento en el mapa (23 dic 2026)
 - [ ] Videos (YouTube) y tarjetas digitales
 
 **Otros**
 - [ ] Página por proyecto `/proyectos/[slug]` (la API ya tiene `GET /solucionesarquitectonicas/proyectos/:slug`)
 - [ ] Catálogo público de modelos (sin costos)
 - [ ] El formulario de contacto guarda el **prospecto en el CRM** además de abrir WhatsApp
-- [ ] Convertir las secciones de ejemplo del panel (cuadrillas, proveedores, materiales, embudo, comisiones) a datos reales
+- [ ] Convertir las secciones de ejemplo del panel (cuadrillas, proveedores, materiales) a datos reales
 - [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos
 - [ ] Avisos automáticos por WhatsApp con **n8n** (fotos nuevas, pagos, cambio de etapa)
 - [ ] (Futuro) App móvil en **React Native** usando la misma API

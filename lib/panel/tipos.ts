@@ -130,12 +130,16 @@ export interface Proyecto {
   photos?: string[];
 }
 
+export interface PuntoGeo { lat: number; lng: number }
 export interface Colonia {
   city: string;
   colony: string;
   municipality?: string;
   latitude?: number | null;
   longitude?: number | null;
+  radius?: number | null; // metros
+  boundary?: PuntoGeo[]; // contorno; vacío = círculo
+  geoSource?: string;
   geoVerified?: boolean;
 }
 

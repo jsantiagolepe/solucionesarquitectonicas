@@ -11,8 +11,10 @@ import {
   validarCasa, validarCliente, validarModelo, validarObra, validarOficial, validarProyecto, USUARIO_OK,
   type CasaForm, type ClienteForm, type ModeloForm, type ObraForm, type OficialForm, type ProyectoForm,
 } from "@/lib/panel/forms";
-import { isRedirect, panelFetch, panelJson } from "@/lib/panel/session";
+import { LOGO_SLOTS, MAX_NOMBRE_LOGO, type LogoSlot } from "@/lib/panel/logos";
+import { isRedirect, panelFetch, panelJson, requireAdmin } from "@/lib/panel/session";
 import { PUESTOS, type DatosTablero, type Puesto, type Resultado, type ResultadoTablero, type SaleStatus, type TareaEstado } from "@/lib/panel/tipos";
+import { esLinkCorto, leerCoordenadas, validarUbicacion, type UbicacionForm } from "@/lib/panel/ubicacion";
 
 const mensaje = (body: { message?: string | string[] }) => (Array.isArray(body.message) ? body.message.join(" ") : body.message);
 
@@ -125,12 +127,42 @@ export async function borrarProyecto(id: string): Promise<Resultado> {
   return con(true, mutar(`/proyectos/${id}`, "DELETE"));
 }
 
+/* ---------------- Logos para las fotos de casas ---------------- */
+
+export async function guardarLogo(slot: LogoSlot, cambios: { label?: string; url?: string; porDefecto?: true }): Promise<Resultado> {
+  if (!LOGO_SLOTS.includes(slot)) return invalido;
+  const datos: Record<string, unknown> = {};
+  if (typeof cambios.label === "string") datos.label = cambios.label.trim().slice(0, MAX_NOMBRE_LOGO);
+  if (typeof cambios.url === "string") datos.url = cambios.url;
+  if (cambios.porDefecto === true) datos.porDefecto = true;
+  return con(false, mutar(`/logos/${slot}`, "PATCH", datos));
+}
+
 /* ---------------- Fraccionamientos y usuarios ---------------- */
 
 export async function agregarColonia(city: string, colony: string): Promise<Resultado> {
   const c = city.trim(), n = colony.trim();
   if (!c || !n) return { ok: false, message: "Escribe la ciudad y el nombre." };
   return con(false, mutar("/colonias", "POST", { city: c, colony: n }));
+}
+
+export async function guardarUbicacion(city: string, colony: string, form: UbicacionForm): Promise<Resultado> {
+  if (!city.trim() || !colony.trim()) return invalido;
+  const { datos, errores } = validarUbicacion(form);
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  return con(false, mutar("/colonias", "PATCH", { city, colony, ...datos }));
+}
+
+/** Sigue un link corto de Google Maps (un salto, solo a ese dominio) para leer sus coordenadas. */
+export async function abrirLinkMaps(link: string): Promise<[string, string] | null> {
+  await requireAdmin();
+  if (typeof link !== "string" || !esLinkCorto(link)) return null;
+  try {
+    const res = await fetch(link.trim(), { redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(8000) });
+    return leerCoordenadas(res.headers.get("location") ?? "");
+  } catch {
+    return null;
+  }
 }
 
 export async function actualizarUsuario(id: string, cambios: { role?: "admin" | "user"; status?: boolean }): Promise<Resultado> {

@@ -4,7 +4,7 @@
 
 export type IconName =
   | "tablero" | "resumen" | "obras" | "modelos" | "clientes" | "cuadrillas" | "proveedores" | "materiales"
-  | "oficiales" | "inventario" | "nueva" | "pipeline" | "comisiones" | "colonias" | "documentos" | "stats"
+  | "oficiales" | "inventario" | "nueva" | "ajustes" | "colonias" | "documentos" | "stats"
   | "web" | "usuarios";
 
 export interface NavItem {
@@ -47,11 +47,10 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/admin/casas", label: "Inventario", icon: "inventario", count: "casas" },
       { href: "/admin/casas/nueva", label: "Nueva casa", icon: "nueva" },
-      { href: "/admin/embudo", label: "Embudo", icon: "pipeline", demo: true },
-      { href: "/admin/comisiones", label: "Comisiones", icon: "comisiones", demo: true },
       { href: "/admin/fraccionamientos", label: "Fraccionamientos", icon: "colonias" },
       { href: "/admin/documentacion", label: "Documentación", icon: "documentos", pronto: true },
       { href: "/admin/estadisticas", label: "Estadísticas", icon: "stats", pronto: true },
+      { href: "/admin/casas/configuracion", label: "Logos para fotos", icon: "ajustes" },
     ],
   },
   {

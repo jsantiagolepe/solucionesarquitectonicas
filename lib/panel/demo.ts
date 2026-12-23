@@ -1,33 +1,7 @@
 /* Datos de EJEMPLO de las secciones que todavía no tienen backend (las que
    venían en la demo del CRM). Cada pantalla que los usa lo dice con la
-   etiqueta "Datos de ejemplo". Ver PENDIENTES.md: embudo,
-   cuadrillas, proveedores, materiales, comisiones y agenda. */
-
-export type EtapaEmbudo = "Prospecto" | "Cotización" | "Apartado" | "En obra" | "Entregado";
-export interface Prospecto { id: string; nombre: string; interes: string; valor: number; }
-
-export const EMBUDO: Record<EtapaEmbudo, Prospecto[]> = {
-  Prospecto: [
-    { id: "p1", nombre: "Ana Beltrán", interes: "Compra · Casa Marco Verde", valor: 1980000 },
-    { id: "p2", nombre: "Ricardo Pineda", interes: "Terreno 10×30 · Modelo Volado", valor: 3600000 },
-    { id: "p3", nombre: "Laura Chávez", interes: "Remodelación de fachada", valor: 650000 },
-    { id: "p4", nombre: "Fam. Contreras", interes: "Casa a medida · 300 m²", valor: 5800000 },
-  ],
-  Cotización: [
-    { id: "p5", nombre: "Ivonne Salas", interes: "Modelo Celosía", valor: 2950000 },
-    { id: "p6", nombre: "Óscar Mendoza", interes: "Compra · Residencia Volados · crédito bancario", valor: 4850000 },
-    { id: "p7", nombre: "Constructora Real", interes: "4 casas Modelo Patio", valor: 9800000 },
-  ],
-  Apartado: [
-    { id: "p8", nombre: "Tomás Herrera", interes: "Modelo Muro · anticipo 10%", valor: 3300000 },
-    { id: "p9", nombre: "Grupo Ferrer", interes: "Compra · Casa Esquina · apartado", valor: 5200000 },
-  ],
-  "En obra": [
-    { id: "p10", nombre: "Familia Ramírez", interes: "Residencia Blanca", valor: 4150000 },
-    { id: "p11", nombre: "Grupo Ferrer", interes: "Modelo Esquina", valor: 5200000 },
-  ],
-  Entregado: [{ id: "p12", nombre: "Patricia Núñez", interes: "Modelo Celosía", valor: 2800000 }],
-};
+   etiqueta "Datos de ejemplo". Ver PENDIENTES.md:
+   cuadrillas, proveedores, materiales y agenda. */
 
 export interface Cuadrilla { oficio: string; nombre: string; personas: number; pago: string; obra: string; estado: "En obra" | "Disponible"; calif: number; icono: string; }
 
@@ -73,18 +47,6 @@ export const MATERIALES: Material[] = [
 ].map(([nombre, unidad, precio, variacion, proveedor, categoria, color, bodega]) => ({
   nombre, unidad, precio, variacion, proveedor, categoria, color, bodega,
 })) as Material[];
-
-export interface Comision { venta: string; asesor: string; valor: number; pct: number; estado: "Pagada" | "Pendiente" | "Anticipo"; }
-export const COMISIONES: Comision[] = [
-  ["Familia Ramírez", "Karla M.", 4150000, 3, "Pagada"],
-  ["Grupo Ferrer", "Andrea V.", 5200000, 3, "Pagada"],
-  ["Héctor y Ana Ruiz", "Karla M.", 3600000, 3, "Pendiente"],
-  ["Daniel Castañeda", "Diego R.", 3300000, 3, "Pendiente"],
-  ["Mariana López", "Andrea V.", 2450000, 3, "Pagada"],
-  ["Sofía Delgado", "Diego R.", 1980000, 3, "Pagada"],
-  ["Jorge Villaseñor", "Karla M.", 1350000, 4, "Pendiente"],
-  ["Tomás Herrera", "Diego R.", 3300000, 1.5, "Anticipo"],
-].map(([venta, asesor, valor, pct, estado]) => ({ venta, asesor, valor, pct, estado })) as Comision[];
 
 export const AGENDA: [string, string, string][] = [
   ["09:00", "Visita de obra", "Casa Esquina · colado de losa"],

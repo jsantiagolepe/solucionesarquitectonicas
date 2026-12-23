@@ -60,7 +60,7 @@ export async function prepararFoto(file: File, op: OpcionesFoto = {}): Promise<F
 }
 
 /** Prepara y sube una foto; regresa la URL de Cloudinary. */
-export async function subirFoto(file: File, carpeta: "casas" | "obras" | "modelos" | "proyectos"): Promise<string> {
+export async function subirFoto(file: File, carpeta: "casas" | "obras" | "modelos" | "proyectos" | "logos"): Promise<string> {
   const lista = await prepararFoto(file);
   const form = new FormData();
   form.append("folder", carpeta);

@@ -22,6 +22,14 @@ describe("menú del panel", () => {
     expect(navActivo("/admin/buscar")).toBeNull();
   });
 
+  it("casas en venta: sin embudo ni comisiones, y con la configuración de logos", () => {
+    const hrefs = NAV.find((g) => g.label === "Casas en venta")?.items.map((i) => i.href);
+    expect(hrefs).not.toContain("/admin/embudo");
+    expect(hrefs).not.toContain("/admin/comisiones");
+    expect(hrefs).toContain("/admin/casas/configuracion");
+    expect(navActivo("/admin/casas/configuracion")).toBe("/admin/casas/configuracion");
+  });
+
   it("lo primero es el tablero de tareas; los números van en Resumen", () => {
     expect(NAV[0].items.slice(0, 2).map((i) => i.label)).toEqual(["Tablero", "Resumen"]);
   });

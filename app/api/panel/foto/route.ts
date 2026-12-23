@@ -5,7 +5,7 @@ import { getPanelToken } from "@/lib/panel/session";
 // Sube una foto del panel: el navegador la manda aquí (ya aligerada, ver
 // lib/panel/foto.ts) y esta ruta la reenvía al backend con el token del panel.
 // El backend decide si se puede (admin), la revisa y la sube a Cloudinary.
-const CARPETAS = new Set(["casas", "obras", "modelos", "proyectos"]);
+const CARPETAS = new Set(["casas", "obras", "modelos", "proyectos", "logos"]);
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel no acepta cuerpos de más de 4.5 MB
 
 export async function POST(request: Request) {
