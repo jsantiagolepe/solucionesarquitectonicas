@@ -28,7 +28,7 @@ export default function Privacidad() {
           <li><b>Si llenas el formulario de contacto o pides una cotización:</b> guardamos tu nombre, lo que buscas, tu mensaje y tu teléfono (si lo escribes), para responderte. En la cotización, también las medidas y la zona de tu terreno, si las escribes. Después puedes seguir la plática por WhatsApp.</li>
           <li><b>Si entras al portal o al panel:</b> tu nombre, tu correo, tu foto de perfil (si entras con Google) y la fecha de tu último acceso. Si entras con Apple, también un identificador que Apple nos da. Si usas usuario y contraseña, la contraseña se guarda cifrada y nadie puede leerla.</li>
           <li><b>Si eres cliente:</b> además, teléfono, domicilio, RFC, datos de tu contrato, pagos, documentos, y avance y fotos de tu obra.</li>
-          <li><b>Si trabajas con nosotros en una obra:</b> además, teléfono, obras asignadas, y las fotos y comentarios que subes, con fecha y hora.</li>
+          <li><b>Si trabajas con nosotros en una obra:</b> además, teléfono, obras asignadas, y las fotos y comentarios que subes, con fecha, hora y, si lo permites, el lugar donde tomaste cada foto.</li>
         </ul>
         <p>El monto de tu contrato y tus pagos son datos patrimoniales: los usamos solo para cumplir tu contrato. No pedimos datos sensibles, como salud, religión u opiniones políticas.</p>
       </Apartado>
@@ -52,7 +52,8 @@ export default function Privacidad() {
       <Apartado titulo="La app" id="app">
         <ul>
           <li><b>Avisos:</b> si los aceptas, guardamos el identificador que Apple o Google le da a la app en tu celular, para mandarte los avisos que elijas. Los apagas en Cuenta, en Avisos. Al cerrar sesión, ese celular deja de recibir lo de tu cuenta, y si pasan 9 meses sin abrir la app se borra solo.</li>
-          <li><b>Cámara y fotos:</b> solo las usa nuestro equipo, para subir fotos de una obra o de una casa en venta. La app recibe únicamente las fotos que se eligen. Antes de subirlas les quita los datos ocultos, como la ubicación.</li>
+          <li><b>Cámara y fotos:</b> solo las usa nuestro equipo, para subir fotos de una obra o de una casa en venta. La app recibe únicamente las fotos que se eligen. Antes de subirlas les quita los datos ocultos.</li>
+          <li><b>Ubicación:</b> también es solo para nuestro equipo. Se lee en dos momentos: cuando un residente toma una foto de avance, para saber si se tomó en la obra, y cuando un administrador toca “Estoy aquí” para marcar una obra o un fraccionamiento en el mapa. No se lee con la app cerrada ni se sigue el recorrido de nadie. El lugar de una foto lo ven solo los administradores, no el cliente. Si no das permiso, la foto se sube igual.</li>
           <li><b>Lo que se queda en tu teléfono:</b> las casas que guardas, lo que escribes antes de enviarlo y una copia de lo último que viste, para verlo sin internet. Se borra al quitar la app; lo de tu cuenta, al cerrar sesión.</li>
           <li><b>Lo que no hace:</b> no lee tus contactos, no te sigue entre apps y no tiene publicidad.</li>
         </ul>

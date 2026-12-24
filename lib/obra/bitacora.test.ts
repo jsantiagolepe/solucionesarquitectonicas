@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Avance } from "@/lib/panel/tipos";
-import { brecha, fechaHora, fotosDe, fotosRecientes, relativo, semanaDeObra } from "./bitacora";
+import { brecha, dondeSeTomo, fechaHora, fotosDe, fotosRecientes, relativo, semanaDeObra } from "./bitacora";
 import { fotosPorPartida, partidaDe, partidasDeObra } from "./bitacora";
 import { antiguedad, subirAvance, tomaDe } from "./subida";
 
@@ -19,6 +19,15 @@ describe("bitácora", () => {
     expect(relativo("2026-12-18T10:00:00Z", ahora)).toBe("ayer");
     expect(relativo("2026-12-15T10:00:00Z", ahora)).toBe("hace 4 días");
     expect(relativo(null, ahora)).toBe("nunca");
+  });
+
+  it("dónde se tomó", () => {
+    const lugar = { lat: 19.26, lng: -103.7, precision: 10 };
+    expect(dondeSeTomo({})).toEqual({ texto: "Sin ubicación", alerta: false });
+    expect(dondeSeTomo({ lugar, metros: 40, enObra: true }).texto).toBe("En la obra");
+    expect(dondeSeTomo({ lugar, metros: 1240, enObra: false })).toEqual({ texto: "A 1.2 km de la obra", alerta: true });
+    expect(dondeSeTomo({ lugar, metros: null, enObra: null }).texto).toBe("Con ubicación");
+    expect(dondeSeTomo({ lugar: { ...lugar, precision: 5000 }, metros: null }).texto).toBe("Ubicación aproximada");
   });
 
   it("brecha entre la toma y la subida", () => {

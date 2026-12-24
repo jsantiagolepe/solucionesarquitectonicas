@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  casaAForm, casaVacia, mover, numero, obraVacia, slugify,
+  casaAForm, casaVacia, mover, numero, obraAForm, obraVacia, slugify,
   validarCasa, validarModelo, validarObra, validarProyecto, modeloVacio, proyectoVacio,
 } from "./forms";
 import type { Casa } from "./tipos";
@@ -84,6 +84,14 @@ describe("obras, modelos y proyectos", () => {
     expect(validarObra(f).datos).toMatchObject({ slug: "residencia-blanca", progress: 72, budget: 4150000, spent: 2780000, contract: "AP-2026-014", stage: "Proyecto" });
     expect(validarObra({ ...f, progress: "120" }).errores).toContain("El avance va de 0 a 100 %.");
     expect(validarObra({ ...f, title: "" }).errores).toContain("Escribe el nombre de la obra.");
+  });
+
+  it("obra: su punto en el mapa se pone, se quita y se revisa", () => {
+    const f = { ...obraVacia(1), title: "Casa Alba" };
+    expect(validarObra(f).datos).toMatchObject({ lat: null, lng: null });
+    expect(validarObra({ ...f, punto: "19.264293, -103.702488" }).datos).toMatchObject({ lat: 19.264293, lng: -103.702488 });
+    expect(validarObra({ ...f, punto: "por el parque" }).errores[0]).toContain("Google Maps");
+    expect(obraAForm({ _id: "x", slug: "a", title: "A", stage: "Proyecto", progress: 0, budget: 0, spent: 0, lat: 19.26, lng: -103.7 }).punto).toBe("19.26, -103.7");
   });
 
   it("modelo: precio y costo", () => {

@@ -6,13 +6,15 @@ import {
   guardarOficial, quitarAccesoOficial, quitarFotoAvance,
 } from "@/app/(portal)/admin/actions";
 import SubirAvance from "@/components/obra/SubirAvance";
-import { PARTIDA_GENERAL, brecha, fechaHora, partidaDe, partidasDeObra, relativo } from "@/lib/obra/bitacora";
+import { PARTIDA_GENERAL, brecha, dondeSeTomo, enMetros, fechaHora, partidaDe, partidasDeObra, relativo } from "@/lib/obra/bitacora";
 import { mensajeAccesoOficial, oficialAForm, oficialVacio, validarOficial, type OficialForm } from "@/lib/panel/forms";
 import { iniciales } from "@/lib/panel/metricas";
-import type { Avance, Obra, Oficial, UsuarioPanel } from "@/lib/panel/tipos";
+import type { Avance, FotoAvance, Obra, Oficial, UsuarioPanel } from "@/lib/panel/tipos";
+import { CERCA_M, linkMaps } from "@/lib/panel/ubicacion";
 import AccesoPortal, { EstadoPortal } from "./AccesoPortal";
 import CuentaGoogle from "./CuentaGoogle";
 import Drawer from "./Drawer";
+import MapaColonia from "./MapaColonia";
 import { Campo, Errores, Toggle } from "./campos";
 import { Vacio } from "./ui";
 import { useAccion } from "./useAccion";
@@ -154,6 +156,8 @@ export default function OficialesBoard({ oficiales, obras, avances, vistaInicial
 function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
   const { pendiente, msg, correr } = useAccion();
   const [grande, setGrande] = useState<string | null>(null);
+  const [mapa, setMapa] = useState<FotoAvance | null>(null);
+  const puntoObra = obra?.lat && obra.lng ? { lat: obra.lat, lng: obra.lng } : null;
   const oculto = a.visible === false;
   return (
     <article className={`bt-item${oculto ? " oculto" : ""}`}>
@@ -183,6 +187,9 @@ function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
                   <span>Tomada <b>{f.tomadaEn ? fechaHora(f.tomadaEn) : "—"}</b></span>
                   <span>Subida <b>{fechaHora(f.subidaEn)}</b></span>
                   <span className={b.alerta ? "alerta" : "bien"}>{b.texto}</span>
+                  {a.autor.tipo === "oficial" && (f.lugar
+                    ? <button type="button" className={`bt-lugar ${dondeSeTomo(f).alerta ? "alerta" : f.enObra ? "bien" : ""}`} onClick={() => setMapa(f)}>{dondeSeTomo(f).texto}</button>
+                    : <span>{dondeSeTomo(f).texto}</span>)}
                 </div>
                 <button type="button" className="bt-x" disabled={pendiente} onClick={() => confirm("¿Quitar esta foto? Se borra también para el cliente.") && correr(() => quitarFotoAvance(a._id, i))} aria-label="Quitar foto">×</button>
               </li>
@@ -199,6 +206,17 @@ function AvanceCard({ a, obra }: { a: Avance; obra?: Obra }) {
         <button className="chip-btn bad" disabled={pendiente} onClick={() => confirm("¿Eliminar este registro y sus fotos? No se puede deshacer.") && correr(() => borrarAvance(a._id))}>Eliminar</button>
         {msg && !msg.ok && <span className="bt-err">{msg.text}</span>}
       </footer>
+      {mapa?.lugar && (
+        <Drawer title="Dónde se tomó" onClose={() => setMapa(null)}>
+          <div className="body">
+            <p className="note">
+              {dondeSeTomo(mapa).texto}{mapa.lugar.precision !== null && `, con un margen de ${enMetros(mapa.lugar.precision)}`}. El punto rojo es la foto{puntoObra ? " y el negro, la obra" : "; la obra todavía no tiene su punto en el mapa (Obras → Editar)"}.
+            </p>
+            <MapaColonia centro={puntoObra} radio={CERCA_M} puntos={[mapa.lugar]} etiqueta="Mapa: dónde se tomó la foto" />
+            <a className="chip-btn" href={linkMaps(mapa.lugar.lat, mapa.lugar.lng)} target="_blank" rel="noopener">Abrir en Google Maps</a>
+          </div>
+        </Drawer>
+      )}
       {grande && (
         <div className="bt-lb" onClick={() => setGrande(null)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

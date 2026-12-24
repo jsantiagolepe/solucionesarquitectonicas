@@ -2,6 +2,7 @@
    El backend valida de todos modos; esto da mensajes claros antes de enviar
    y convierte los textos del formulario a lo que espera la API. */
 
+import { leerCoordenadas } from "./ubicacion";
 import type { Casa, Cliente, ClienteEstado, Modelo, Obra, ObraEtapa, Oficial, Proyecto, SaleStatus } from "./tipos";
 import {
   FECHA_OK, PLANTILLA_PARTIDAS, pagoAForm, partidaAForm, sumaPagado, validarDocumentos, validarEtapas, validarPagos, validarPartidas,
@@ -143,14 +144,14 @@ export function validarCasa(f: CasaForm): Validacion<Record<string, unknown>> {
 
 export interface ObraForm {
   title: string; slug: string; client: string; contract: string; stage: ObraEtapa; progress: string;
-  budget: string; spent: string; resident: string; delivery: string; location: string; notes: string;
+  budget: string; spent: string; resident: string; delivery: string; location: string; punto: string; notes: string;
   photos: string[]; order: string;
   startDate: string; endDate: string; etapas: EtapaForm[]; partidas: PartidaForm[];
 }
 
 export const obraVacia = (orden: number): ObraForm => ({
   title: "", slug: "", client: "", contract: "", stage: "Proyecto", progress: "0", budget: "", spent: "",
-  resident: "", delivery: "", location: "", notes: "", photos: [], order: String(orden),
+  resident: "", delivery: "", location: "", punto: "", notes: "", photos: [], order: String(orden),
   // Toda obra nueva nace con las partidas de siempre; se agregan o quitan después.
   startDate: "", endDate: "", etapas: [], partidas: PLANTILLA_PARTIDAS.map((name) => ({ name, progress: "0" })),
 });
@@ -158,7 +159,8 @@ export const obraVacia = (orden: number): ObraForm => ({
 export const obraAForm = (o: Obra): ObraForm => ({
   title: o.title ?? "", slug: o.slug ?? "", client: o.client ?? "", contract: o.contract ?? "", stage: o.stage ?? "Proyecto",
   progress: String(o.progress ?? 0), budget: o.budget ? String(o.budget) : "", spent: o.spent ? String(o.spent) : "",
-  resident: o.resident ?? "", delivery: o.delivery ?? "", location: o.location ?? "", notes: o.notes ?? "",
+  resident: o.resident ?? "", delivery: o.delivery ?? "", location: o.location ?? "",
+  punto: o.lat && o.lng ? `${o.lat}, ${o.lng}` : "", notes: o.notes ?? "",
   photos: o.photos ?? [], order: String(o.order ?? 0),
   startDate: o.startDate ?? "", endDate: o.endDate ?? "", etapas: o.etapas ?? [], partidas: (o.partidas ?? []).map(partidaAForm),
 });
@@ -178,6 +180,8 @@ export function validarObra(f: ObraForm): Validacion<Record<string, unknown>> {
   const endDate = texto(f.endDate);
   if ((startDate && !FECHA_OK.test(startDate)) || (endDate && !FECHA_OK.test(endDate))) errores.push("Revisa las fechas de inicio y entrega.");
   if (startDate && endDate && endDate <= startDate) errores.push("La entrega debe ser después del inicio.");
+  const punto = leerCoordenadas(f.punto);
+  if (texto(f.punto) && !punto) errores.push("El punto en el mapa va como “19.2433, -103.725”, o pega el link de Google Maps.");
   const etapas = validarEtapas(f.etapas, errores);
   const partidas = validarPartidas(f.partidas, errores);
   if (errores.length) return { errores };
@@ -186,7 +190,8 @@ export function validarObra(f: ObraForm): Validacion<Record<string, unknown>> {
     datos: {
       title, slug, client: texto(f.client), contract: texto(f.contract).toUpperCase(), stage: f.stage,
       progress: Math.round(progress), budget, spent, resident: texto(f.resident), delivery: texto(f.delivery),
-      location: texto(f.location), notes: texto(f.notes), photos: lista(f.photos), order: Math.round(numero(f.order) ?? 0),
+      location: texto(f.location), lat: punto ? Number(punto[0]) : null, lng: punto ? Number(punto[1]) : null,
+      notes: texto(f.notes), photos: lista(f.photos), order: Math.round(numero(f.order) ?? 0),
       startDate, endDate, etapas, partidas,
     },
   };

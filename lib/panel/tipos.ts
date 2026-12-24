@@ -77,6 +77,8 @@ export interface Obra {
   resident?: string;
   delivery?: string;
   location?: string;
+  lat?: number | null; // punto en el mapa, para comparar con las fotos
+  lng?: number | null;
   notes?: string;
   photos?: string[];
   order?: number;
@@ -173,7 +175,11 @@ export interface Cliente {
 
 /* ---- Oficiales de obra y bitácora de fotos ---- */
 export type OrigenToma = "exif" | "archivo" | "desconocido";
-export interface FotoAvance { url: string; tomadaEn: string | null; origen: OrigenToma; subidaEn: string }
+export interface FotoAvance {
+  url: string; tomadaEn: string | null; origen: OrigenToma; subidaEn: string;
+  // Solo llega al panel: dónde se tomó (app de residentes) y a cuántos metros de la obra.
+  lugar?: (PuntoGeo & { precision: number | null }) | null; metros?: number | null; enObra?: boolean | null;
+}
 /** Avance de obra (una subida a la bitácora). En el panel trae la obra y el id del autor. */
 export interface Avance {
   _id: string;

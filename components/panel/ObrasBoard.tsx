@@ -7,6 +7,7 @@ import { money, sobreEjercida } from "@/lib/panel/metricas";
 import { obraAForm, obraVacia, slugify, validarObra, type ObraForm } from "@/lib/panel/forms";
 import { comprasPor, personalDe, pesos, residenteDe, sumaCompras } from "@/lib/panel/operacion";
 import { OBRA_ETAPAS, type Compra, type Obra, type Oficial, type Trabajador } from "@/lib/panel/tipos";
+import PuntoEnMapa from "./PuntoEnMapa";
 import { EtapasEditor, PartidasEditor } from "./PortalEditors";
 import Drawer from "./Drawer";
 import { Campo, Errores, Fotos, Radios } from "./campos";
@@ -133,6 +134,7 @@ function ObraEditor({ obra, orden, oficiales, personal, compras, onClose }: { ob
           <Campo label="Entrega estimada"><input value={f.delivery} onChange={(e) => set("delivery", e.target.value)} placeholder="Abr 2027" /></Campo>
         </div>
         <Campo label="Ubicación"><input value={f.location} onChange={(e) => set("location", e.target.value)} placeholder="Fraccionamiento, calle…" /></Campo>
+        <PuntoEnMapa value={f.punto} onChange={(v) => set("punto", v)} />
         {obra && (
           <div className="ob-op">
             <div>

@@ -5,6 +5,8 @@ import type { Colonia, PuntoGeo } from "./tipos";
 
 export const RADIO = 300; // metros, cuando no se escribe otro
 export const MAX_PUNTOS = 500;
+/** Hasta aquí una foto cuenta como tomada en la obra (igual que en el backend). */
+export const CERCA_M = 150;
 
 /** "19.24, -103.72" o un link largo de Google Maps → [lat, lng]; null si no trae.
     En el link, !3d…!4d… es el lugar marcado; @lat,lng es solo el centro de la pantalla. */

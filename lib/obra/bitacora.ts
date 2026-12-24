@@ -60,6 +60,18 @@ export function brecha(f: Pick<FotoAvance, "tomadaEn" | "subidaEn">): { texto: s
   return { texto: `Tomada ${d} ${d === 1 ? "día" : "días"} antes de subirla`, alerta: true };
 }
 
+/** "85 m", "1.2 km". */
+export const enMetros = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(m < 10_000 ? 1 : 0).replace(/\.0$/, "")} km`);
+
+/** Dónde se tomó una foto de residente (igual que `domain/ubicacion.ts` en la app). */
+export function dondeSeTomo(f: Pick<FotoAvance, "lugar" | "metros" | "enObra">): { texto: string; alerta: boolean } {
+  if (!f.lugar) return { texto: "Sin ubicación", alerta: false };
+  if (f.enObra) return { texto: "En la obra", alerta: false };
+  // La obra no tiene su punto o el teléfono solo dio una zona: no hay con qué comparar.
+  if (typeof f.metros !== "number") return { texto: (f.lugar.precision ?? 0) > 1000 ? "Ubicación aproximada" : "Con ubicación", alerta: false };
+  return { texto: `A ${enMetros(f.metros)} de la obra`, alerta: true };
+}
+
 /** Semana de obra de una fecha (la 1 empieza el día de inicio). */
 export function semanaDeObra(iso: string | null | undefined, inicio: string | null | undefined): number | null {
   if (!iso || !inicio || !/^\d{4}-\d{2}-\d{2}$/.test(inicio)) return null;
