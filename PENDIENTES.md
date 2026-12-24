@@ -138,7 +138,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 **Otros**
 - [ ] Página por proyecto `/proyectos/[slug]` (la API ya tiene `GET /solucionesarquitectonicas/proyectos/:slug`)
 - [ ] Catálogo público de modelos (sin costos)
-- [ ] El formulario de contacto guarda el **prospecto en el CRM** además de abrir WhatsApp
+- [x] El formulario de contacto guarda el **prospecto** además de abrir WhatsApp (rama `feat/prospectos`; publicar **después** del backend con `POST /prospectos`)
 - [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos
 - [ ] Avisos automáticos por WhatsApp con **n8n** (fotos nuevas, pagos, cambio de etapa)
 - [ ] (Futuro) App móvil en **React Native** usando la misma API

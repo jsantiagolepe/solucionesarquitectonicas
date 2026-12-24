@@ -24,7 +24,8 @@ export default function Privacidad() {
 
       <Apartado titulo="Qué datos usamos">
         <ul>
-          <li><b>Si solo visitas la página:</b> no te pedimos datos. El formulario de contacto abre WhatsApp con tu mensaje ya escrito; la página no lo guarda.</li>
+          <li><b>Si solo visitas la página:</b> no te pedimos datos.</li>
+          <li><b>Si llenas el formulario de contacto:</b> guardamos tu nombre, lo que buscas, tu mensaje y tu teléfono (si lo escribes), para responderte. También abre WhatsApp con tu mensaje ya escrito.</li>
           <li><b>Si entras al portal o al panel:</b> tu nombre, tu correo, tu foto de perfil (si entras con Google) y la fecha de tu último acceso. Si entras con Apple, también un identificador que Apple nos da. Si usas usuario y contraseña, la contraseña se guarda cifrada y nadie puede leerla.</li>
           <li><b>Si eres cliente:</b> además, teléfono, domicilio, RFC, datos de tu contrato, pagos, documentos, y avance y fotos de tu obra.</li>
           <li><b>Si trabajas con nosotros en una obra:</b> además, teléfono, obras asignadas, y las fotos y comentarios que subes, con fecha y hora.</li>

@@ -1,28 +1,33 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { waLink } from "@/data/site";
+import { TIPOS, mensajeDeContacto } from "@/lib/prospectos";
 
-const TIPOS = [
-  ["Comprar una casa", "Comprar casa"],
-  ["Construir casa nueva", "Construir"],
-  ["Remodelación", "Remodelación"],
-  ["Renders 3D", "Renders 3D"],
-  ["Interiorismo", "Interiorismo"],
-];
-
-/** Formulario que arma el mensaje y abre WhatsApp. (Con el backend se guardará también como prospecto en el CRM.) */
+/** Formulario que guarda a la persona interesada y abre WhatsApp con el mensaje escrito. */
 export default function ContactForm() {
   const [nombre, setNombre] = useState("");
-  const [tipo, setTipo] = useState(TIPOS[0][0]);
+  const [telefono, setTelefono] = useState("");
+  const [tipo, setTipo] = useState<string>(TIPOS[0][0]);
   const [msg, setMsg] = useState("");
   const [falta, setFalta] = useState(false);
+  // Los mismos datos llevan la misma clave: dos clics no lo guardan dos veces.
+  const ultima = useRef({ datos: "", clave: "" });
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     if (!nombre.trim()) { setFalta(true); return; }
-    const txt = `Hola, soy ${nombre.trim()}. Me interesa: ${tipo}.${msg.trim() ? "\n" + msg.trim() : ""}`;
-    window.open(waLink(txt), "_blank", "noopener");
+    const datos = { nombre, telefono, tipo, mensaje: msg };
+    const firma = JSON.stringify(datos);
+    if (ultima.current.datos !== firma) ultima.current = { datos: firma, clave: crypto.randomUUID() };
+    // Sin esperar: WhatsApp debe abrirse con el clic (si no, el navegador lo bloquea).
+    void fetch("/api/prospectos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...datos, clave: ultima.current.clave }),
+      keepalive: true,
+    }).catch(() => {});
+    window.open(waLink(mensajeDeContacto(datos)), "_blank", "noopener");
   };
 
   return (
@@ -31,6 +36,11 @@ export default function ContactForm() {
         <label className="mono" htmlFor="fName">Nombre</label>
         <input id="fName" value={nombre} onChange={(e) => { setNombre(e.target.value); setFalta(false); }}
           placeholder={falta ? "Escribe tu nombre, por favor" : "¿Cómo te llamas?"} autoComplete="name" aria-invalid={falta || undefined} />
+      </div>
+      <div className="field">
+        <label className="mono" htmlFor="fTel">Teléfono (opcional)</label>
+        <input id="fTel" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)}
+          placeholder="Para llamarte si lo prefieres" autoComplete="tel" maxLength={20} />
       </div>
       <div className="field">
         <span className="mono flabel">Tipo de proyecto</span>
