@@ -13,7 +13,7 @@ import {
 } from "@/lib/panel/forms";
 import { identidadCasa } from "@/lib/panel/alta-casa";
 import {
-  cambiosObras, cambiosResidente, nombreEnObra, residenteDe, validarCompra, validarProveedor, validarTrabajador,
+  cambiosObras, validarCompra, validarProveedor, validarTrabajador,
   type CompraForm, type ProveedorForm, type TrabajadorForm,
 } from "@/lib/panel/operacion";
 import { LOGO_SLOTS, MAX_NOMBRE_LOGO, type LogoSlot } from "@/lib/panel/logos";
@@ -107,32 +107,20 @@ export async function guardarObra(id: string | null, form: ObraForm, residenteId
   return con(false, id ? mutar(`/obras/${id}`, "PATCH", datos) : mutar("/obras", "POST", datos));
 }
 
-// Elegir residente cambia dos cosas: el nombre en la obra (lo ve el cliente) y
-// las obras asignadas del residente (le dan acceso para subir fotos).
+// Quién lleva la obra lo cambia el backend en una sola operación (nombre en la
+// obra + acceso del residente); la app usa la misma.
 async function conResidente(id: string | null, form: ObraForm, residenteId: string | null): Promise<Resultado> {
   if ((id && !idOk(id)) || (residenteId && !idOk(residenteId))) return invalido;
-  let oficiales: Oficial[], actual: Obra | undefined;
-  try {
-    const [o, obras] = await Promise.all([panelJson<Oficial[]>("/oficiales"), id ? panelJson<Obra[]>("/obras") : []]);
-    oficiales = o;
-    actual = obras.find((x) => x._id === id);
-  } catch (error) {
-    if (isRedirect(error)) throw error;
-    return { ok: false, message: "No se pudo conectar con el servidor. Inténtalo de nuevo." };
-  }
-  const elegido = residenteId ? oficiales.find((x) => x._id === residenteId) : null;
-  if (residenteId && !elegido) return { ok: false, message: "Ese residente ya no existe. Recarga la página." };
-  const { datos, errores } = validarObra({ ...form, resident: elegido ? nombreEnObra(elegido.name) : "" });
+  const { datos, errores } = validarObra(form);
   if (!datos) return { ok: false, message: errores.join(" ") };
-  const r = await (id ? mutar(`/obras/${id}`, "PATCH", datos) : mutar("/obras", "POST", datos));
+  const { resident: _nombre, ...resto } = datos; // el nombre lo pone el backend
+  const r = await (id ? mutar(`/obras/${id}`, "PATCH", resto) : mutar("/obras", "POST", resto));
   const obraId = id ?? r.id;
-  if (r.ok && obraId) {
-    const anterior = actual ? residenteDe(actual, oficiales) : null;
-    const pasos = await Promise.all(cambiosResidente(obraId, residenteId, anterior?._id ?? null, oficiales).map((c) => mutar(`/oficiales/${c.id}`, "PATCH", { obraIds: c.obraIds })));
-    const mal = pasos.find((x) => !x.ok);
+  if (r.ok && obraId && (id || residenteId)) {
+    const paso = await mutar(`/obras/${obraId}/residente`, "PUT", { residenteId });
     refrescar(false);
-    if (mal) return { ok: false, id: obraId, message: `La obra se guardó, pero no se pudo cambiar el acceso del residente: ${mal.message}` };
-  }
+    if (!paso.ok) return { ok: false, id: obraId, message: `La obra se guardó, pero no se pudo cambiar el residente: ${paso.message}` };
+  } else if (r.ok) refrescar(false);
   return r;
 }
 

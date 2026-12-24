@@ -43,11 +43,6 @@ describe("residente de obra", () => {
     expect(op.residenteDe(obra("A", "Otro nombre"), [ana, leo])?._id).toBe("1");
     expect(op.residenteDe(obra("C", "Arq. Ana"), [ana, leo])).toBeNull();
   });
-  it("al cambiarlo, al nuevo se le agrega la obra y al anterior se le quita", () => {
-    expect(op.cambiosResidente("B", "1", "2", [ana, leo])).toEqual([{ id: "1", obraIds: ["A", "B"] }, { id: "2", obraIds: ["A"] }]);
-    expect(op.cambiosResidente("A", "1", "1", [ana, leo])).toEqual([]);
-    expect(op.cambiosResidente("A", null, "1", [ana, leo])).toEqual([{ id: "1", obraIds: [] }]);
-  });
   it("al guardar al residente, sus obras llevan su nombre sin pisar a otro", () => {
     const obras = [obra("A", "Arq. Ana"), obra("B", "Arq. Leo"), obra("C")];
     expect(op.cambiosObras(ana, { name: "Arq. Ana Ruiz", obraIds: ["A", "B", "C"] }, obras)).toEqual([{ id: "A", resident: "Arq. Ana Ruiz" }, { id: "C", resident: "Arq. Ana Ruiz" }]);

@@ -98,16 +98,6 @@ export function residenteDe(obra: Pick<Obra, "_id" | "resident">, oficiales: Ofi
   return asignados.find((o) => nombreEnObra(o.name) === obra.resident) ?? asignados.find((o) => o.active) ?? null;
 }
 
-/** Al elegir residente en la obra: a quién se le agrega o se le quita. */
-export function cambiosResidente(obraId: string, nuevoId: string | null, anteriorId: string | null, oficiales: Oficial[]): { id: string; obraIds: string[] }[] {
-  const cambios: { id: string; obraIds: string[] }[] = [];
-  for (const o of oficiales) {
-    if (o._id === nuevoId && !o.obraIds.includes(obraId)) cambios.push({ id: o._id, obraIds: [...o.obraIds, obraId] });
-    if (o._id === anteriorId && anteriorId !== nuevoId && o.obraIds.includes(obraId)) cambios.push({ id: o._id, obraIds: o.obraIds.filter((x) => x !== obraId) });
-  }
-  return cambios;
-}
-
 /** Al guardar o borrar un residente: qué nombre debe quedar en cada obra. */
 export function cambiosObras(antes: Pick<Oficial, "name" | "obraIds"> | null, despues: Pick<Oficial, "name" | "obraIds"> | null, obras: Obra[]): { id: string; resident: string }[] {
   const viejo = antes ? nombreEnObra(antes.name) : null;
