@@ -1,5 +1,7 @@
 /* Alta de casas: nombre, código y dirección salen solos del fraccionamiento.
-   Punto Rioja → "Punto Rioja" · PURI01 · /casas/puntorioja01 */
+   Punto Rioja → "Punto Rioja" · PURI01 · /casas/puntorioja01
+   Quien los asigna es el backend (`alta-casa.ts`, la misma regla): aquí es solo
+   la vista previa del formulario. */
 
 import { slugify } from "./forms";
 
@@ -29,6 +31,12 @@ export function identidadCasa(colonia: string, casas: { code?: string; slug?: st
   const n = Math.max(mayor(casas.map((c) => c.slug), base), mayor(casas.map((c) => c.code), prefijo.toLowerCase())) + 1;
   const num = String(n).padStart(2, "0");
   return { title, code: `${prefijo}${num}`, slug: `${base}${num}` };
+}
+
+/** Cuerpo del alta: sin nombre, código ni dirección, para que los ponga el backend. */
+export function altaDeCasa(datos: Record<string, unknown>): Record<string, unknown> {
+  const { title: _t, code: _c, slug: _s, ...resto } = datos;
+  return resto;
 }
 
 /* ---------- Campos que solo aceptan números ---------- */

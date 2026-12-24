@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { identidadCasa, limpiarNumero, mostrarNumero, partirLote, prefijoCodigo, unirLote } from "./alta-casa";
+import { altaDeCasa, identidadCasa, limpiarNumero, mostrarNumero, partirLote, prefijoCodigo, unirLote } from "./alta-casa";
 import { SLUG_OK } from "./forms";
 
 describe("nombre, código y dirección automáticos", () => {
@@ -18,6 +18,9 @@ describe("nombre, código y dirección automáticos", () => {
     expect(x?.slug).toBe("senoriodealamos01");
     expect(SLUG_OK.test(x!.slug)).toBe(true);
     expect(identidadCasa("  ", [])).toBeNull();
+  });
+  it("el alta viaja sin ellos: los pone el backend", () => {
+    expect(altaDeCasa({ title: "Punto Rioja", code: "PURI01", slug: "puntorioja01", colony: "Punto Rioja", price: 1 })).toEqual({ colony: "Punto Rioja", price: 1 });
   });
 });
 

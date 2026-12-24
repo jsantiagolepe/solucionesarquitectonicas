@@ -11,14 +11,14 @@ import {
   validarCasa, validarCliente, validarModelo, validarObra, validarOficial, validarProyecto, USUARIO_OK,
   type CasaForm, type ClienteForm, type ModeloForm, type ObraForm, type OficialForm, type ProyectoForm,
 } from "@/lib/panel/forms";
-import { identidadCasa } from "@/lib/panel/alta-casa";
+import { altaDeCasa, identidadCasa } from "@/lib/panel/alta-casa";
 import {
   cambiosObras, validarCompra, validarProveedor, validarTrabajador,
   type CompraForm, type ProveedorForm, type TrabajadorForm,
 } from "@/lib/panel/operacion";
 import { LOGO_SLOTS, MAX_NOMBRE_LOGO, type LogoSlot } from "@/lib/panel/logos";
 import { isRedirect, panelFetch, panelJson, requireAdmin } from "@/lib/panel/session";
-import { PUESTOS, type Casa, type DatosTablero, type Obra, type Oficial, type Puesto, type Resultado, type ResultadoTablero, type SaleStatus, type TareaEstado } from "@/lib/panel/tipos";
+import { PUESTOS, type DatosTablero, type Obra, type Oficial, type Puesto, type Resultado, type ResultadoTablero, type SaleStatus, type TareaEstado } from "@/lib/panel/tipos";
 import { esLinkCorto, leerCoordenadas, validarUbicacion, type UbicacionForm } from "@/lib/panel/ubicacion";
 
 const mensaje = (body: { message?: string | string[] }) => (Array.isArray(body.message) ? body.message.join(" ") : body.message);
@@ -63,22 +63,16 @@ const invalido: Resultado = { ok: false, message: "Registro no válido." };
 /* ---------------- Casas en venta ---------------- */
 
 export async function guardarCasa(id: string | null, form: CasaForm): Promise<Resultado> {
-  if (!id) {
-    // Nombre, código y dirección salen del fraccionamiento, con el número que
-    // siga EN ESTE momento (alguien más pudo dar de alta otra casa).
-    try {
-      const auto = identidadCasa(form.colony, await panelJson<Casa[]>("/todas"));
-      if (!auto) return { ok: false, message: "Elige el fraccionamiento." };
-      form = { ...form, ...auto };
-    } catch (error) {
-      if (isRedirect(error)) throw error;
-      return { ok: false, message: "No se pudo conectar con el servidor. Inténtalo de nuevo." };
-    }
-  }
-  const { datos, errores } = validarCasa(form);
-  if (!datos) return { ok: false, message: errores.join(" ") };
   if (id && !idOk(id)) return invalido;
-  return con(true, id ? mutar(`/${id}`, "PATCH", datos) : mutar("", "POST", datos));
+  // Al dar de alta, nombre, código y dirección los pone el backend según el
+  // fraccionamiento, con el número que siga EN ESE momento (igual que para la
+  // app). Aquí solo se calculan para revisar el formulario.
+  const auto = id ? null : identidadCasa(form.colony, []);
+  if (!id && !auto) return { ok: false, message: "Elige el fraccionamiento." };
+  const { datos, errores } = validarCasa({ ...form, ...auto });
+  if (!datos) return { ok: false, message: errores.join(" ") };
+  if (id) return con(true, mutar(`/${id}`, "PATCH", datos));
+  return con(true, mutar("", "POST", altaDeCasa(datos)));
 }
 
 export async function cambiarEstadoCasa(id: string, saleStatus: SaleStatus): Promise<Resultado> {
