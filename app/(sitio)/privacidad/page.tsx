@@ -15,7 +15,7 @@ export default function Privacidad() {
     <PaginaLegal
       miga="Aviso de privacidad"
       titulo={<>Aviso de <span className="serif">privacidad.</span></>}
-      intro={<>Aquí te decimos qué datos tuyos usamos en {SITE.url.replace("https://", "")}, para qué los usamos y cómo pedirnos que los corrijamos o los borremos. No vendemos tus datos ni los usamos para mostrarte publicidad.</>}
+      intro={<>Aquí te decimos qué datos tuyos usamos en {SITE.url.replace("https://", "")} y en nuestra app para iPhone y Android, para qué los usamos y cómo pedirnos que los corrijamos o los borremos. No vendemos tus datos ni los usamos para mostrarte publicidad.</>}
     >
       <Apartado titulo="Quién es responsable">
         <p><b>{LEGAL.responsable}</b>, que opera como {SITE.name}, con domicilio en {LEGAL.domicilio}, es responsable de tus datos personales.</p>
@@ -24,8 +24,8 @@ export default function Privacidad() {
 
       <Apartado titulo="Qué datos usamos">
         <ul>
-          <li><b>Si solo visitas la página:</b> no te pedimos datos.</li>
-          <li><b>Si llenas el formulario de contacto:</b> guardamos tu nombre, lo que buscas, tu mensaje y tu teléfono (si lo escribes), para responderte. También abre WhatsApp con tu mensaje ya escrito.</li>
+          <li><b>Si solo visitas la página o la app:</b> no te pedimos datos.</li>
+          <li><b>Si llenas el formulario de contacto o pides una cotización:</b> guardamos tu nombre, lo que buscas, tu mensaje y tu teléfono (si lo escribes), para responderte. En la cotización, también las medidas y la zona de tu terreno, si las escribes. Después puedes seguir la plática por WhatsApp.</li>
           <li><b>Si entras al portal o al panel:</b> tu nombre, tu correo, tu foto de perfil (si entras con Google) y la fecha de tu último acceso. Si entras con Apple, también un identificador que Apple nos da. Si usas usuario y contraseña, la contraseña se guarda cifrada y nadie puede leerla.</li>
           <li><b>Si eres cliente:</b> además, teléfono, domicilio, RFC, datos de tu contrato, pagos, documentos, y avance y fotos de tu obra.</li>
           <li><b>Si trabajas con nosotros en una obra:</b> además, teléfono, obras asignadas, y las fotos y comentarios que subes, con fecha y hora.</li>
@@ -49,6 +49,16 @@ export default function Privacidad() {
         <p>Nunca recibimos tu contraseña de Google ni de Apple. Usamos estos datos solo para reconocerte y darte acceso.</p>
       </Apartado>
 
+      <Apartado titulo="La app" id="app">
+        <ul>
+          <li><b>Avisos:</b> si los aceptas, guardamos el identificador que Apple o Google le da a la app en tu celular, para mandarte los avisos que elijas. Los apagas en Cuenta, en Avisos. Al cerrar sesión, ese celular deja de recibir lo de tu cuenta, y si pasan 9 meses sin abrir la app se borra solo.</li>
+          <li><b>Cámara y fotos:</b> solo las usa nuestro equipo, para subir fotos de una obra o de una casa en venta. La app recibe únicamente las fotos que se eligen. Antes de subirlas les quita los datos ocultos, como la ubicación.</li>
+          <li><b>Lo que se queda en tu teléfono:</b> las casas que guardas, lo que escribes antes de enviarlo y una copia de lo último que viste, para verlo sin internet. Se borra al quitar la app; lo de tu cuenta, al cerrar sesión.</li>
+          <li><b>Lo que no hace:</b> no lee tus contactos, no te sigue entre apps y no tiene publicidad.</li>
+        </ul>
+        <p>Para borrar tu cuenta, ve a <a href="/borrar-cuenta">Borrar mi cuenta</a>.</p>
+      </Apartado>
+
       <Apartado titulo="Google Calendar" id="google-calendar">
         <p>Es opcional y solo para nuestro equipo. Si conectas tu Google Calendar desde el Tablero:</p>
         <ul>
@@ -66,12 +76,12 @@ export default function Privacidad() {
       </Apartado>
 
       <Apartado titulo="Con quién los compartimos">
-        <p>No vendemos ni rentamos tus datos. Los guardamos y procesamos con proveedores que trabajan por encargo nuestro, algunos fuera de México: Vercel (la página), Hostinger (el servidor), Cloudinary (las fotos) y el servicio de nuestra base de datos.</p>
+        <p>No vendemos ni rentamos tus datos. Los guardamos y procesamos con proveedores que trabajan por encargo nuestro, algunos fuera de México: Vercel (la página), Hostinger (el servidor), Cloudinary (las fotos), el servicio de nuestra base de datos, y Apple y Google (Firebase) para entregar los avisos al celular.</p>
         <p>Si eres cliente, para escriturar o tramitar tu crédito puede hacer falta compartir datos con la notaría, el banco o el Infonavit. Lo hacemos solo para ese trámite y contigo enterado. También los entregamos cuando una autoridad competente lo ordena conforme a la ley.</p>
       </Apartado>
 
       <Apartado titulo="Cuánto tiempo los guardamos">
-        <p>Mientras tengas cuenta, contrato u obra con nosotros, y después el tiempo que pidan las leyes, por ejemplo las fiscales. Cuando ya no hacen falta, los borramos. Si solo tenías una cuenta de acceso, puedes pedirnos que la borremos cuando quieras.</p>
+        <p>Mientras tengas cuenta, contrato u obra con nosotros, y después el tiempo que pidan las leyes, por ejemplo las fiscales. Cuando ya no hacen falta, los borramos. Si solo tenías una cuenta de acceso, puedes <a href="/borrar-cuenta">borrarla</a> cuando quieras.</p>
       </Apartado>
 
       <Apartado titulo="Tus derechos" id="derechos">

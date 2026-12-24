@@ -4,7 +4,7 @@ import { LEGAL, SITE, TELEFONO, waLink } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Términos de uso",
-  description: "Reglas para usar la página, el portal de clientes y el panel de Soluciones en arquitectura e inmobiliaria.",
+  description: "Reglas para usar la página, la app, el portal de clientes y el panel de Soluciones en arquitectura e inmobiliaria.",
   alternates: { canonical: "/terminos" },
 };
 
@@ -13,7 +13,7 @@ export default function Terminos() {
     <PaginaLegal
       miga="Términos de uso"
       titulo={<>Términos <span className="serif">de uso.</span></>}
-      intro={<>Estas son las reglas para usar {SITE.url.replace("https://", "")}, su portal de clientes y su panel. Al usarlos, las aceptas.</>}
+      intro={<>Estas son las reglas para usar {SITE.url.replace("https://", "")}, nuestra app para iPhone y Android, el portal de clientes y el panel. Al usarlos, las aceptas.</>}
     >
       <Apartado titulo="Quiénes somos">
         <p>El sitio es de <b>{LEGAL.responsable}</b>, que opera como {SITE.name}, con domicilio en {LEGAL.domicilio}. Contacto: <CorreoLegal /> o WhatsApp <a href={waLink()} target="_blank" rel="noopener">{TELEFONO}</a>.</p>
@@ -36,6 +36,7 @@ export default function Terminos() {
       <Apartado titulo="Tu cuenta">
         <ul>
           <li>Puedes entrar con Google, con Apple o con el usuario y la contraseña que te demos. Nosotros decidimos qué acceso tiene cada cuenta.</li>
+          <li>Puedes <a href="/borrar-cuenta">borrar tu cuenta</a> cuando quieras.</li>
           <li>Tu acceso es personal. No lo compartas y avísanos si crees que alguien más lo usó.</li>
           <li>Podemos quitar el acceso a quien ya no trabaje con nosotros, a quien ya no tenga una obra o a quien no cumpla estas reglas.</li>
         </ul>
@@ -50,7 +51,7 @@ export default function Terminos() {
       </Apartado>
 
       <Apartado titulo="Servicios de otras empresas">
-        <p>El sitio se apoya en servicios como Google, Apple y WhatsApp, que tienen sus propias reglas. Conectar tu calendario es opcional y puedes desconectarlo cuando quieras desde el Tablero.</p>
+        <p>El sitio se apoya en servicios como Google, Apple y WhatsApp, que tienen sus propias reglas. La app se descarga de App Store o Google Play, que también tienen las suyas; Apple y Google no responden por ella ni le dan soporte. Conectar tu calendario es opcional y puedes desconectarlo cuando quieras desde el Tablero.</p>
       </Apartado>
 
       <Apartado titulo="Si algo falla">
