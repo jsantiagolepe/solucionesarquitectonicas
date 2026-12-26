@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { waLink } from "@/data/site";
+import { medirAccion } from "@/lib/medir";
 import { TIPOS, mensajeDeContacto } from "@/lib/prospectos";
 
 /** Formulario que guarda a la persona interesada y abre WhatsApp con el mensaje escrito. */
@@ -28,6 +29,7 @@ export default function ContactForm() {
       keepalive: true,
     }).catch(() => {});
     window.open(waLink(mensajeDeContacto(datos)), "_blank", "noopener");
+    medirAccion("formulario", "contacto");
   };
 
   return (

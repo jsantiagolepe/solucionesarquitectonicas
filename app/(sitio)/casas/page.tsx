@@ -56,7 +56,7 @@ export default async function CasasPage() {
                 <span className="mono">¿Tienes terreno?</span>
                 <h2>También <span className="serif">construimos la tuya.</span></h2>
               </div>
-              <a href="/#proceso" className="send">Conoce el proceso <i>→</i></a>
+              <a href="/#proceso" className="send" data-medir="construir_casa">Conoce el proceso <i>→</i></a>
             </div>
           </div>
         </section>

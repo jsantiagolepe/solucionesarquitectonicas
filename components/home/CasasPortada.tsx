@@ -53,7 +53,7 @@ export default function CasasPortada({ casas, total }: { casas: Casa[]; total: n
           </Link>
         ))}
       </div>
-      <a href="#venta" className="hv-todas">{total === 1 ? "Ver la casa" : `Ver las ${total} casas`} <i>→</i></a>
+      <a href="#venta" className="hv-todas" data-medir="ver_casas">{total === 1 ? "Ver la casa" : `Ver las ${total} casas`} <i>→</i></a>
     </aside>
   );
 }

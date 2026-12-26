@@ -131,7 +131,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [ ] Descargar la ficha de la casa
 - [ ] Constructora y apartado por casa; clientes compradores con INE
 - [ ] Documentación: formato de apartado, devolución de anticipo, contratos (con folio)
-- [ ] Estadísticas de la página y de cada casa
+- [x] Estadísticas de la página y de cada casa (26 dic 2026): Panel → Estudio → Estadísticas. Falta contar también lo que pasa en la app (el backend ya lo acepta)
 - [x] Ubicación (latitud, longitud, radio) y contorno de cada fraccionamiento en el mapa (23 dic 2026)
 - [ ] Videos (YouTube) y tarjetas digitales
 

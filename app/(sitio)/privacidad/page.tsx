@@ -24,7 +24,7 @@ export default function Privacidad() {
 
       <Apartado titulo="Qué datos usamos">
         <ul>
-          <li><b>Si solo visitas la página o la app:</b> no te pedimos datos.</li>
+          <li><b>Si solo visitas la página o la app:</b> no te pedimos datos. En la página llevamos una estadística anónima; abajo te decimos qué cuenta.</li>
           <li><b>Si llenas el formulario de contacto o pides una cotización:</b> guardamos tu nombre, lo que buscas, tu mensaje y tu teléfono (si lo escribes), para responderte. En la cotización, también las medidas y la zona de tu terreno, si las escribes. Después puedes seguir la plática por WhatsApp.</li>
           <li><b>Si entras al portal o al panel:</b> tu nombre, tu correo, tu foto de perfil (si entras con Google) y la fecha de tu último acceso. Si entras con Apple, también un identificador que Apple nos da. Si usas usuario y contraseña, la contraseña se guarda cifrada y nadie puede leerla.</li>
           <li><b>Si eres cliente:</b> además, teléfono, domicilio, RFC, datos de tu contrato, pagos, documentos, y avance y fotos de tu obra.</li>
@@ -39,6 +39,7 @@ export default function Privacidad() {
           <li>Llevar tu proyecto: contrato, avance, pagos, documentos y entrega.</li>
           <li>Responderte cuando nos escribes.</li>
           <li>Organizar las tareas de nuestro equipo.</li>
+          <li>Saber, sin identificar a nadie, qué partes de la página sirven más, para mejorarla.</li>
           <li>Cuidar la seguridad del sitio y cumplir obligaciones legales.</li>
         </ul>
         <p>Todos estos usos son necesarios para el servicio que nos pides. No usamos tus datos para mercadotecnia; si algún día quisiéramos hacerlo, te pediríamos permiso antes.</p>
@@ -94,6 +95,17 @@ export default function Privacidad() {
         </ul>
         <p>Te respondemos en máximo 20 días hábiles y, si procede, lo hacemos en los 15 días hábiles siguientes. La ley permite ampliar cada plazo una sola vez, por un periodo igual, cuando se justifica. Hay datos que quizá debamos conservar, como los de un contrato vigente; si es así, te explicamos por qué.</p>
         <p>Si no quedas conforme, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno.</p>
+      </Apartado>
+
+      <Apartado titulo="Estadística de la página" id="estadistica">
+        <p>Contamos las visitas nosotros mismos, sin Google Analytics ni otras empresas de publicidad:</p>
+        <ul>
+          <li><b>Qué contamos:</b> las páginas que se abren, los botones que se tocan, el tiempo que la página está a la vista, si se entra desde celular, tablet o computadora, desde qué página o red social se llegó y la ciudad aproximada.</li>
+          <li><b>Cómo contamos personas:</b> tu dirección de internet (IP) y tu navegador se convierten en un código que cambia cada día y no permite saber quién eres ni si regresas otro día. No guardamos la IP.</li>
+          <li><b>En tu navegador:</b> se queda por qué enlace llegaste, y se usa solo durante 30 minutos. No es una cookie.</li>
+          <li><b>Cuánto dura:</b> se borra sola a los 36 meses.</li>
+          <li><b>Cómo evitarlo:</b> activa “No rastrear” o el Control Global de Privacidad (GPC) en tu navegador y no te contamos.</li>
+        </ul>
       </Apartado>
 
       <Apartado titulo="Cookies">

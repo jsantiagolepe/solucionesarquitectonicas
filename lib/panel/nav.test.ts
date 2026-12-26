@@ -33,6 +33,11 @@ describe("menú del panel", () => {
     expect(NAV[0].items.slice(0, 2).map((i) => i.label)).toEqual(["Tablero", "Obras"]);
   });
 
+  it("Estadísticas está en Estudio", () => {
+    expect(NAV[0].items.map((i) => i.href)).toContain("/admin/estadisticas");
+    expect(navActivo("/admin/estadisticas")).toBe("/admin/estadisticas");
+  });
+
   it("hrefs únicos", () => {
     const hrefs = NAV.flatMap((g) => g.items.map((i) => i.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);

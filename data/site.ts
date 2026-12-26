@@ -28,7 +28,7 @@ export const LEGAL = {
   responsable: "Julio Santiago", // persona o empresa
   domicilio: `${SITE.address.street}, ${SITE.address.colonia}, C.P. ${SITE.address.cp}, ${SITE.address.locality}, ${SITE.address.region}`,
   email: SITE.email, // hay que revisarlo: ahí llegan las solicitudes sobre datos
-  actualizado: "24 de diciembre de 2026", // cambiarla cada vez que cambie el texto
+  actualizado: "26 de diciembre de 2026", // cambiarla cada vez que cambie el texto
 } as const;
 
 export const waLink = (text?: string) =>

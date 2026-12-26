@@ -33,7 +33,7 @@ export default function Gallery({ images, title }: { images: string[]; title: st
           <Image key={src} src={src} alt={`${title} · foto ${k + 1} de ${n}`} fill priority={k === 0}
             sizes="(max-width:900px) 92vw, 54vw" className={k === i ? "on" : ""} />
         ))}
-        <button className="gal-ver" type="button" aria-label="Ver la foto a pantalla completa" onClick={() => setGrande(true)}>
+        <button className="gal-ver" type="button" data-medir="foto_grande" aria-label="Ver la foto a pantalla completa" onClick={() => setGrande(true)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>
         </button>
         {n > 1 && (

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { fontVars } from "@/app/fonts";
 import { SITE } from "@/data/site";
 import { Chrome } from "@/components/site/Footer";
+import Medidor from "@/components/site/Medidor";
 import "./sitio.css";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default function SitioLayout({ children }: { children: React.ReactNode })
       <body>
         <Chrome />
         {children}
+        <Medidor />
       </body>
     </html>
   );

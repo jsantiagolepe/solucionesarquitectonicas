@@ -61,7 +61,7 @@ export function Caminos() {
           <p className="rv d1">Diseñamos y construimos por contrato sobre tu terreno, o puedes comprar una de nuestras casas, ya terminada o en preventa.</p>
         </div>
         <div className="paths-grid">
-          <a href="#proceso" className="path rv">
+          <a href="#proceso" className="path rv" data-medir="construir_casa">
             <Image src="/img/casa-cochera.webp" alt="" fill sizes="(max-width:800px) 100vw, 50vw" />
             <div className="tagline"><span className="mono">Por contrato</span><span className="mono">A</span></div>
             <div className="in">
@@ -70,7 +70,7 @@ export function Caminos() {
               <span className="go"><span className="mono">Ver el proceso</span><i>→</i></span>
             </div>
           </a>
-          <a href="/casas" className="path rv d1">
+          <a href="/casas" className="path rv d1" data-medir="comprar_casa">
             <Image src="/img/obra-2.webp" alt="" fill sizes="(max-width:800px) 100vw, 50vw" />
             <div className="tagline"><span className="mono">Inmobiliaria</span><span className="mono">B</span></div>
             <div className="in">

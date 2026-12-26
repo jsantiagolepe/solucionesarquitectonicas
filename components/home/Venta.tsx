@@ -16,7 +16,7 @@ export function Venta({ casas }: { casas: Casa[] }) {
         </div>
         <CasasGrid casas={casas} />
         <div className="sale-more">
-          <a href="/casas" className="ghost-link">Ver todas las casas en venta <span>→</span></a>
+          <a href="/casas" className="ghost-link" data-medir="ver_casas">Ver todas las casas en venta <span>→</span></a>
         </div>
         <SaleStrip />
       </div>

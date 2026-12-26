@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/Logo";
 import { NAV, navActivo } from "@/lib/panel/nav";
 import type { PanelUser } from "@/lib/panel/tipos";
+import { marcarEquipo } from "@/lib/medir";
 import { iniciales } from "@/lib/panel/metricas";
 import { Icon } from "./Icon";
 
@@ -18,6 +19,7 @@ export default function PanelShell({ user, conteos, children }: { user: PanelUse
   const [abierto, setAbierto] = useState(false);
 
   useEffect(() => setAbierto(false), [pathname]);
+  useEffect(marcarEquipo, []); // las visitas del estudio no cuentan en Estadísticas
 
   return (
     <div className={`panel${abierto ? " nav-open" : ""}`}>

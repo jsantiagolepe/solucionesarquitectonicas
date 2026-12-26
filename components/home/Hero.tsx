@@ -55,8 +55,8 @@ export function Hero({ slides, casas }: { slides: HeroSlide[]; casas: Casa[] }) 
                 materiales honestos. Del primer trazo a tus escrituras.
               </p>
               <div className="hero-cta">
-                <a href="#venta" className="on">Comprar una casa</a>
-                <a href="#proceso">Construir mi casa</a>
+                <a href="#venta" className="on" data-medir="comprar_casa">Comprar una casa</a>
+                <a href="#proceso" data-medir="construir_casa">Construir mi casa</a>
               </div>
               <div className="slide-meta">
                 <div className="slide-name mono"><span id="sIdx">Proyecto 01</span><b id="sName">{slides[0]?.name}</b></div>

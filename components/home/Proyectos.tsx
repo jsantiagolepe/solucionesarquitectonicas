@@ -24,7 +24,7 @@ export function Proyectos({ proyectos }: { proyectos: Proyecto[] }) {
           </div>
           <div className="hs-track" id="track">
             {proyectos.map((p, i) => (
-              <article key={p.slug} className={`card${p.tall ? " tall" : ""}`} data-cat={p.cat} data-i={i}
+              <article key={p.slug} className={`card${p.tall ? " tall" : ""}`} data-cat={p.cat} data-i={i} data-medir="proyecto"
                 data-title={p.title} data-tag={p.tag} data-images={JSON.stringify(p.images)}>
                 <div className="ph">
                   <Image src={p.images[0]} alt={`${p.title} · ${p.tag}`} fill sizes="(max-width:820px) 78vw, 34vw" />
@@ -39,7 +39,7 @@ export function Proyectos({ proyectos }: { proyectos: Proyecto[] }) {
             <div className="hs-end">
               <span className="mono" style={{ opacity: 0.5 }}>( y contando )</span>
               <p>¿Tu casa es <span className="serif">la siguiente?</span></p>
-              <a href="#contacto" className="send" style={{ alignSelf: "flex-start" }}>Cotizar proyecto <i>→</i></a>
+              <a href="#contacto" className="send" data-medir="cotizar_proyecto" style={{ alignSelf: "flex-start" }}>Cotizar proyecto <i>→</i></a>
             </div>
           </div>
           <div className="wrap hs-progress mono">
