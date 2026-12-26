@@ -1,0 +1,391 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { anotarPublicado, borrarMultimedia, desconectarDrive, guardarMultimedia, quitarPublicacion } from "@/app/(portal)/admin/actions";
+import {
+  AVISO_DRIVE, ESTADO, FILTROS, MAX_TEXTO, POSTS_URL, REDES, clavePost, cuando, diaDe, nombreRed, ordenar, peso, postsQueFaltan, textoCompleto, ultimoPost,
+  type DatosMultimedia, type DriveEstado, type Filtro, type Multimedia, type PostHecho, type Red,
+} from "@/lib/panel/multimedia";
+import { medir, subirMultimedia, type Medido } from "@/lib/panel/subir-multimedia";
+import Drawer from "./Drawer";
+import { Icon } from "./Icon";
+import { Campo, Errores, Radios, Toggle } from "./campos";
+import { Kpi, PageHead, Vacio } from "./ui";
+import { useAccion } from "./useAccion";
+import "./multimedia.css";
+
+type Aviso = { ok: boolean; text: string };
+const mini = (id: string) => `/api/panel/multimedia/${id}/mini`;
+const archivo = (id: string) => `/api/panel/multimedia/${id}/archivo`;
+const duracion = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+
+/** Estudio > Multimedia: los reels e imágenes para redes, su texto y qué se ha publicado. */
+export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: { datos: DatosMultimedia; superadmin: boolean; aviso: string | null }) {
+  const { drive, lista, siguiente, hoy } = datos;
+  const [aviso, setAviso] = useState<Aviso | null>(inicial && Object.hasOwn(AVISO_DRIVE, inicial) ? AVISO_DRIVE[inicial] : null);
+  const [filtro, setFiltro] = useState<Filtro>("todo");
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
+
+  // El aviso de Google llega en la dirección: se quita para que no salga otra vez al recargar.
+  useEffect(() => { if (inicial) history.replaceState(null, "", "/admin/multimedia"); }, [inicial]);
+
+  const cuenta = (e: Filtro) => (e === "todo" ? lista.length : lista.filter((m) => m.estado === e).length);
+  const visibles = useMemo(() => ordenar(filtro === "todo" ? lista : lista.filter((m) => m.estado === filtro)), [lista, filtro]);
+  const actual = lista.find((m) => m._id === abierta);
+  const sigue = lista.find((m) => m._id === siguiente);
+  const subir = drive.conectado && <button className="btn sm" onClick={() => setSubiendo(true)}>Subir reel o imagen <i>+</i></button>;
+
+  return (
+    <>
+      <PageHead title="Multimedia" serif="para redes." sub="Tus reels e imágenes, con su texto y lo que ya se publicó.">{subir}</PageHead>
+      {aviso && (
+        <div className={`mm-aviso ${aviso.ok ? "ok" : "bad"}`} role="status">
+          {aviso.text}<button onClick={() => setAviso(null)} aria-label="Cerrar aviso">×</button>
+        </div>
+      )}
+      <Drive drive={drive} superadmin={superadmin} avisar={setAviso} />
+
+      {lista.length > 0 && (
+        <>
+          <div className="grid kpis mm-k">
+            <Kpi dark label="Listos" value={cuenta("listo")} sub={sigue ? <>Sigue: {sigue.titulo}</> : "Marca alguno como listo"} />
+            <Kpi label="Enviados" value={cuenta("enviado")} sub="Te llegaron y falta publicarlos" />
+            <Kpi label="Publicados" value={cuenta("publicado")} sub="En total" />
+            <Kpi label="Borradores" value={cuenta("borrador")} sub="Falta tu visto bueno" />
+          </div>
+          <nav className="seg mm-f" aria-label="Filtrar">
+            {FILTROS.filter(([f]) => f !== "error" || cuenta("error")).map(([f, nombre]) => (
+              <button key={f} className={filtro === f ? "on" : ""} aria-pressed={filtro === f} onClick={() => setFiltro(f)}>{nombre} <em>{cuenta(f)}</em></button>
+            ))}
+          </nav>
+          {visibles.length === 0 ? <Vacio title="Nada por aquí" text="No hay contenido con ese estado." /> : (
+            <div className="mm-g">{visibles.map((m) => <Tarjeta key={m._id} m={m} hoy={hoy} siguiente={siguiente} abrir={() => setAbierta(m._id)} />)}</div>
+          )}
+        </>
+      )}
+
+      {drive.conectado && lista.length === 0 && (
+        <Vacio title="Todavía no hay nada" text="Sube tu primer reel, o trae los 30 posts que ya están hechos.">{subir}</Vacio>
+      )}
+      {drive.conectado && <TraerPosts lista={lista} avisar={setAviso} />}
+
+      {subiendo && <Subir lista={lista} onClose={() => setSubiendo(false)} avisar={setAviso} />}
+      {actual && <Detalle key={actual._id} m={actual} hoy={hoy} siguiente={siguiente} onClose={() => setAbierta(null)} avisar={setAviso} />}
+    </>
+  );
+}
+
+/** Dónde se guardan los archivos: conectar, abrir la carpeta y cuánto espacio queda. */
+function Drive({ drive, superadmin, avisar }: { drive: DriveEstado; superadmin: boolean; avisar: (a: Aviso | null) => void }) {
+  const { pendiente, correr } = useAccion();
+  const conectar = superadmin && drive.disponible && <a className="btn sm" href="/api/panel/drive/conectar">{drive.reconectar ? "Volver a conectar" : "Conectar Google Drive"} <i>→</i></a>;
+  if (!drive.conectado) {
+    return (
+      <div className="card mm-conecta">
+        <div>
+          <h3>{drive.reconectar ? "Hay que volver a conectar Google Drive" : "Conecta el Google Drive del negocio"}</h3>
+          <p>
+            {drive.reconectar
+              ? <>Los archivos siguen en la cuenta <b>{drive.email}</b>. Conecta esa misma para poder subir y ver contenido.</>
+              : "Ahí se guardan los videos y las imágenes. Al conectarlo se crean dos carpetas: “Por publicar” y “Publicados”. La página solo puede ver lo que ella misma suba, no el resto de tu Drive."}
+          </p>
+          {!superadmin && <p>Lo conecta el administrador principal.</p>}
+          {superadmin && !drive.disponible && <p className="bad">Falta configurar la conexión con Google en el servidor.</p>}
+        </div>
+        {conectar}
+      </div>
+    );
+  }
+  const { usado, total } = drive.espacio ?? { usado: 0, total: null };
+  return (
+    <div className="mm-drive">
+      <span><i className="on" /> Google Drive: <b>{drive.email}</b></span>
+      {drive.espacio && <span>{peso(usado)}{total ? ` de ${peso(total)} usados` : " usados"}</span>}
+      {drive.carpeta && <a href={drive.carpeta} target="_blank" rel="noopener">Abrir la carpeta</a>}
+      {superadmin && (
+        <button disabled={pendiente} onClick={() => confirm("¿Desconectar Google Drive? Tus archivos se quedan ahí, pero no podrás verlos ni subir desde el panel hasta volver a conectarlo.") && correr(desconectarDrive, (r) => avisar({ ok: r.ok, text: r.message }))}>
+          Desconectar
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Foto({ m }: { m: Multimedia }) {
+  const [falta, setFalta] = useState(false);
+  if (falta) return <span className="mm-sin"><Icon name="multimedia" /></span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={mini(m._id)} alt="" loading="lazy" onError={() => setFalta(true)} />;
+}
+
+function Copiar({ m, className = "chip-btn" }: { m: { texto: string; hashtags: string }; className?: string }) {
+  const [dice, setDice] = useState("Copiar texto");
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(textoCompleto(m));
+      setDice("Copiado");
+    } catch {
+      setDice("No se pudo copiar");
+    }
+    setTimeout(() => setDice("Copiar texto"), 2000);
+  }
+  return <button type="button" className={className} onClick={copiar} disabled={!textoCompleto(m)}>{dice}</button>;
+}
+
+function Tarjeta({ m, hoy, siguiente, abrir }: { m: Multimedia; hoy: string; siguiente: string | null; abrir: () => void }) {
+  return (
+    <article className={`card mm-t${m.estado === "publicado" ? " ya" : ""}`}>
+      <button className="mm-ph" onClick={abrir} aria-label={`Abrir ${m.titulo}`}>
+        <Foto m={m} />
+        {m.tipo === "reel" && <span className="mm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z" /></svg></span>}
+      </button>
+      <div className="mm-bd">
+        <div className="mm-et">
+          <span className={`pill ${ESTADO[m.estado].tono}`}>{ESTADO[m.estado].nombre}</span>
+          <small>{m.tipo === "reel" ? `Reel${m.segundos ? ` ${duracion(m.segundos)}` : ""}` : "Imagen"}</small>
+        </div>
+        <h3>{m.titulo}</h3>
+        <p>{cuando(m, hoy, siguiente)}</p>
+        <div className="mm-act"><Copiar m={m} /><button className="chip-btn mm-abrir" onClick={abrir}>Abrir</button></div>
+      </div>
+    </article>
+  );
+}
+
+/* ---------------------------------------------------------------- textos */
+
+interface Textos { titulo: string; texto: string; hashtags: string; fecha: string }
+
+function CamposTexto({ f, set }: { f: Textos; set: (k: keyof Textos, v: string) => void }) {
+  const largo = textoCompleto(f).length;
+  return (
+    <>
+      <Campo label="Título (solo para reconocerlo)"><input value={f.titulo} maxLength={120} onChange={(e) => set("titulo", e.target.value)} placeholder="¿Ya tienes terreno? Construimos tu casa." /></Campo>
+      <Campo label="Texto de la publicación" hint={largo > MAX_TEXTO ? `Son ${largo} letras con los hashtags: el máximo es ${MAX_TEXTO}.` : undefined}>
+        <textarea rows={8} value={f.texto} onChange={(e) => set("texto", e.target.value)} />
+      </Campo>
+      <Campo label="Hashtags"><input value={f.hashtags} maxLength={400} onChange={(e) => set("hashtags", e.target.value)} placeholder="#SolucionesEnArquitectura #ArquitectosColima" /></Campo>
+      <Campo label="Día para publicarlo (opcional)" hint="Sin fecha, sale cuando le toque su turno."><input type="date" value={f.fecha} onChange={(e) => set("fecha", e.target.value)} /></Campo>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- subir */
+
+function Subir({ lista, onClose, avisar }: { lista: Multimedia[]; onClose: () => void; avisar: (a: Aviso) => void }) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [medido, setMedido] = useState<Medido | null>(null);
+  const [f, setF] = useState<Textos>({ titulo: "", texto: "", hashtags: "", fecha: "" });
+  const [listo, setListo] = useState(true);
+  const [errores, setErrores] = useState<string[]>([]);
+  const [leyendo, setLeyendo] = useState(false);
+  const [parte, setParte] = useState<number | null>(null);
+  const [over, setOver] = useState(false);
+  const set = (k: keyof Textos, v: string) => setF((x) => ({ ...x, [k]: v }));
+  const conTexto = lista.filter((m) => m.texto).sort((a, b) => a.titulo.localeCompare(b.titulo, "es"));
+
+  useEffect(() => () => { if (medido) URL.revokeObjectURL(medido.url); }, [medido]);
+
+  async function elegir(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setErrores([]);
+    setLeyendo(true);
+    try {
+      setMedido(await medir(file));
+    } catch (e) {
+      setErrores([(e as Error).message]);
+    } finally {
+      setLeyendo(false);
+    }
+  }
+
+  async function guardar() {
+    const mal = [!medido && "Elige el video o la imagen.", f.titulo.trim().length < 2 && "Ponle un título para reconocerlo.", listo && !f.texto.trim() && "Escribe el texto, o quítale “Listo para publicar”."].filter(Boolean) as string[];
+    setErrores(mal);
+    if (mal.length || !medido) return;
+    setParte(0);
+    try {
+      const message = await subirMultimedia(medido, { ...f, listo }, setParte);
+      avisar({ ok: true, text: `“${f.titulo.trim()}”: ${message.toLowerCase()}.` });
+      router.refresh();
+      onClose();
+    } catch (e) {
+      setErrores([(e as Error).message]);
+      setParte(null);
+    }
+  }
+
+  const ocupado = parte !== null;
+  return (
+    <Drawer title="Subir reel o imagen" onClose={() => { if (!ocupado || confirm("Se está subiendo el archivo. ¿Cancelar?")) onClose(); }}>
+      <div className="body">
+        <Errores errores={errores} />
+        {medido ? (
+          <div className="mm-previa">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {medido.tipo === "reel" ? <video src={medido.url} controls playsInline muted /> : <img src={medido.url} alt="" />}
+            <div>
+              <b>{medido.tipo === "reel" ? "Reel" : "Imagen"}</b>
+              <small>{[medido.ancho ? `${medido.ancho} × ${medido.alto}` : "", medido.segundos ? duracion(medido.segundos) : "", peso(medido.archivo.size)].filter(Boolean).join(" · ")}</small>
+              {medido.tipo === "reel" && medido.ancho > 0 && medido.ancho >= medido.alto && <small className="warn">Este video es horizontal: los reels van verticales.</small>}
+              <button type="button" className="chip-btn" disabled={ocupado} onClick={() => input.current?.click()}>Cambiar</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className={`drop mm-drop${over ? " over" : ""}`} onClick={() => input.current?.click()} disabled={leyendo}
+            onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); elegir(e.dataTransfer.files); }}>
+            <Icon name="subir" />{leyendo ? "Leyendo el archivo…" : "Elige el video o la imagen"}<small>o arrástralo aquí · MP4, MOV, JPG o PNG</small>
+          </button>
+        )}
+        <input ref={input} type="file" hidden accept="video/mp4,video/quicktime,image/*,.heic,.heif,.mov" onChange={(e) => { elegir(e.target.files); e.target.value = ""; }} />
+        {conTexto.length > 0 && (
+          <Campo label="Usar el texto de un post (opcional)">
+            <select value="" onChange={(e) => { const m = lista.find((x) => x._id === e.target.value); if (m) setF((x) => ({ ...x, titulo: m.titulo, texto: m.texto, hashtags: m.hashtags })); }}>
+              <option value="">Elige uno para copiar su texto…</option>
+              {conTexto.map((m) => <option key={m._id} value={m._id}>{m.titulo}</option>)}
+            </select>
+          </Campo>
+        )}
+        <CamposTexto f={f} set={set} />
+        <Toggle checked={listo} onChange={setListo} label={listo ? "Listo para publicar" : "Borrador: no se publica hasta que lo apruebes"} />
+      </div>
+      <div className="form-bar">
+        {ocupado && <span className="mm-sube" role="status"><i style={{ width: `${Math.round(parte * 100)}%` }} />{parte < 1 ? `Subiendo ${Math.round(parte * 100)} %` : "Revisando que llegó completo…"}</span>}
+        <span className="sp" />
+        <button className="btn sm line" onClick={onClose} disabled={ocupado}>Cancelar</button>
+        <button className="btn sm" onClick={guardar} disabled={ocupado || leyendo}>{ocupado ? "Subiendo…" : "Subir"} <i>↑</i></button>
+      </div>
+    </Drawer>
+  );
+}
+
+/* --------------------------------------------------------------- detalle */
+
+function Detalle({ m, hoy, siguiente, onClose, avisar }: { m: Multimedia; hoy: string; siguiente: string | null; onClose: () => void; avisar: (a: Aviso) => void }) {
+  const [f, setF] = useState<Textos>({ titulo: m.titulo, texto: m.texto, hashtags: m.hashtags, fecha: m.fecha });
+  const [errores, setErrores] = useState<string[]>([]);
+  const { pendiente, correr } = useAccion();
+  const set = (k: keyof Textos, v: string) => setF((x) => ({ ...x, [k]: v }));
+  const porAprobar = ["borrador", "listo", "error"].includes(m.estado);
+  const [estado, setEstado] = useState<"borrador" | "listo">(m.estado === "listo" ? "listo" : "borrador");
+  const cambio = (Object.keys(f) as (keyof Textos)[]).some((k) => f[k] !== m[k]) || (porAprobar && estado !== (m.estado === "listo" ? "listo" : "borrador"));
+  const fin = (cerrar: boolean) => (r: { ok: boolean; message: string }) => {
+    setErrores(r.ok ? [] : [r.message]);
+    if (r.ok && cerrar) { avisar({ ok: true, text: r.message + (/[.!]$/.test(r.message) ? "" : ".") }); onClose(); }
+  };
+  return (
+    <Drawer title={m.titulo} onClose={onClose}>
+      <div className="body">
+        <Errores errores={errores} />
+        <div className="mm-previa g">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {m.tipo === "reel" ? <video src={archivo(m._id)} poster={mini(m._id)} controls playsInline preload="none" /> : <a href={archivo(m._id)} target="_blank" rel="noopener"><img src={archivo(m._id)} alt={m.titulo} /></a>}
+          <div>
+            <span className={`pill ${ESTADO[m.estado].tono}`}>{ESTADO[m.estado].nombre}</span>
+            <b>{cuando(m, hoy, siguiente)}</b>
+            <small>{[m.ancho ? `${m.ancho} × ${m.alto}` : "", m.segundos ? duracion(m.segundos) : "", peso(m.bytes)].filter(Boolean).join(" · ")}</small>
+            <small>Subido {m.subidoPor ? `por ${m.subidoPor} ` : ""}el {diaDe(m.createdAt, hoy)}</small>
+            <Copiar m={f} />
+            <a className="chip-btn" href={`${archivo(m._id)}?descargar`} download>Descargar</a>
+          </div>
+        </div>
+
+        <Publicaciones m={m} hoy={hoy} ocupado={pendiente} correr={(fn) => correr(fn, fin(false))} />
+
+        {porAprobar && <Radios label="¿Se puede publicar?" value={estado} onChange={setEstado} options={[["listo", "Listo para publicar"], ["borrador", "Todavía no (borrador)"]]} />}
+        <CamposTexto f={f} set={set} />
+      </div>
+      <div className="form-bar">
+        <button className="btn sm danger" disabled={pendiente} onClick={() => confirm(`¿Borrar “${m.titulo}”? En Drive queda 30 días en la papelera, pero su texto y su historial se pierden aquí.`) && correr(() => borrarMultimedia(m._id), fin(true))}>Borrar</button>
+        <span className="sp" />
+        <button className="btn sm line" onClick={onClose}>Cerrar</button>
+        <button className="btn sm" disabled={pendiente || !cambio} onClick={() => correr(() => guardarMultimedia(m._id, { ...f, ...(porAprobar ? { estado } : {}) }), fin(true))}>{pendiente ? "Guardando…" : "Guardar"} <i>→</i></button>
+      </div>
+    </Drawer>
+  );
+}
+
+/** Dónde y cuándo se publicó, y anotar una publicación hecha a mano. */
+function Publicaciones({ m, hoy, ocupado, correr }: { m: Multimedia; hoy: string; ocupado: boolean; correr: (fn: () => ReturnType<typeof anotarPublicado>) => void }) {
+  const [abierto, setAbierto] = useState(false);
+  const [red, setRed] = useState<Red>("facebook");
+  const [fecha, setFecha] = useState(hoy);
+  const [enlace, setEnlace] = useState("");
+  return (
+    <div className="mm-pub">
+      <header><span className="mono">Publicaciones</span>{!abierto && <button className="chip-btn" onClick={() => setAbierto(true)}>Ya lo publiqué</button>}</header>
+      {m.publicaciones.length === 0 && !abierto && <p>Todavía no se ha publicado.</p>}
+      {m.publicaciones.length > 0 && (
+        <ul>
+          {m.publicaciones.map((p) => (
+            <li key={p._id}>
+              <span><b>{nombreRed(p.red)}</b><small>{diaDe(p.fecha, hoy)}{p.por ? ` · ${p.por}` : ""}</small></span>
+              {/^https?:\/\//.test(p.enlace) && <a href={p.enlace} target="_blank" rel="noopener">Ver</a>}
+              <button disabled={ocupado} aria-label={`Quitar ${nombreRed(p.red)} del historial`} title="Quitar del historial" onClick={() => confirm("¿Quitar esta publicación del historial? En la red no se borra nada.") && correr(() => quitarPublicacion(m._id, p._id))}>×</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {abierto && (
+        <div className="mm-anota">
+          <Radios label="¿Dónde?" value={red} onChange={setRed} options={REDES} />
+          <div className="fr">
+            <Campo label="¿Qué día?"><input type="date" value={fecha} max={hoy} onChange={(e) => setFecha(e.target.value)} /></Campo>
+            <Campo label="Enlace (opcional)"><input inputMode="url" value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="https://www.facebook.com/…" /></Campo>
+          </div>
+          <div className="mm-act">
+            <button className="btn sm" disabled={ocupado || !fecha} onClick={() => { correr(() => anotarPublicado(m._id, { red, fecha, enlace })); setAbierto(false); }}>Anotar <i>✓</i></button>
+            <button className="btn sm line" onClick={() => setAbierto(false)}>Cancelar</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* -------------------------------------------------- los 30 posts ya hechos */
+
+function TraerPosts({ lista, avisar }: { lista: Multimedia[]; avisar: (a: Aviso) => void }) {
+  const router = useRouter();
+  const [va, setVa] = useState<{ n: number; de: number } | null>(null);
+  const ya = ultimoPost(lista);
+  if (!va && ya >= 30) return null;
+
+  async function traer() {
+    let n = 0;
+    setVa({ n: 0, de: 30 - ya });
+    try {
+      const faltan = postsQueFaltan((await (await fetch(POSTS_URL)).json()) as PostHecho[], lista);
+      setVa({ n: 0, de: faltan.length });
+      for (const p of faltan) {
+        const foto = await fetch(p.imagen);
+        if (!foto.ok) throw new Error(`No se pudo leer la imagen del post ${p.numero}.`);
+        const clave = clavePost(p.numero);
+        const medido = await medir(new File([await foto.blob()], `${clave}.jpg`, { type: "image/jpeg" }));
+        URL.revokeObjectURL(medido.url);
+        await subirMultimedia(medido, { titulo: p.titulo, texto: p.texto, hashtags: p.hashtags, fecha: "", listo: true, clave });
+        setVa({ n: ++n, de: faltan.length });
+      }
+      avisar({ ok: true, text: `Listo: se guardaron ${n} posts en Drive.` });
+    } catch (e) {
+      avisar({ ok: false, text: `${n ? `Se guardaron ${n}. ` : ""}${(e as Error).message} Vuelve a tocar el botón y sigue donde se quedó.` });
+    }
+    setVa(null);
+    router.refresh();
+  }
+
+  return (
+    <div className="card mm-conecta mm-posts">
+      <div>
+        <h3>{va ? `Guardando ${Math.min(va.n + 1, va.de)} de ${va.de}…` : ya ? `Te quedaste en el post ${ya} de 30` : "Trae los 30 posts que ya están hechos"}</h3>
+        <p>{va ? "No cierres esta página hasta que termine." : "Son las imágenes que te llegan por correo, con su texto y sus hashtags. Se guardan en tu Drive y quedan como listas."}</p>
+        {va && <span className="mm-barra"><i style={{ width: `${(va.n / va.de) * 100}%` }} /></span>}
+      </div>
+      {!va && <button className="btn sm line" onClick={traer}>Traer los posts <i>↓</i></button>}
+    </div>
+  );
+}

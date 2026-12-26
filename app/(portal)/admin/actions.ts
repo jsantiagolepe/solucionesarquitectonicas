@@ -17,6 +17,7 @@ import {
   type CompraForm, type ProveedorForm, type TrabajadorForm,
 } from "@/lib/panel/operacion";
 import { LOGO_SLOTS, MAX_NOMBRE_LOGO, type LogoSlot } from "@/lib/panel/logos";
+import type { Red, TipoMultimedia } from "@/lib/panel/multimedia";
 import { isRedirect, panelFetch, panelJson, requireAdmin } from "@/lib/panel/session";
 import { PUESTOS, type DatosTablero, type Obra, type Oficial, type Puesto, type Resultado, type ResultadoTablero, type SaleStatus, type TareaEstado } from "@/lib/panel/tipos";
 import { esLinkCorto, leerCoordenadas, validarUbicacion, type UbicacionForm } from "@/lib/panel/ubicacion";
@@ -463,4 +464,53 @@ export async function activarIphone(): Promise<ResultadoTablero> {
 
 export async function desactivarIphone(): Promise<ResultadoTablero> {
   return conTablero(mutar("/tablero/iphone", "DELETE"));
+}
+
+/* ---------------- Multimedia para redes ---------------- */
+
+export interface MultimediaForm { titulo: string; texto: string; hashtags: string; fecha: string; estado?: "borrador" | "listo" }
+
+// Solo prepara la subida; el archivo va del navegador directo a Google Drive. Aquí
+// no se refresca la pantalla: se hace una vez, al terminar (ver MultimediaBoard).
+export async function crearMultimedia(
+  f: Omit<MultimediaForm, "estado"> & { tipo: TipoMultimedia; mime: string; bytes: number; origen: string; clave?: string },
+): Promise<Resultado & { subida?: string }> {
+  try {
+    const res = await panelFetch("/multimedia", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(f) });
+    const data = (await res.json().catch(() => ({}))) as { message?: string | string[]; id?: string; subida?: string };
+    if (!res.ok || !data.id || !data.subida) return { ok: false, message: mensaje(data) || `El servidor respondió ${res.status}.` };
+    return { ok: true, message: "", id: data.id, subida: data.subida };
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    return { ok: false, message: "No se pudo conectar con el servidor. Inténtalo de nuevo." };
+  }
+}
+
+export async function confirmarMultimedia(id: string, f: { ancho: number; alto: number; segundos: number; mini?: string; listo: boolean }): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return mutar(`/multimedia/${id}/confirmar`, "POST", f);
+}
+
+export async function guardarMultimedia(id: string, f: MultimediaForm): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return mutar(`/multimedia/${id}`, "PATCH", f);
+}
+
+export async function anotarPublicado(id: string, f: { red: Red; fecha: string; enlace: string }): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return mutar(`/multimedia/${id}/publicado`, "POST", { ...f, enlace: f.enlace.trim() });
+}
+
+export async function quitarPublicacion(id: string, publicacionId: string): Promise<Resultado> {
+  if (!idOk(id) || !idOk(publicacionId)) return invalido;
+  return mutar(`/multimedia/${id}/publicado/${publicacionId}`, "DELETE");
+}
+
+export async function borrarMultimedia(id: string): Promise<Resultado> {
+  if (!idOk(id)) return invalido;
+  return mutar(`/multimedia/${id}`, "DELETE");
+}
+
+export async function desconectarDrive(): Promise<Resultado> {
+  return mutar("/multimedia/drive", "DELETE");
 }

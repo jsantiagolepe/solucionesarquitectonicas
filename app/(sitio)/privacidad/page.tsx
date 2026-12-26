@@ -73,6 +73,17 @@ export default function Privacidad() {
         <p>El uso que hacemos de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado.</p>
       </Apartado>
 
+      <Apartado titulo="Google Drive" id="google-drive">
+        <p>Solo lo usa nuestro negocio, con su propia cuenta de Google, para guardar los videos y las imágenes que publicamos en redes sociales:</p>
+        <ul>
+          <li><b>Qué hacemos:</b> creamos una carpeta en ese Drive y ahí guardamos, movemos y quitamos los archivos que subimos desde el panel.</li>
+          <li><b>Qué no podemos hacer:</b> ver, cambiar ni borrar los demás archivos de esa cuenta. El permiso solo alcanza a lo que nosotros mismos creamos.</li>
+          <li><b>Qué guardamos:</b> el permiso, cifrado, el correo de la cuenta conectada y los identificadores de esa carpeta y sus archivos. No los compartimos ni los usamos para publicidad ni para entrenar inteligencia artificial.</li>
+          <li><b>Cómo quitarlo:</b> con “Desconectar” en Multimedia, o en <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">tu cuenta de Google</a>. Los archivos se quedan en Drive.</li>
+        </ul>
+        <p>También aquí cumplimos la política de datos de usuario y los requisitos de uso limitado de Google.</p>
+      </Apartado>
+
       <Apartado titulo="Calendario del iPhone">
         <p>También es opcional y para nuestro equipo. Activa un enlace privado que muestra tus tareas en el calendario de tu iPhone, iPad o Mac. No nos da acceso a tu calendario. Quien tenga el enlace puede ver esas tareas, así que no lo compartas; con “Apagar enlace” deja de servir.</p>
       </Apartado>

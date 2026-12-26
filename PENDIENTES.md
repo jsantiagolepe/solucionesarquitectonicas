@@ -120,6 +120,13 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] El permiso del calendario ya no vence a los 7 días (app publicada). Quien lo conectó antes del 22 dic 2026 en la noche tiene que conectarlo una vez más
 - [ ] Ventas (usa iPhone y no tiene Gmail): entra a /login con Apple, o con una cuenta de Google creada con su correo; luego hacerla administradora en Usuarios (decidido: puede ver todo el panel) y ponerla en Equipo → Ventas
 
+**Multimedia para redes (26 dic 2026)**
+- [x] Panel → Estudio → **Multimedia**: reels e imágenes con su texto, estado (borrador, listo, enviado, publicado) e historial. Los archivos se guardan en el Google Drive del negocio, no en Cloudinary
+- [ ] Encender "Google Drive API" en Google Cloud, publicar el backend y conectar la cuenta info.solucionesenarquitectura@gmail.com en Multimedia
+- [ ] Traer los 30 posts (botón en Multimedia) y subir los reels
+- [ ] n8n: que el correo diario de las 8:00 tome de aquí el que sigue, y lo anote como enviado (hoy usa su propia tabla)
+- [ ] Conectar Facebook e Instagram, probar con una publicación aprobada y activar la publicación automática
+
 **Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**
 - [x] Embudo y Comisiones quitados del panel (23 dic 2026): eran de ejemplo y no se van a usar
 - [x] Personal (antes Cuadrillas), proveedores y materiales comprados por obra (23 dic 2026)

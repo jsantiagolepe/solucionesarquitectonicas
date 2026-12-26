@@ -5,7 +5,7 @@
 export type IconName =
   | "tablero" | "obras" | "modelos" | "clientes" | "cuadrillas" | "proveedores" | "materiales"
   | "oficiales" | "inventario" | "nueva" | "ajustes" | "colonias"
-  | "web" | "usuarios" | "estadisticas";
+  | "web" | "usuarios" | "estadisticas" | "multimedia";
 
 export interface NavItem {
   href: string;
@@ -29,6 +29,7 @@ export const NAV: NavGroup[] = [
       { href: "/admin/modelos", label: "Modelos", icon: "modelos", count: "modelos" },
       { href: "/admin/clientes", label: "Clientes", icon: "clientes", count: "clientes" },
       { href: "/admin/estadisticas", label: "Estadísticas", icon: "estadisticas" },
+      { href: "/admin/multimedia", label: "Multimedia", icon: "multimedia" },
     ],
   },
   {

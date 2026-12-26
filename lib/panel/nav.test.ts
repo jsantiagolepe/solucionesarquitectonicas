@@ -38,6 +38,11 @@ describe("menú del panel", () => {
     expect(navActivo("/admin/estadisticas")).toBe("/admin/estadisticas");
   });
 
+  it("Multimedia está en Estudio", () => {
+    expect(NAV[0].items.map((i) => i.href)).toContain("/admin/multimedia");
+    expect(navActivo("/admin/multimedia")).toBe("/admin/multimedia");
+  });
+
   it("hrefs únicos", () => {
     const hrefs = NAV.flatMap((g) => g.items.map((i) => i.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
