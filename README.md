@@ -43,7 +43,7 @@ Variables opcionales en Vercel: `SOLUCIONES_API_URL` (otra URL del backend) y `S
 - **Estadísticas** (`/admin/estadisticas`): personas, páginas, casas más vistas, equipos, origen, menú, botones y ciudades. `lib/medir.ts` (navegador) → `/api/e` (agrega ciudad y equipo, `lib/medir-servidor.ts`) → backend `POST /visitas`. Sin cookies, sin Google Analytics y sin variables nuevas.
   - Un botón nuevo se cuenta con `data-medir="nombre_corto"`; su nombre en español va en `NOMBRES` (`lib/panel/estadisticas.ts`). WhatsApp, Facebook, correo, mapa y menú se cuentan solos.
   - No cuentan: robots, "No rastrear", los equipos donde se ha abierto el panel, ni lo que no sea el sitio publicado (en local: `MEDIR=1`).
-  - Para medir una publicación o un anuncio: `?utm_source=facebook&utm_medium=post&utm_campaign=punto-rioja` al final del enlace.
+  - **Publicaciones**: el enlace marcado se arma en la misma pantalla ("Crear enlace para una publicación"): `?utm_source=facebook&utm_campaign=punto-rioja`. Para un anuncio pagado, agregar `&utm_medium=cpc`. Sin marcar se sabe la red, pero no la publicación.
   - Si cambia lo que se mide, hay que actualizar `/privacidad`.
 - Código: `app/(portal)/admin/*` (páginas y acciones), `components/panel/*`, `lib/panel/*`.
 - Dar acceso: la persona entra una vez con Google y un admin le cambia el rol en **Usuarios**. El primer admin: `npm run soluciones:admin -- correo@gmail.com` en backColimaApp.

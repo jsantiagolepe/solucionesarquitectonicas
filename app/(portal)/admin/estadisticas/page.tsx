@@ -1,7 +1,8 @@
 import Link from "next/link";
+import EnlacePublicacion from "@/components/panel/EnlacePublicacion";
 import GraficaVisitas from "@/components/panel/GraficaVisitas";
 import { ErrorBand, Foto, Kpi, PageHead, Vacio } from "@/components/panel/ui";
-import { PERIODOS, cambio, duracion, lugarDe, nombreDe, numero, periodoDe, porciento, separarAcciones, type Estadisticas, type Totales } from "@/lib/panel/estadisticas";
+import { PERIODOS, cambio, duracion, fechaCorta, lugarDe, nombreDe, nombreDePublicacion, numero, periodoDe, porciento, separarAcciones, type Estadisticas, type Totales } from "@/lib/panel/estadisticas";
 import { isRedirect, panelJson } from "@/lib/panel/session";
 
 export const metadata = { title: "Estadísticas" };
@@ -52,13 +53,49 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       </PageHead>
       <ErrorBand error={error} />
       {e && (e.totales.personas === 0
-        ? <Vacio title="Sin visitas en este periodo" text="En cuanto alguien abra la página, aquí se verá." />
+        ? <><Vacio title="Sin visitas en este periodo" text="En cuanto alguien abra la página, aquí se verá." /><Publicaciones e={e} /></>
         : <Tablero e={e} contra={contra} />)}
       <p className="es-pie">
         “Personas” son personas distintas por día: quien vuelve otro día cuenta otra vez. No se cuentan los robots ni los equipos donde se ha abierto este panel;
         para probar, entra a la página en una ventana privada.
       </p>
     </section>
+  );
+}
+
+/** Qué publicación trae más gente, y con qué enlace se mide la siguiente. */
+function Publicaciones({ e }: { e: Estadisticas }) {
+  const paginas: [string, string][] = [["/", "Portada"], ["/casas", "Todas las casas"], ...e.casas.filter((c) => c.publicada).map((c): [string, string] => [`/casas/${c.slug}`, `${c.titulo} (${c.codigo})`])];
+  const { publicaciones, sinMarcar = 0 } = e;
+  return (
+    <div className="card es-s">
+      <div className="ch"><h3>Publicaciones que traen gente</h3><span className="mono es-n">De más a menos personas</span></div>
+      {!publicaciones ? <p className="es-v">Falta publicar la última versión del backend.</p> : publicaciones.length === 0 ? (
+        <p className="es-v">Todavía nadie ha llegado con un enlace marcado en este periodo. Crea uno aquí abajo y úsalo en tu próxima publicación.</p>
+      ) : (
+        <div className="scroll">
+          <table className="t es-casas">
+            <thead><tr><th>Publicación</th><th className="r">Personas</th><th className="r">Vistas a casas</th><th className="r">Contactos</th><th className="r">Primera visita</th></tr></thead>
+            <tbody>
+              {publicaciones.map((p) => (
+                <tr key={`${p.origen}|${p.nombre}`}>
+                  <td><div className="es-casa"><span>{nombreDePublicacion(p.nombre)}<small>{nombreDe(p.origen)}</small></span></div></td>
+                  <td className="r">{numero(p.personas)}</td>
+                  <td className="r">{numero(p.vistasCasas)}</td>
+                  <td className="r">{numero(p.contactos)}</td>
+                  <td className="r">{fechaCorta(p.primera)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {sinMarcar > 0 && <p className="es-v es-sm">{sinMarcar === 1 ? "Otra persona llegó" : `Otras ${numero(sinMarcar)} personas llegaron`} de redes sociales con un enlace sin marcar: de ellas no se sabe qué publicación fue.</p>}
+      <details className="es-t" open={!publicaciones?.length}>
+        <summary>Crear enlace para una publicación</summary>
+        <EnlacePublicacion paginas={paginas} />
+      </details>
+    </div>
   );
 }
 
@@ -108,6 +145,8 @@ function Tablero({ e, contra }: { e: Estadisticas; contra: string }) {
           </div>
         )}
       </div>
+
+      <Publicaciones e={e} />
 
       <div className="es-r es-s">
         <Barras titulo="Desde qué entran" nota="Personas" total={personas} filas={e.equipos.map((f) => ({ nombre: nombreDe(f.nombre), valor: f.personas, detalle: dePersonas(f.personas) }))} />

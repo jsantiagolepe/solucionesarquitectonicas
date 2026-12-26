@@ -1,6 +1,9 @@
 /* Panel > Estadísticas: lo que manda el backend (GET /estadisticas) y cómo se lee.
    Los números ya vienen contados; aquí solo se les pone nombre. */
 
+import { SITE } from "@/data/site";
+import { slugify } from "./forms";
+
 export interface Fila { nombre: string; personas: number; veces: number }
 export interface Totales { personas: number; vistas: number; vistasCasas: number; contactos: number }
 export type Unidad = "hora" | "dia" | "mes";
@@ -20,6 +23,9 @@ export interface CasaVista {
   segundos: number; // promedio por vista
 }
 
+/** Lo que trajo una publicación con enlace marcado (utm_campaign). */
+export interface Publicacion { nombre: string; origen: string; personas: number; vistasCasas: number; contactos: number; primera: string }
+
 export interface Estadisticas {
   dias: number;
   desde: string;
@@ -28,6 +34,8 @@ export interface Estadisticas {
   anterior: Totales;
   serie: { unidad: Unidad; puntos: Punto[] };
   casas: CasaVista[];
+  publicaciones?: Publicacion[]; // falta si el backend publicado es anterior a esto
+  sinMarcar?: number; // personas que llegaron de redes sin enlace marcado
   equipos: Fila[];
   sistemas: Fila[];
   origenes: Fila[];
@@ -85,6 +93,26 @@ const PAISES = new Intl.DisplayNames(["es-MX"], { type: "region" });
 export const lugarDe = (c: { ciudad: string; estado: string | null; pais: string | null }) =>
   c.pais && c.pais !== "MX" ? `${c.ciudad}, ${PAISES.of(c.pais)}` : c.estado ? `${c.ciudad}, ${c.estado}` : c.ciudad;
 
+/* ---------- Enlaces de publicaciones ---------- */
+
+/** [utm_source, cómo se lee]. El backend reconoce las redes; lo demás sale como campaña. */
+export const LUGARES = [
+  ["facebook", "Facebook"], ["instagram", "Instagram"], ["whatsapp", "WhatsApp"], ["tiktok", "TikTok"], ["volante", "Volante, lona o código QR"],
+] as const;
+export type Lugar = (typeof LUGARES)[number][0];
+
+/** Enlace que dice de qué publicación viene la persona; `null` mientras no tenga nombre. */
+export function enlaceDe(ruta: string, lugar: Lugar, nombre: string): string | null {
+  const campana = slugify(nombre).slice(0, 60).replace(/-+$/, "");
+  return campana ? `${SITE.url}${ruta}?utm_source=${lugar}&utm_campaign=${campana}` : null;
+}
+
+/** "punto-rioja-navidad" → "Punto rioja navidad" */
+export const nombreDePublicacion = (campana: string) => {
+  const t = campana.replace(/[-_]+/g, " ").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 /* ---------- Números y fechas ---------- */
 
 export const numero = (n: number) => n.toLocaleString("es-MX");
@@ -115,6 +143,9 @@ export function etiqueta(clave: string, unidad: Unidad, larga = false): string {
   if (unidad === "hora") return larga ? `De ${Number(clave)}:00 a ${Number(clave) + 1}:00` : `${Number(clave)} h`;
   return FECHAS[unidad][larga ? 1 : 0].format(new Date(`${clave}${unidad === "mes" ? "-01" : ""}T00:00:00Z`));
 }
+
+const FECHA_CORTA = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: "America/Mexico_City" });
+export const fechaCorta = (iso: string) => FECHA_CORTA.format(new Date(iso));
 
 /** Tope del eje: el siguiente número redondo y par, para que la mitad también sea entera. */
 export function topeDe(maximo: number): number {

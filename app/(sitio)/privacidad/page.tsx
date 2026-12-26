@@ -100,7 +100,7 @@ export default function Privacidad() {
       <Apartado titulo="Estadística de la página" id="estadistica">
         <p>Contamos las visitas nosotros mismos, sin Google Analytics ni otras empresas de publicidad:</p>
         <ul>
-          <li><b>Qué contamos:</b> las páginas que se abren, los botones que se tocan, el tiempo que la página está a la vista, si se entra desde celular, tablet o computadora, desde qué página o red social se llegó y la ciudad aproximada.</li>
+          <li><b>Qué contamos:</b> las páginas que se abren, los botones que se tocan, el tiempo que la página está a la vista, si se entra desde celular, tablet o computadora, desde qué página, red social o publicación se llegó y la ciudad aproximada.</li>
           <li><b>Cómo contamos personas:</b> tu dirección de internet (IP) y tu navegador se convierten en un código que cambia cada día y no permite saber quién eres ni si regresas otro día. No guardamos la IP.</li>
           <li><b>En tu navegador:</b> se queda por qué enlace llegaste, y se usa solo durante 30 minutos. No es una cookie.</li>
           <li><b>Cuánto dura:</b> se borra sola a los 36 meses.</li>

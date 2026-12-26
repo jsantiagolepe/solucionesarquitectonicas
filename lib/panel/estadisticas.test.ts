@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cambio, duracion, etiqueta, lugarDe, nombreDe, periodoDe, porciento, separarAcciones, topeDe } from "./estadisticas";
+import { cambio, duracion, enlaceDe, etiqueta, fechaCorta, lugarDe, nombreDe, nombreDePublicacion, periodoDe, porciento, separarAcciones, topeDe } from "./estadisticas";
 
 it("el periodo sale de la dirección; si no existe, 30 días", () => {
   expect(periodoDe("7")[0]).toBe(7);
@@ -28,6 +28,23 @@ it("menú aparte de los demás botones, de más a menos clics", () => {
   const { menu, botones } = separarAcciones([f("menu_estudio", 1), f("whatsapp", 2), f("menu_venta", 5), f("proyecto", 9)]);
   expect(menu.map((a) => a.nombre)).toEqual(["menu_venta", "menu_estudio"]);
   expect(botones.map((a) => a.nombre)).toEqual(["proyecto", "whatsapp"]);
+});
+
+describe("enlaces de publicaciones", () => {
+  it("lleva la red y el nombre, sin acentos ni espacios", () => {
+    expect(enlaceDe("/", "facebook", "Punto Rioja Navidad")).toBe("https://www.solucionesenarquitectura.com/?utm_source=facebook&utm_campaign=punto-rioja-navidad");
+    expect(enlaceDe("/casas/puntorioja01", "volante", " Señorío #2 ")).toBe("https://www.solucionesenarquitectura.com/casas/puntorioja01?utm_source=volante&utm_campaign=senorio-2");
+    for (const vacio of ["", "  ", "¡!"]) expect(enlaceDe("/", "facebook", vacio)).toBeNull();
+  });
+
+  it("cabe en lo que acepta el backend (60) y se vuelve a leer bien", () => {
+    const campana = new URL(enlaceDe("/", "facebook", "casa ".repeat(12))!).searchParams.get("utm_campaign")!;
+    expect(campana.length).toBeLessThanOrEqual(60);
+    expect(campana).not.toMatch(/-$/);
+    expect(nombreDePublicacion("punto-rioja-navidad")).toBe("Punto rioja navidad");
+  });
+
+  it("la fecha es la de Colima", () => expect(fechaCorta("2026-12-26T05:00:00.000Z")).toBe("25 dic"));
 });
 
 describe("números", () => {
