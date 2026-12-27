@@ -4,6 +4,7 @@ Rama aparte: solo guarda las imágenes y los textos de los posts. No es parte de
 
 - `posts/01.jpg` a `posts/30.jpg`: imágenes de 1080 x 1350.
 - `posts/indice.json`: tema, palabra clave, texto, hashtags e imagen de cada post.
+- `reels/`: videos para el panel, con su texto y su fecha en `reels/indice.json`. Cómo dejar uno: `reels/LEEME.md`.
 - `plantilla/`: con qué se dibujan (`posts.py` tiene los textos, `hacer.py` dibuja, `bg/` son las fotos ya acomodadas).
 
-El workflow de n8n "Soluciones en Arquitectura · Post diario (correo)" toma de aquí un post cada día a las 8:00.
+El panel de la página (Multimedia) trae de aquí los posts y los reels, y los guarda en Google Drive. De ahí toma n8n el correo de cada día.
