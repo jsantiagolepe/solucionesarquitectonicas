@@ -10,6 +10,7 @@ import {
 import { medir, subirMultimedia, type Medido } from "@/lib/panel/subir-multimedia";
 import Drawer from "./Drawer";
 import { Icon } from "./Icon";
+import PalabrasClave from "./PalabrasClave";
 import { Campo, Errores, Radios, Toggle } from "./campos";
 import { Kpi, PageHead, Vacio } from "./ui";
 import { useAccion } from "./useAccion";
@@ -29,6 +30,7 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
   const [filtro, setFiltro] = useState<Filtro>("todo");
   const [abierta, setAbierta] = useState<string | null>(null);
   const [subiendo, setSubiendo] = useState(false);
+  const [palabras, setPalabras] = useState(false);
 
   // El aviso de Google llega en la dirección: se quita para que no salga otra vez al recargar.
   useEffect(() => { if (inicial) history.replaceState(null, "", "/admin/multimedia"); }, [inicial]);
@@ -42,7 +44,10 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
 
   return (
     <Contacto value={datos.contacto ?? ""}>
-      <PageHead title="Multimedia" serif="para redes." sub="Tus reels e imágenes, con su texto y lo que ya se publicó.">{subir}</PageHead>
+      <PageHead title="Multimedia" serif="para redes." sub="Tus reels e imágenes, con su texto y lo que ya se publicó.">
+        <button className="btn sm line" onClick={() => setPalabras(true)}>Palabras clave</button>
+        {subir}
+      </PageHead>
       {aviso && (
         <div className={`mm-aviso ${aviso.ok ? "ok" : "bad"}`} role="status">
           {aviso.text}<button onClick={() => setAviso(null)} aria-label="Cerrar aviso">×</button>
@@ -82,6 +87,7 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
       )}
       {drive.conectado && <TraerPosts lista={lista} avisar={setAviso} />}
 
+      {palabras && <PalabrasClave hoy={hoy} onClose={() => setPalabras(false)} />}
       {subiendo && <Subir lista={lista} onClose={() => setSubiendo(false)} avisar={setAviso} />}
       {actual && <Detalle key={actual._id} m={actual} lista={lista} hoy={hoy} siguiente={siguiente} onClose={() => setAbierta(null)} avisar={setAviso} />}
     </Contacto>
