@@ -273,14 +273,23 @@ function Detalle({ m, hoy, siguiente, onClose, avisar }: { m: Multimedia; hoy: s
   const porAprobar = ["borrador", "listo", "error"].includes(m.estado);
   const [estado, setEstado] = useState<"borrador" | "listo">(m.estado === "listo" ? "listo" : "borrador");
   const cambio = (Object.keys(f) as (keyof Textos)[]).some((k) => f[k] !== m[k]) || (porAprobar && estado !== (m.estado === "listo" ? "listo" : "borrador"));
+  const [pub, setPub] = useState<Anotacion | null>(null); // lo que se está anotando en "Ya lo publiqué"
   const fin = (cerrar: boolean) => (r: { ok: boolean; message: string }) => {
     setErrores(r.ok ? [] : [r.message]);
     if (r.ok && cerrar) { avisar({ ok: true, text: r.message + (/[.!]$/.test(r.message) ? "" : ".") }); onClose(); }
   };
+  // Un solo botón guarda todo: lo que se cambió del texto y la publicación que se esté anotando.
+  async function guardar() {
+    if (cambio) {
+      const r = await guardarMultimedia(m._id, { ...f, ...(porAprobar ? { estado } : {}) });
+      if (!r.ok || !pub) return r;
+    }
+    const enlace = pub!.enlace.trim();
+    return anotarPublicado(m._id, { ...pub!, enlace: enlace && !/^https?:\/\//i.test(enlace) ? `https://${enlace}` : enlace });
+  }
   return (
     <Drawer title={m.titulo} onClose={onClose}>
       <div className="body">
-        <Errores errores={errores} />
         <div className="mm-previa g">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {m.tipo === "reel" ? <video src={archivo(m._id)} poster={mini(m._id)} controls playsInline preload="none" /> : <a href={archivo(m._id)} target="_blank" rel="noopener"><img src={archivo(m._id)} alt={m.titulo} /></a>}
@@ -294,52 +303,47 @@ function Detalle({ m, hoy, siguiente, onClose, avisar }: { m: Multimedia; hoy: s
           </div>
         </div>
 
-        <Publicaciones m={m} hoy={hoy} ocupado={pendiente} correr={(fn) => correr(fn, fin(false))} />
+        <Publicaciones m={m} hoy={hoy} ocupado={pendiente} pub={pub} setPub={setPub} quitar={(id) => correr(() => quitarPublicacion(m._id, id), fin(false))} />
 
         {porAprobar && <Radios label="¿Se puede publicar?" value={estado} onChange={setEstado} options={[["listo", "Listo para publicar"], ["borrador", "Todavía no (borrador)"]]} />}
         <CamposTexto f={f} set={set} />
+        <Errores errores={errores} />
       </div>
       <div className="form-bar">
         <button className="btn sm danger" disabled={pendiente} onClick={() => confirm(`¿Borrar “${m.titulo}”? En Drive queda 30 días en la papelera, pero su texto y su historial se pierden aquí.`) && correr(() => borrarMultimedia(m._id), fin(true))}>Borrar</button>
         <span className="sp" />
         <button className="btn sm line" onClick={onClose}>Cerrar</button>
-        <button className="btn sm" disabled={pendiente || !cambio} onClick={() => correr(() => guardarMultimedia(m._id, { ...f, ...(porAprobar ? { estado } : {}) }), fin(true))}>{pendiente ? "Guardando…" : "Guardar"} <i>→</i></button>
+        <button className="btn sm" disabled={pendiente || (!cambio && !pub) || pub?.fecha === ""} onClick={() => correr(guardar, fin(true))}>{pendiente ? "Guardando…" : pub ? "Guardar publicación" : "Guardar"} <i>→</i></button>
       </div>
     </Drawer>
   );
 }
 
-/** Dónde y cuándo se publicó, y anotar una publicación hecha a mano. */
-function Publicaciones({ m, hoy, ocupado, correr }: { m: Multimedia; hoy: string; ocupado: boolean; correr: (fn: () => ReturnType<typeof anotarPublicado>) => void }) {
-  const [abierto, setAbierto] = useState(false);
-  const [red, setRed] = useState<Red>("facebook");
-  const [fecha, setFecha] = useState(hoy);
-  const [enlace, setEnlace] = useState("");
+interface Anotacion { red: Red; fecha: string; enlace: string }
+
+/** Dónde y cuándo se publicó, y anotar una publicación hecha a mano (la guarda el botón de abajo). */
+function Publicaciones({ m, hoy, ocupado, pub, setPub, quitar }: { m: Multimedia; hoy: string; ocupado: boolean; pub: Anotacion | null; setPub: (p: Anotacion | null) => void; quitar: (id: string) => void }) {
   return (
     <div className="mm-pub">
-      <header><span className="mono">Publicaciones</span>{!abierto && <button className="chip-btn" onClick={() => setAbierto(true)}>Ya lo publiqué</button>}</header>
-      {m.publicaciones.length === 0 && !abierto && <p>Todavía no se ha publicado.</p>}
+      <header><span className="mono">Publicaciones</span>{pub ? <button className="chip-btn" onClick={() => setPub(null)}>Cancelar</button> : <button className="chip-btn" onClick={() => setPub({ red: "facebook", fecha: hoy, enlace: "" })}>Ya lo publiqué</button>}</header>
+      {m.publicaciones.length === 0 && !pub && <p>Todavía no se ha publicado.</p>}
       {m.publicaciones.length > 0 && (
         <ul>
           {m.publicaciones.map((p) => (
             <li key={p._id}>
               <span><b>{nombreRed(p.red)}</b><small>{diaDe(p.fecha, hoy)}{p.por ? ` · ${p.por}` : ""}</small></span>
               {/^https?:\/\//.test(p.enlace) && <a href={p.enlace} target="_blank" rel="noopener">Ver</a>}
-              <button disabled={ocupado} aria-label={`Quitar ${nombreRed(p.red)} del historial`} title="Quitar del historial" onClick={() => confirm("¿Quitar esta publicación del historial? En la red no se borra nada.") && correr(() => quitarPublicacion(m._id, p._id))}>×</button>
+              <button disabled={ocupado} aria-label={`Quitar ${nombreRed(p.red)} del historial`} title="Quitar del historial" onClick={() => confirm("¿Quitar esta publicación del historial? En la red no se borra nada.") && quitar(p._id)}>×</button>
             </li>
           ))}
         </ul>
       )}
-      {abierto && (
+      {pub && (
         <div className="mm-anota">
-          <Radios label="¿Dónde?" value={red} onChange={setRed} options={REDES} />
+          <Radios label="¿Dónde?" value={pub.red} onChange={(red) => setPub({ ...pub, red })} options={REDES} />
           <div className="fr">
-            <Campo label="¿Qué día?"><input type="date" value={fecha} max={hoy} onChange={(e) => setFecha(e.target.value)} /></Campo>
-            <Campo label="Enlace (opcional)"><input inputMode="url" value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="https://www.facebook.com/…" /></Campo>
-          </div>
-          <div className="mm-act">
-            <button className="btn sm" disabled={ocupado || !fecha} onClick={() => { correr(() => anotarPublicado(m._id, { red, fecha, enlace })); setAbierto(false); }}>Anotar <i>✓</i></button>
-            <button className="btn sm line" onClick={() => setAbierto(false)}>Cancelar</button>
+            <Campo label="¿Qué día?"><input type="date" value={pub.fecha} max={hoy} onChange={(e) => setPub({ ...pub, fecha: e.target.value })} /></Campo>
+            <Campo label="Enlace (opcional)"><input inputMode="url" value={pub.enlace} onChange={(e) => setPub({ ...pub, enlace: e.target.value })} placeholder="https://www.facebook.com/…" /></Campo>
           </div>
         </div>
       )}
