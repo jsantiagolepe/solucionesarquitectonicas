@@ -9,6 +9,12 @@
 .mm-conecta p{color:var(--mute-2);margin-top:.45rem;max-width:68ch;line-height:1.5;font-size:.94rem}
 .mm-conecta p.bad{color:var(--bad)}
 .mm-conecta .btn{flex-shrink:0}
+.mm-conecta .mm-act{flex-shrink:0;margin:0;padding:0}
+.mm-nuevos{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.35rem}
+.mm-nuevos li{display:flex;gap:.8rem;align-items:baseline;flex-wrap:wrap}
+.mm-nuevos a{text-decoration:underline;text-underline-offset:3px}
+.mm-nuevos small{color:var(--mute-2);font-size:.84rem}
+.mm-igual{color:var(--warn);font-size:.88rem;line-height:1.45;margin-top:-.4rem}
 .mm-posts{margin:1.4rem 0 0}
 .mm-barra{display:block;height:4px;background:var(--bone);margin-top:.9rem;max-width:420px}
 .mm-barra i{display:block;height:100%;background:var(--ink);transition:width .4s}

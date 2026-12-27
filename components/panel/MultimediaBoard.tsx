@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { anotarPublicado, borrarMultimedia, desconectarDrive, guardarMultimedia, quitarPublicacion } from "@/app/(portal)/admin/actions";
 import {
-  AVISO_DRIVE, ESTADO, FILTROS, MAX_TEXTO, POSTS_URL, REDES, clavePost, cuando, diaDe, nombreRed, ordenar, peso, postsQueFaltan, textoCompleto, ultimoPost,
-  type DatosMultimedia, type DriveEstado, type Filtro, type Multimedia, type PostHecho, type Red,
+  AVISO_DRIVE, ESTADO, FILTROS, MAX_TEXTO, POSTS_URL, REDES, REELS_URL, clavePost, cuando, dia, diaDe, nombreRed, ordenar, peso, postsQueFaltan, reelsQueFaltan, textoCompleto, textoRepetido, ultimoPost,
+  type DatosMultimedia, type DriveEstado, type Filtro, type Multimedia, type PostHecho, type Red, type ReelHecho,
 } from "@/lib/panel/multimedia";
 import { medir, subirMultimedia, type Medido } from "@/lib/panel/subir-multimedia";
 import Drawer from "./Drawer";
@@ -47,6 +47,7 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
         </div>
       )}
       <Drive drive={drive} superadmin={superadmin} avisar={setAviso} />
+      {drive.conectado && <TraerReels lista={lista} hoy={hoy} avisar={setAviso} />}
 
       {lista.length > 0 && (
         <>
@@ -73,7 +74,7 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
       {drive.conectado && <TraerPosts lista={lista} avisar={setAviso} />}
 
       {subiendo && <Subir lista={lista} onClose={() => setSubiendo(false)} avisar={setAviso} />}
-      {actual && <Detalle key={actual._id} m={actual} hoy={hoy} siguiente={siguiente} onClose={() => setAbierta(null)} avisar={setAviso} />}
+      {actual && <Detalle key={actual._id} m={actual} lista={lista} hoy={hoy} siguiente={siguiente} onClose={() => setAbierta(null)} avisar={setAviso} />}
     </Contacto>
   );
 }
@@ -160,7 +161,7 @@ function Tarjeta({ m, hoy, siguiente, abrir }: { m: Multimedia; hoy: string; sig
 
 interface Textos { titulo: string; texto: string; hashtags: string; fecha: string }
 
-function CamposTexto({ f, set }: { f: Textos; set: (k: keyof Textos, v: string) => void }) {
+function CamposTexto({ f, set, igual }: { f: Textos; set: (k: keyof Textos, v: string) => void; igual?: Multimedia }) {
   const contacto = useContext(Contacto);
   const largo = textoCompleto(f, contacto).length;
   return (
@@ -169,6 +170,7 @@ function CamposTexto({ f, set }: { f: Textos; set: (k: keyof Textos, v: string) 
       <Campo label="Texto de la publicación" hint={largo > MAX_TEXTO ? `Son ${largo} letras con tu contacto y los hashtags: el máximo es ${MAX_TEXTO}.` : contacto ? "Al copiarlo o enviarlo se agregan solos tu WhatsApp, tu página y los hashtags." : undefined}>
         <textarea rows={8} value={f.texto} onChange={(e) => set("texto", e.target.value)} />
       </Campo>
+      {igual && <p className="mm-igual" role="status">Es el mismo texto de “{igual.titulo}”. Cámbiale al menos la primera línea, para no repetirlo.</p>}
       <Campo label="Hashtags"><input value={f.hashtags} maxLength={400} onChange={(e) => set("hashtags", e.target.value)} placeholder="#SolucionesEnArquitectura #ArquitectosColima" /></Campo>
       <Campo label="Día para publicarlo (opcional)" hint="Sin fecha, sale cuando le toque su turno."><input type="date" value={f.fecha} onChange={(e) => set("fecha", e.target.value)} /></Campo>
     </>
@@ -246,14 +248,14 @@ function Subir({ lista, onClose, avisar }: { lista: Multimedia[]; onClose: () =>
         )}
         <input ref={input} type="file" hidden accept="video/mp4,video/quicktime,image/*,.heic,.heif,.mov" onChange={(e) => { elegir(e.target.files); e.target.value = ""; }} />
         {conTexto.length > 0 && (
-          <Campo label="Usar el texto de un post (opcional)">
+          <Campo label="Partir del texto de un post (opcional)" hint="Cámbiale algo después: que no quede idéntico.">
             <select value="" onChange={(e) => { const m = lista.find((x) => x._id === e.target.value); if (m) setF((x) => ({ ...x, titulo: m.titulo, texto: m.texto, hashtags: m.hashtags })); }}>
               <option value="">Elige uno para copiar su texto…</option>
               {conTexto.map((m) => <option key={m._id} value={m._id}>{m.titulo}</option>)}
             </select>
           </Campo>
         )}
-        <CamposTexto f={f} set={set} />
+        <CamposTexto f={f} set={set} igual={textoRepetido(f.texto, lista)} />
         <Toggle checked={listo} onChange={setListo} label={listo ? "Listo para publicar" : "Borrador: no se publica hasta que lo apruebes"} />
       </div>
       <div className="form-bar">
@@ -268,7 +270,7 @@ function Subir({ lista, onClose, avisar }: { lista: Multimedia[]; onClose: () =>
 
 /* --------------------------------------------------------------- detalle */
 
-function Detalle({ m, hoy, siguiente, onClose, avisar }: { m: Multimedia; hoy: string; siguiente: string | null; onClose: () => void; avisar: (a: Aviso) => void }) {
+function Detalle({ m, lista, hoy, siguiente, onClose, avisar }: { m: Multimedia; lista: Multimedia[]; hoy: string; siguiente: string | null; onClose: () => void; avisar: (a: Aviso) => void }) {
   const [f, setF] = useState<Textos>({ titulo: m.titulo, texto: m.texto, hashtags: m.hashtags, fecha: m.fecha });
   const [errores, setErrores] = useState<string[]>([]);
   const { pendiente, correr } = useAccion();
@@ -309,7 +311,7 @@ function Detalle({ m, hoy, siguiente, onClose, avisar }: { m: Multimedia; hoy: s
         <Publicaciones m={m} hoy={hoy} ocupado={pendiente} pub={pub} setPub={setPub} quitar={(id) => correr(() => quitarPublicacion(m._id, id), fin(false))} />
 
         {porAprobar && <Radios label="¿Se puede publicar?" value={estado} onChange={setEstado} options={[["listo", "Listo para publicar"], ["borrador", "Todavía no (borrador)"]]} />}
-        <CamposTexto f={f} set={set} />
+        <CamposTexto f={f} set={set} igual={textoRepetido(f.texto, lista, m._id)} />
         <Errores errores={errores} />
       </div>
       <div className="form-bar">
@@ -350,6 +352,75 @@ function Publicaciones({ m, hoy, ocupado, pub, setPub, quitar }: { m: Multimedia
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ------------------------------------------- reels que dejó hechos Claude */
+
+const DESCARTADOS = "mm-reels-descartados"; // solo en este navegador
+const leerDescartados = (): string[] => { try { const x = JSON.parse(localStorage.getItem(DESCARTADOS) ?? "[]"); return Array.isArray(x) ? x : []; } catch { return []; } };
+
+function TraerReels({ lista, hoy, avisar }: { lista: Multimedia[]; hoy: string; avisar: (a: Aviso) => void }) {
+  const router = useRouter();
+  const [hay, setHay] = useState<ReelHecho[]>([]);
+  const [va, setVa] = useState<{ n: number; de: number; parte: number } | null>(null);
+
+  // El índice puede ir por delante de los videos: solo se ofrecen los que ya están arriba.
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const res = await fetch(REELS_URL, { cache: "no-cache" });
+      const faltan = res.ok ? reelsQueFaltan(await res.json(), lista, leerDescartados()) : [];
+      const estan = await Promise.all(faltan.map(async (r) => {
+        const v = await fetch(r.url, { method: "HEAD", cache: "no-cache" });
+        const bytes = Number(v.headers.get("content-length"));
+        return v.ok && !(bytes && lista.some((m) => m.bytes === bytes)); // si pesa igual, ya lo subieron a mano
+      }));
+      if (vivo) setHay(faltan.filter((_, i) => estan[i]));
+    })().catch(() => {}); // sin internet a GitHub, simplemente no se ofrece nada
+    return () => { vivo = false; };
+  }, [lista]);
+
+  if (!hay.length) return null;
+  const varios = hay.length > 1;
+
+  async function traer() {
+    let n = 0;
+    try {
+      for (const r of hay) {
+        setVa({ n, de: hay.length, parte: 0 });
+        const v = await fetch(r.url);
+        if (!v.ok) throw new Error(`No se pudo bajar “${r.titulo}”.`);
+        const medido = await medir(new File([await v.blob()], r.url.split("/").at(-1)!, { type: /\.mov$/i.test(r.url) ? "video/quicktime" : "video/mp4" }));
+        URL.revokeObjectURL(medido.url);
+        await subirMultimedia(medido, { titulo: r.titulo, texto: r.texto, hashtags: r.hashtags, fecha: r.fecha, listo: true, clave: r.clave }, (parte) => setVa({ n, de: hay.length, parte }));
+        n++;
+      }
+      avisar({ ok: true, text: n === 1 ? "Listo: se guardó el reel en Drive, con su texto y su fecha." : `Listo: se guardaron ${n} reels en Drive, con su texto y su fecha.` });
+    } catch (e) {
+      avisar({ ok: false, text: `${n ? `Se guardaron ${n}. ` : ""}${(e as Error).message} Vuelve a tocar el botón para seguir con los que faltan.` });
+    }
+    setVa(null);
+    router.refresh();
+  }
+
+  function descartar() {
+    if (!confirm(varios ? "¿Quitar estos reels de la lista? No se guardarán en Multimedia." : "¿Quitar este reel de la lista? No se guardará en Multimedia.")) return;
+    try { localStorage.setItem(DESCARTADOS, JSON.stringify([...leerDescartados(), ...hay.map((r) => r.clave)])); } catch { /* sin almacenamiento: vuelve a salir al recargar */ }
+    setHay([]);
+  }
+
+  return (
+    <div className="card mm-conecta">
+      <div>
+        <h3>{va ? `Guardando ${va.n + 1} de ${va.de}…` : varios ? `Hay ${hay.length} reels nuevos hechos por Claude` : "Hay un reel nuevo hecho por Claude"}</h3>
+        {va ? <p>No cierres esta página hasta que termine.</p> : (
+          <ul className="mm-nuevos">{hay.map((r) => <li key={r.clave}><a href={r.url} target="_blank" rel="noopener">{r.titulo}</a>{r.fecha && <small>{dia(r.fecha, hoy)}</small>}</li>)}</ul>
+        )}
+        {va && <span className="mm-barra"><i style={{ width: `${((va.n + va.parte) / va.de) * 100}%` }} /></span>}
+      </div>
+      {!va && <div className="mm-act"><button className="btn sm" onClick={traer}>{varios ? "Traer los reels" : "Traer el reel"} <i>↓</i></button><button className="btn sm line" onClick={descartar}>{varios ? "No los quiero" : "No lo quiero"}</button></div>}
     </div>
   );
 }

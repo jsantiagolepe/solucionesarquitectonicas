@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cuando, dia, diaDe, ordenar, peso, postsQueFaltan, textoCompleto, type Multimedia } from "./multimedia";
+import { cuando, dia, diaDe, ordenar, peso, postsQueFaltan, reelsQueFaltan, textoCompleto, textoRepetido, type Multimedia } from "./multimedia";
 
 const HOY = "2026-12-26";
 const m = (x: Partial<Multimedia>): Multimedia => ({
@@ -46,6 +46,23 @@ describe("multimedia", () => {
     expect(postsQueFaltan(todos, [m({})]).map((p) => p.numero)).toEqual([1, 2, 3]);
     expect(postsQueFaltan(todos, [m({ clave: "post-02" })]).map((p) => p.numero)).toEqual([3]);
     expect(postsQueFaltan(todos, [m({ clave: "post-03" })])).toEqual([]);
+  });
+
+  it("reels: ofrece los que no están ni se descartaron, e ignora lo mal escrito", () => {
+    const r = (clave: string, x = {}) => ({ clave, archivo: `reels/${clave}.mp4`, titulo: "Reel", texto: "Hola", hashtags: "", fecha: "2026-12-30", ...x });
+    const indice = [r("reel-02"), r("reel-03"), r("reel-04"), r("reel-05", { fecha: "mañana" }), r("post-01"), r("reel-06", { archivo: "https://malo.com/x.mp4" }), r("reel-07", { archivo: "reels/../../x.mp4" }), null];
+    const faltan = reelsQueFaltan(indice, [m({ clave: "reel-02" })], ["reel-03"]);
+    expect(faltan.map((x) => [x.clave, x.fecha])).toEqual([["reel-04", "2026-12-30"], ["reel-05", ""]]);
+    expect(faltan[0].url).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/reels\/reel-04\.mp4$/);
+    expect(reelsQueFaltan({ error: "x" }, [])).toEqual([]);
+  });
+
+  it("avisa si el texto es el mismo que el de otro", () => {
+    const lista = [m({ _id: "1", texto: "¿Tienes terreno? 📐" }), m({ _id: "2", texto: "" })];
+    expect(textoRepetido("tienes  TERRENO", lista)?._id).toBe("1");
+    expect(textoRepetido("tienes terreno", lista, "1")).toBeUndefined(); // es él mismo
+    expect(textoRepetido("¿Ya tienes terreno?", lista)).toBeUndefined();
+    expect(textoRepetido("", lista)).toBeUndefined();
   });
 
   it("texto y peso", () => {

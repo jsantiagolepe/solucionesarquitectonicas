@@ -91,7 +91,8 @@ export function ordenar(lista: Multimedia[]): Multimedia[] {
 }
 
 /* ---- Los 30 posts que ya estaban hechos (rama posts-facebook del repo) ---- */
-export const POSTS_URL = "https://raw.githubusercontent.com/jsantiagolepe/solucionesarquitectonicas/posts-facebook/posts/indice.json";
+export const ENTRADA = "https://raw.githubusercontent.com/jsantiagolepe/solucionesarquitectonicas/posts-facebook/";
+export const POSTS_URL = `${ENTRADA}posts/indice.json`;
 export interface PostHecho { numero: number; titulo: string; texto: string; hashtags: string; imagen: string }
 export const clavePost = (n: number) => `post-${String(n).padStart(2, "0")}`;
 /** Los que siguen después del último que ya se trajo: si se cortó a la mitad, continúa
@@ -101,3 +102,22 @@ export const postsQueFaltan = (posts: PostHecho[], lista: Multimedia[]) => {
   const ultimo = ultimoPost(lista);
   return posts.filter((p) => p.numero > ultimo).sort((a, b) => a.numero - b.numero);
 };
+
+/* ---- Reels que dejó Claude en esa misma rama (reels/indice.json) ---- */
+export const REELS_URL = `${ENTRADA}reels/indice.json`;
+export interface ReelHecho { clave: string; titulo: string; texto: string; hashtags: string; fecha: string; url: string }
+/** Los del índice que no están en Multimedia ni se descartaron. Lo que venga mal escrito se ignora. */
+export function reelsQueFaltan(indice: unknown, lista: Multimedia[], descartados: string[] = []): ReelHecho[] {
+  const ya = new Set([...lista.map((m) => m.clave), ...descartados]);
+  const txt = (x: unknown) => (typeof x === "string" ? x : "");
+  return (Array.isArray(indice) ? (indice as Record<string, unknown>[]) : [])
+    .filter((r) => r && /^reel-[a-z0-9-]{2,34}$/.test(txt(r.clave)) && /^reels\/[\w.-]+\.(mp4|mov)$/i.test(txt(r.archivo)) && txt(r.titulo).trim().length > 1 && !ya.has(txt(r.clave)))
+    .map((r) => ({
+      clave: txt(r.clave), titulo: txt(r.titulo), texto: txt(r.texto), hashtags: txt(r.hashtags), url: ENTRADA + txt(r.archivo),
+      fecha: /^\d{4}-\d{2}-\d{2}$/.test(txt(r.fecha)) ? txt(r.fecha) : "",
+    }));
+}
+
+const plano = (t: string) => t.normalize("NFD").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+/** Otro contenido con el mismo texto, para avisar: el del reel no debe ser idéntico al del post. */
+export const textoRepetido = (texto: string, lista: Multimedia[], id?: string) => (plano(texto) ? lista.find((m) => m._id !== id && plano(m.texto) === plano(texto)) : undefined);
