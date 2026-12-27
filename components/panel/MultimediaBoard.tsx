@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { anotarPublicado, borrarMultimedia, desconectarDrive, guardarMultimedia, quitarPublicacion } from "@/app/(portal)/admin/actions";
 import {
   AVISO_DRIVE, ESTADO, FILTROS, MAX_TEXTO, POSTS_URL, REDES, clavePost, cuando, diaDe, nombreRed, ordenar, peso, postsQueFaltan, textoCompleto, ultimoPost,
@@ -16,6 +16,7 @@ import { useAccion } from "./useAccion";
 import "./multimedia.css";
 
 type Aviso = { ok: boolean; text: string };
+const Contacto = createContext(""); // WhatsApp y página: van al final de cada texto
 const mini = (id: string) => `/api/panel/multimedia/${id}/mini`;
 const archivo = (id: string) => `/api/panel/multimedia/${id}/archivo`;
 const duracion = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
@@ -38,7 +39,7 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
   const subir = drive.conectado && <button className="btn sm" onClick={() => setSubiendo(true)}>Subir reel o imagen <i>+</i></button>;
 
   return (
-    <>
+    <Contacto value={datos.contacto ?? ""}>
       <PageHead title="Multimedia" serif="para redes." sub="Tus reels e imágenes, con su texto y lo que ya se publicó.">{subir}</PageHead>
       {aviso && (
         <div className={`mm-aviso ${aviso.ok ? "ok" : "bad"}`} role="status">
@@ -73,7 +74,7 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
 
       {subiendo && <Subir lista={lista} onClose={() => setSubiendo(false)} avisar={setAviso} />}
       {actual && <Detalle key={actual._id} m={actual} hoy={hoy} siguiente={siguiente} onClose={() => setAbierta(null)} avisar={setAviso} />}
-    </>
+    </Contacto>
   );
 }
 
@@ -121,17 +122,18 @@ function Foto({ m }: { m: Multimedia }) {
 }
 
 function Copiar({ m, className = "chip-btn" }: { m: { texto: string; hashtags: string }; className?: string }) {
+  const texto = textoCompleto(m, useContext(Contacto));
   const [dice, setDice] = useState("Copiar texto");
   async function copiar() {
     try {
-      await navigator.clipboard.writeText(textoCompleto(m));
+      await navigator.clipboard.writeText(texto);
       setDice("Copiado");
     } catch {
       setDice("No se pudo copiar");
     }
     setTimeout(() => setDice("Copiar texto"), 2000);
   }
-  return <button type="button" className={className} onClick={copiar} disabled={!textoCompleto(m)}>{dice}</button>;
+  return <button type="button" className={className} onClick={copiar} disabled={!texto}>{dice}</button>;
 }
 
 function Tarjeta({ m, hoy, siguiente, abrir }: { m: Multimedia; hoy: string; siguiente: string | null; abrir: () => void }) {
@@ -159,11 +161,12 @@ function Tarjeta({ m, hoy, siguiente, abrir }: { m: Multimedia; hoy: string; sig
 interface Textos { titulo: string; texto: string; hashtags: string; fecha: string }
 
 function CamposTexto({ f, set }: { f: Textos; set: (k: keyof Textos, v: string) => void }) {
-  const largo = textoCompleto(f).length;
+  const contacto = useContext(Contacto);
+  const largo = textoCompleto(f, contacto).length;
   return (
     <>
       <Campo label="Título (solo para reconocerlo)"><input value={f.titulo} maxLength={120} onChange={(e) => set("titulo", e.target.value)} placeholder="¿Ya tienes terreno? Construimos tu casa." /></Campo>
-      <Campo label="Texto de la publicación" hint={largo > MAX_TEXTO ? `Son ${largo} letras con los hashtags: el máximo es ${MAX_TEXTO}.` : undefined}>
+      <Campo label="Texto de la publicación" hint={largo > MAX_TEXTO ? `Son ${largo} letras con tu contacto y los hashtags: el máximo es ${MAX_TEXTO}.` : contacto ? "Al copiarlo o enviarlo se agregan solos tu WhatsApp, tu página y los hashtags." : undefined}>
         <textarea rows={8} value={f.texto} onChange={(e) => set("texto", e.target.value)} />
       </Campo>
       <Campo label="Hashtags"><input value={f.hashtags} maxLength={400} onChange={(e) => set("hashtags", e.target.value)} placeholder="#SolucionesEnArquitectura #ArquitectosColima" /></Campo>

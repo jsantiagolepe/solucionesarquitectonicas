@@ -122,9 +122,9 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 
 **Multimedia para redes (26 dic 2026)**
 - [x] Panel → Estudio → **Multimedia**: reels e imágenes con su texto, estado (borrador, listo, enviado, publicado) e historial. Los archivos se guardan en el Google Drive del negocio, no en Cloudinary
-- [ ] Encender "Google Drive API" en Google Cloud, publicar el backend y conectar la cuenta info.solucionesenarquitectura@gmail.com en Multimedia
+- [x] Google Drive API encendida, backend publicado y cuenta info.solucionesenarquitectura@gmail.com conectada (26 dic 2026)
 - [ ] Traer los 30 posts (botón en Multimedia) y subir los reels
-- [ ] n8n: que el correo diario de las 8:00 tome de aquí el que sigue, y lo anote como enviado (hoy usa su propia tabla)
+- [ ] n8n: que el correo diario de las 8:00 tome de aquí el que sigue y lo anote como enviado. El backend ya tiene las rutas (`/multimedia/n8n/…`); falta cambiar el flujo, que hoy usa su propia tabla
 - [ ] Conectar Facebook e Instagram, probar con una publicación aprobada y activar la publicación automática
 
 **Parte 6 · Lo que sigue en el panel (hoy con datos de ejemplo)**

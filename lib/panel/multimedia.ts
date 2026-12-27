@@ -15,7 +15,7 @@ export interface DriveEstado {
   disponible: boolean; conectado: boolean; reconectar: boolean; email: string | null; carpeta: string | null;
   espacio: { usado: number; total: number | null } | null;
 }
-export interface DatosMultimedia { drive: DriveEstado; lista: Multimedia[]; siguiente: string | null; hoy: string }
+export interface DatosMultimedia { drive: DriveEstado; lista: Multimedia[]; siguiente: string | null; hoy: string; contacto?: string }
 
 export const MAX_TEXTO = 2200; // lo que acepta la descripción de un reel
 export const REDES: [Red, string][] = [["facebook", "Facebook"], ["instagram", "Instagram"], ["tiktok", "TikTok"], ["otra", "Otra"]];
@@ -50,7 +50,10 @@ export function dia(fecha: string, hoy: string): string {
 /** Un momento guardado → su día en Colima. */
 export const diaDe = (iso: string, hoy: string) => dia(enColima(iso), hoy);
 
-export const textoCompleto = (m: { texto: string; hashtags: string }) => [m.texto, m.hashtags].map((x) => x.trim()).filter(Boolean).join("\n\n");
+/** El texto como se pega en la red: texto, WhatsApp y página (si no los trae ya) y
+    hashtags. Igual que en el backend, que arma así el correo del día. */
+export const textoCompleto = (m: { texto: string; hashtags: string }, contacto = "") =>
+  m.texto.trim() ? [m.texto, /wa\.me\/|312 ?138 ?8912/.test(m.texto) ? "" : contacto, m.hashtags].map((x) => x.trim()).filter(Boolean).join("\n\n") : m.hashtags.trim();
 
 export function peso(bytes: number): string {
   if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;

@@ -50,6 +50,9 @@ describe("multimedia", () => {
 
   it("texto y peso", () => {
     expect(textoCompleto({ texto: "Hola ", hashtags: "" })).toBe("Hola");
+    expect(textoCompleto({ texto: "Hola", hashtags: "#a" }, "📲 WhatsApp")).toBe("Hola\n\n📲 WhatsApp\n\n#a");
+    expect(textoCompleto({ texto: "Escribe al 312 138 8912", hashtags: "#a" }, "📲 WhatsApp")).toBe("Escribe al 312 138 8912\n\n#a");
+    expect(textoCompleto({ texto: "", hashtags: "" }, "📲 WhatsApp")).toBe(""); // sin texto no hay nada que copiar
     expect(peso(5_410_373)).toBe("5.2 MB");
     expect(peso(250_000)).toBe("244 KB");
     expect(peso(16_106_127_360)).toBe("15.0 GB");
