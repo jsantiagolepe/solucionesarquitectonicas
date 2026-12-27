@@ -1,0 +1,320 @@
+{
+ "revisado": "2026-12-27",
+ "lugar": "Colima, México",
+ "temas": [
+  {
+   "id": "casas-en-venta",
+   "tema": "Casas en venta",
+   "nivel": "alto",
+   "comparado": 100,
+   "nota": "Lo más directo para vender. También preguntan por zona, recámaras y crédito. Manzanillo se busca mucho: úsenlo solo si venden allá.",
+   "hashtag": "#CasasEnVentaColima",
+   "ideas": [
+    "¿Casa nueva o usada? 3 cosas que conviene revisar",
+    "Qué preguntar cuando visitas una casa en venta"
+   ],
+   "palabras": [
+    { "frase": "casas en venta en colima", "en": [ "Google", "YouTube" ], "posts": [ 2, 23, 30 ] },
+    { "frase": "casas en venta colima", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas en colima", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas nuevas en colima", "en": [ "Google" ], "posts": [ 9 ] },
+    { "frase": "casas nuevas en colima y villa de álvarez", "en": [ "Google" ] },
+    { "frase": "casas en venta en colima de 3 recámaras", "en": [ "Google" ], "posts": [ 9 ] },
+    { "frase": "casas en venta colima norte", "en": [ "Google" ], "posts": [ 17 ] },
+    { "frase": "casas en venta colima centro", "en": [ "Google" ] },
+    { "frase": "casas en venta en colima zona residencial", "en": [ "Google" ] },
+    { "frase": "casas en venta en colima baratas", "en": [ "Google" ] },
+    { "frase": "casas en venta villa de alvarez", "en": [ "Google" ] },
+    { "frase": "casas en venta en villa de alvarez colima nuevas", "en": [ "Google" ] },
+    { "frase": "casas en venta manzanillo", "en": [ "Google" ] }
+   ]
+  },
+  {
+   "id": "infonavit",
+   "tema": "Infonavit y crédito",
+   "nivel": "alto",
+   "comparado": 3171,
+   "nota": "Es lo que más se busca, pero casi siempre para trámites (mi cuenta, puntos). A ustedes les sirven las de comprar y construir.",
+   "hashtag": "#CasasInfonavit",
+   "ideas": [
+    "Usa tu crédito para remodelar o ampliar",
+    "Comprar o construir con tu crédito: cuál te conviene"
+   ],
+   "palabras": [
+    { "frase": "casas en venta colima infonavit", "en": [ "Google" ] },
+    { "frase": "casas en venta colima con credito infonavit", "en": [ "Google" ], "posts": [ 6 ] },
+    { "frase": "casas infonavit", "en": [ "Google", "YouTube" ] },
+    { "frase": "puntos infonavit", "en": [ "Google", "YouTube" ] },
+    { "frase": "infonavit colima", "en": [ "Google" ] },
+    { "frase": "crédito infonavit para construir en terreno propio", "en": [ "Google", "YouTube" ], "posts": [ 14 ] },
+    { "frase": "credito infonavit para construir requisitos", "en": [ "Google" ] },
+    { "frase": "crédito infonavit para construir o remodelar 2026", "en": [ "Google" ] },
+    { "frase": "construir en terreno propio fovissste", "en": [ "Google" ] },
+    { "frase": "requisitos para construir en terreno propio", "en": [ "Google" ] },
+    { "frase": "creditos para construir en terreno propio", "en": [ "Google" ] }
+   ]
+  },
+  {
+   "id": "fraccionamientos",
+   "tema": "Fraccionamientos",
+   "nivel": "alto",
+   "comparado": 268,
+   "nota": "“Fraccionamiento” se busca más del doble que “casas en venta”, aunque una parte puede ser gente buscando una dirección.",
+   "hashtag": "#PuntoRioja",
+   "ideas": [
+    "Qué revisar antes de elegir fraccionamiento",
+    "Un paseo por Punto Rioja, al norte de Colima"
+   ],
+   "palabras": [
+    { "frase": "fraccionamientos en colima", "en": [ "Google" ] },
+    { "frase": "fraccionamientos en colima y villa de alvarez", "en": [ "Google" ] },
+    { "frase": "fraccionamientos nuevos en colima", "en": [ "Google" ] },
+    { "frase": "fraccionamientos privados en colima", "en": [ "Google" ] },
+    { "frase": "mejores fraccionamientos en colima", "en": [ "Google" ] }
+   ]
+  },
+  {
+   "id": "rentar",
+   "tema": "Dejar de rentar",
+   "nivel": "alto",
+   "comparado": 156,
+   "nota": "En Colima se busca más rentar que comprar. Ustedes no rentan, pero sirve para hablarle a quien hoy paga renta.",
+   "hashtag": "#CasasColima",
+   "ideas": [
+    "Rentar o comprar: qué tomar en cuenta",
+    "El primer paso para dejar de rentar"
+   ],
+   "palabras": [
+    { "frase": "casas en renta en colima", "en": [ "Google", "YouTube" ], "posts": [ 23 ] },
+    { "frase": "casas en renta colima", "en": [ "Google" ] },
+    { "frase": "casas en renta colima y villa de álvarez", "en": [ "Google" ] },
+    { "frase": "casas en renta colima zona norte", "en": [ "Google" ] },
+    { "frase": "departamentos en renta colima", "en": [ "Google" ] }
+   ]
+  },
+  {
+   "id": "terrenos",
+   "tema": "Terrenos",
+   "nivel": "medio",
+   "comparado": 31,
+   "nota": "Quien busca terreno puede necesitar después quien le diseñe y le construya.",
+   "hashtag": "#TerrenosColima",
+   "ideas": [
+    "5 cosas que debes revisar antes de comprar un terreno",
+    "Qué casa cabe en tu terreno, según sus medidas"
+   ],
+   "palabras": [
+    { "frase": "terrenos en venta en colima", "en": [ "Google", "YouTube" ] },
+    { "frase": "terrenos en venta", "en": [ "Google", "YouTube" ] },
+    { "frase": "terrenos en colima", "en": [ "Google", "YouTube" ], "posts": [ 1, 20 ] },
+    { "frase": "terrenos en venta colima norte", "en": [ "Google" ] },
+    { "frase": "terrenos en colima baratos", "en": [ "Google" ] },
+    { "frase": "terrenos en venta villa de alvarez", "en": [ "Google" ] },
+    { "frase": "terrenos en venta comala colima", "en": [ "Google" ] },
+    { "frase": "lotes en venta colima", "en": [ "Google" ] },
+    { "frase": "antes de comprar un terreno", "en": [ "Google", "YouTube" ] },
+    { "frase": "antes de comprar un terreno que debo saber", "en": [ "Google", "YouTube" ] }
+   ]
+  },
+  {
+   "id": "cocinas",
+   "tema": "Cocinas",
+   "nivel": "medio",
+   "comparado": 28,
+   "nota": "De interiores, es lo que más se busca en Colima. Interesan las pequeñas y las que tienen isla.",
+   "hashtag": "#CocinasIntegrales",
+   "ideas": [
+    "Cocina pequeña: 3 ideas para que quepa todo",
+    "¿Con isla o con barra?"
+   ],
+   "palabras": [
+    { "frase": "cocinas integrales", "en": [ "Google", "YouTube" ], "posts": [ 30 ] },
+    { "frase": "cocinas integrales colima", "en": [ "Google" ], "posts": [ 5 ] },
+    { "frase": "cocinas integrales modernas en colima", "en": [ "Google" ] },
+    { "frase": "cocinas modernas", "en": [ "Google", "YouTube" ] },
+    { "frase": "cocinas pequeñas", "en": [ "Google", "YouTube" ] },
+    { "frase": "cocinas integrales pequeñas", "en": [ "Google", "YouTube" ] },
+    { "frase": "cocinas modernas con isla", "en": [ "Google", "YouTube" ] },
+    { "frase": "cocinas modernas para espacios pequeños", "en": [ "Google", "YouTube" ] },
+    { "frase": "alacenas para cocinas", "en": [ "Google", "YouTube" ] },
+    { "frase": "remodelacion de cocinas pequeñas", "en": [ "YouTube" ] }
+   ]
+  },
+  {
+   "id": "construir",
+   "tema": "Construir y costos",
+   "nivel": "bajo",
+   "nota": "La pregunta que más se repite, en Google y en YouTube, es cuánto cuesta.",
+   "hashtag": "#ConstruccionColima",
+   "ideas": [
+    "De terreno vacío a casa terminada, paso a paso",
+    "Qué es la obra negra y qué sigue después"
+   ],
+   "palabras": [
+    { "frase": "cuanto cuesta construir una casa", "en": [ "Google" ], "posts": [ 24 ] },
+    { "frase": "cuanto cuesta construir una casa en mexico", "en": [ "Google", "YouTube" ] },
+    { "frase": "cuanto cuesta construir una casa en mexico 2026", "en": [ "Google", "YouTube" ] },
+    { "frase": "cuanto cuesta construir una casa de 100m2", "en": [ "Google" ] },
+    { "frase": "cuanto cuesta construir una casa de 3 recamaras en mexico", "en": [ "Google", "YouTube" ] },
+    { "frase": "cuanto cuesta construir una casa en obra negra", "en": [ "Google", "YouTube" ] },
+    { "frase": "como construir una casa desde cero", "en": [ "Google", "YouTube" ] },
+    { "frase": "construcción de casa paso a paso", "en": [ "Google", "YouTube" ], "posts": [ 13 ] },
+    { "frase": "licencia de construccion colima", "en": [ "Google" ], "posts": [ 15 ] },
+    { "frase": "reglamento de construccion de colima", "en": [ "Google" ] }
+   ]
+  },
+  {
+   "id": "arquitecto",
+   "tema": "Arquitecto y constructora",
+   "nivel": "bajo",
+   "comparado": 11,
+   "nota": "Pocas búsquedas en Colima. La duda que más se repite es cuánto cobra.",
+   "hashtag": "#ArquitectosColima",
+   "ideas": [
+    "Qué hace un arquitecto por tu casa",
+    "Cobro por metro o por proyecto: en qué se diferencian"
+   ],
+   "palabras": [
+    { "frase": "arquitectos en colima", "en": [ "Google" ], "posts": [ 1 ] },
+    { "frase": "arquitectos colima", "en": [ "Google" ] },
+    { "frase": "arquitecto en colima", "en": [ "Google" ], "posts": [ 27 ] },
+    { "frase": "constructoras en colima", "en": [ "Google" ] },
+    { "frase": "cuanto cobra un arquitecto por un plano", "en": [ "Google" ], "posts": [ 8 ] },
+    { "frase": "cuanto cobra un arquitecto por un plano de casa", "en": [ "Google", "YouTube" ] },
+    { "frase": "cuanto cobra un arquitecto por diseñar una casa", "en": [ "Google", "YouTube" ] },
+    { "frase": "cuanto cobra un arquitecto por m2", "en": [ "Google" ] },
+    { "frase": "cuanto cobra un arquitecto por un proyecto de una casa", "en": [ "Google" ] },
+    { "frase": "cuanto cobra un arquitecto por construir una casa", "en": [ "Google", "YouTube" ] },
+    { "frase": "que hace un arquitecto", "en": [ "Google", "YouTube" ] }
+   ]
+  },
+  {
+   "id": "planos",
+   "tema": "Planos y medidas",
+   "nivel": "bajo",
+   "nota": "Buscan por la medida del terreno. La de 7x15 es la que más se repite.",
+   "hashtag": "#PlanosDeCasas",
+   "ideas": [
+    "El mismo terreno, tres planos distintos",
+    "Así se lee un plano en 15 segundos"
+   ],
+   "palabras": [
+    { "frase": "planos de casas", "en": [ "Google", "YouTube" ], "posts": [ 3 ] },
+    { "frase": "casas de 7x15", "en": [ "Google", "YouTube" ], "posts": [ 25 ] },
+    { "frase": "planos de casas pequeñas", "en": [ "Google", "YouTube" ] },
+    { "frase": "planos de casas modernas", "en": [ "Google", "YouTube" ] },
+    { "frase": "planos de casas de dos pisos", "en": [ "Google", "YouTube" ] },
+    { "frase": "planos de casas 7x15", "en": [ "Google", "YouTube" ] },
+    { "frase": "planos de casas de 7x15 con cochera", "en": [ "Google" ] },
+    { "frase": "planos de casas de 7x15 con 3 recamaras", "en": [ "Google" ] },
+    { "frase": "planos de casas de 10x20", "en": [ "Google", "YouTube" ] },
+    { "frase": "planos arquitectonicos", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas de 7x15 modernas", "en": [ "Google" ] },
+    { "frase": "casas de 7x15 de un piso", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas de 7x15 de dos pisos", "en": [ "Google", "YouTube" ] }
+   ]
+  },
+  {
+   "id": "diseno",
+   "tema": "Casas modernas y diseño",
+   "nivel": "bajo",
+   "nota": "Son búsquedas de inspiración, y casi todas salen también en YouTube: se prestan para video.",
+   "hashtag": "#CasasModernas",
+   "ideas": [
+    "Una casa de un piso con doble altura",
+    "Una casa con terraza arriba: cómo aprovecharla"
+   ],
+   "palabras": [
+    { "frase": "casas de un piso", "en": [ "Google", "YouTube" ], "posts": [ 26 ] },
+    { "frase": "casas de dos pisos", "en": [ "Google" ], "posts": [ 7 ] },
+    { "frase": "diseño de casas", "en": [ "Google", "YouTube" ], "posts": [ 11 ] },
+    { "frase": "diseño de casas pequeñas", "en": [ "Google", "YouTube" ] },
+    { "frase": "diseño de casas modernas", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas modernas", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas modernas por dentro", "en": [ "Google", "YouTube" ], "posts": [ 29 ] },
+    { "frase": "casas minimalistas", "en": [ "Google", "YouTube" ], "posts": [ 18 ] },
+    { "frase": "casas pequeñas y bonitas", "en": [ "Google", "YouTube" ], "posts": [ 12 ] },
+    { "frase": "casas pequeñas con doble altura", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas de un piso modernas", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas de un piso 3 recamaras", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas de un piso doble altura", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas de dos pisos modernas", "en": [ "Google", "YouTube" ] },
+    { "frase": "casas de dos pisos con terraza", "en": [ "Google", "YouTube" ] },
+    { "frase": "render de casas en 3d", "en": [ "Google" ], "posts": [ 11 ] },
+    { "frase": "recorrido de casas por dentro", "en": [ "Google", "YouTube" ] }
+   ]
+  },
+  {
+   "id": "fachadas",
+   "tema": "Fachadas",
+   "nivel": "bajo",
+   "comparado": 8,
+   "nota": "Piden estilos concretos: con piedra, con lambrín, de un piso, sencillas y elegantes.",
+   "hashtag": "#FachadasModernas",
+   "ideas": [
+    "La misma fachada en piedra, madera y lambrín",
+    "Cómo elegir el color de tu fachada"
+   ],
+   "palabras": [
+    { "frase": "fachadas de casas", "en": [ "Google", "YouTube" ] },
+    { "frase": "fachadas de casas modernas", "en": [ "Google", "YouTube" ], "posts": [ 4 ] },
+    { "frase": "fachadas modernas", "en": [ "Google", "YouTube" ] },
+    { "frase": "fachadas de casas pequeñas", "en": [ "Google", "YouTube" ] },
+    { "frase": "fachadas de casas modernas de un piso", "en": [ "Google", "YouTube" ] },
+    { "frase": "fachadas de casas modernas de 2 pisos", "en": [ "Google", "YouTube" ] },
+    { "frase": "fachadas de casas sencillas y elegantes", "en": [ "Google" ] },
+    { "frase": "fachadas de casas con piedra", "en": [ "Google", "YouTube" ], "posts": [ 21 ] },
+    { "frase": "fachadas de casas modernas con lambrin", "en": [ "Google" ] },
+    { "frase": "fachadas de casas con cochera de un piso", "en": [ "Google" ] },
+    { "frase": "colores para fachadas de casas", "en": [ "Google", "YouTube" ] }
+   ]
+  },
+  {
+   "id": "remodelacion",
+   "tema": "Remodelación y ampliación",
+   "nivel": "bajo",
+   "nota": "Se presta para reels de antes y después.",
+   "hashtag": "#RemodelacionColima",
+   "ideas": [
+    "Un baño, antes y después",
+    "¿Le puedo hacer segundo piso a mi casa?"
+   ],
+   "palabras": [
+    { "frase": "remodelacion de casas", "en": [ "Google", "YouTube" ], "posts": [ 10 ] },
+    { "frase": "remodelacion de casas pequeñas", "en": [ "Google", "YouTube" ] },
+    { "frase": "remodelacion de casas de infonavit", "en": [ "Google", "YouTube" ] },
+    { "frase": "remodelar baño", "en": [ "Google", "YouTube" ], "posts": [ 16 ] },
+    { "frase": "remodelar baño pequeño", "en": [ "Google", "YouTube" ] },
+    { "frase": "remodelar baño sin obra", "en": [ "Google", "YouTube" ] },
+    { "frase": "remodelacion de baños pequeños modernos", "en": [ "Google", "YouTube" ] },
+    { "frase": "ampliacion de casa", "en": [ "Google", "YouTube" ], "posts": [ 28 ] },
+    { "frase": "ampliacion de casas segundo piso", "en": [ "Google" ], "posts": [ 28 ] },
+    { "frase": "ampliacion de casa infonavit", "en": [ "Google", "YouTube" ] }
+   ]
+  },
+  {
+   "id": "interiores",
+   "tema": "Interiores y acabados",
+   "nivel": "bajo",
+   "nota": "Clósets, escaleras y acabados: detalles que se entienden de un vistazo.",
+   "hashtag": "#DiseñoDeInteriores",
+   "ideas": [
+    "Un clóset que aprovecha todo el muro",
+    "3 tipos de escalera y para qué casa sirve cada uno"
+   ],
+   "palabras": [
+    { "frase": "acabados para casas", "en": [ "Google" ], "posts": [ 29 ] },
+    { "frase": "escaleras para casas", "en": [ "Google" ], "posts": [ 19 ] },
+    { "frase": "diseño de interiores", "en": [ "Google", "YouTube" ], "posts": [ 19 ] },
+    { "frase": "diseño de interiores colima", "en": [ "Google" ], "posts": [ 22 ] },
+    { "frase": "diseño de interiores de casas", "en": [ "Google", "YouTube" ] },
+    { "frase": "closets modernos", "en": [ "Google", "YouTube" ] },
+    { "frase": "closets modernos para espacios pequeños", "en": [ "Google" ] },
+    { "frase": "escaleras para casas de 2 pisos por dentro", "en": [ "Google" ] },
+    { "frase": "escaleras para casas pequeñas", "en": [ "Google", "YouTube" ] },
+    { "frase": "acabados para casas modernas", "en": [ "Google" ] },
+    { "frase": "acabados para casas interiores", "en": [ "Google" ] }
+   ]
+  }
+ ]
+}
