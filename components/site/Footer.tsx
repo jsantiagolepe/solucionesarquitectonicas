@@ -1,4 +1,5 @@
 import { LogoMark } from "@/components/Logo";
+import { TIENDAS } from "@/data/app";
 import { SITE, TELEFONO, waLink } from "@/data/site";
 
 export function Footer() {
@@ -16,6 +17,7 @@ export function Footer() {
           <a href={waLink()} target="_blank" rel="noopener">WhatsApp {TELEFONO}</a>
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <a href={SITE.facebook} target="_blank" rel="noopener">Facebook</a>
+          {TIENDAS.map((t) => <a key={t.url} href={t.url} target="_blank" rel="noopener" data-medir={t.medir}>App para {t.equipo}</a>)}
         </div>
         <div className="foot-bottom mono">
           <span>© {new Date().getFullYear()} {SITE.name}</span>

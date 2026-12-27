@@ -67,9 +67,9 @@ const NOMBRES: Record<string, string> = {
   // botones
   formulario: "Formulario de contacto", llamada: "Llamar", correo: "Correo", compartir_whatsapp: "Compartir por WhatsApp", compartir_facebook: "Compartir en Facebook",
   como_llegar: "Cómo llegar (mapa)", comprar_casa: "Comprar una casa", construir_casa: "Construir mi casa", ver_casas: "Ver todas las casas", proyecto: "Abrir un proyecto",
-  cotizar_proyecto: "Cotizar proyecto", foto_grande: "Ver foto en grande", acceso: "Entrar al portal",
+  cotizar_proyecto: "Cotizar proyecto", foto_grande: "Ver foto en grande", acceso: "Entrar al portal", app_iphone: "Descargar la app (iPhone)", app_android: "Descargar la app (Android)",
   // secciones de la portada (también son las opciones del menú)
-  proyectos: "Proyectos", venta: "Casas en venta", estudio: "Estudio", proceso: "Proceso", obra: "Obra construida", portal: "Portal del cliente", servicios: "Servicios", contacto: "Contacto",
+  proyectos: "Proyectos", venta: "Casas en venta", estudio: "Estudio", proceso: "Proceso", obra: "Obra construida", portal: "Portal del cliente", servicios: "Servicios", contacto: "Contacto", app: "Franja de la app",
   menu_venta: "En venta", menu_portal: "Portal", menu_acceso: "Acceso",
   // páginas
   "/": "Portada", "/casas": "Casas en venta", "/casas/*": "Fichas de casas", "/privacidad": "Aviso de privacidad", "/terminos": "Términos", "/borrar-cuenta": "Borrar mi cuenta",

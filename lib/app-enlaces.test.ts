@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP } from "@/data/app";
+import { APP, TIENDAS } from "@/data/app";
 import { asociacionAndroid, asociacionApple, responder } from "./app-enlaces";
 
 const SHA = Array.from({ length: 32 }, () => "AB").join(":");
@@ -24,5 +24,12 @@ describe("enlaces que abren la app", () => {
   it("data/app.ts: vacío o bien escrito", () => {
     if (APP.appleTeamId) expect(asociacionApple(APP)).not.toBeNull();
     if (APP.androidSha256.length) expect(asociacionAndroid(APP)![0].target.sha256_cert_fingerprints).toEqual(APP.androidSha256);
+  });
+
+  it("las tiendas: la de Apple con su país, que sin él da 404", () => {
+    expect(TIENDAS.map((t) => t.url)).toEqual([
+      expect.stringMatching(/^https:\/\/apps\.apple\.com\/mx\/app\/[\w-]+\/id\d+$/),
+      `https://play.google.com/store/apps/details?id=${APP.identificador}`,
+    ]);
   });
 });

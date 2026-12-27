@@ -149,7 +149,7 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] El formulario de contacto guarda el **prospecto** además de abrir WhatsApp (rama `feat/prospectos`; publicar **después** del backend con `POST /prospectos`)
 - [ ] Hospedar la API en el **VPS de Hostinger** (Docker + HTTPS), con respaldo diario de la base de datos
 - [ ] Avisos automáticos por WhatsApp con **n8n** (fotos nuevas, pagos, cambio de etapa)
-- [ ] (Futuro) App móvil en **React Native** usando la misma API
+- [x] App móvil en las dos tiendas (dic 2026), con sus enlaces en la portada y en el pie (`TIENDAS`, `data/app.ts`). La de Apple solo está en la tienda de **México**: el enlace debe llevar `/mx/`
 
 ---
 

@@ -15,3 +15,10 @@ export const APP = {
     "BE:19:68:97:6F:C7:D7:A6:1F:65:57:00:D9:45:68:22:E2:AD:4D:54:81:09:F8:66:77:5B:4E:3D:79:BB:AD:E7",
   ] as string[],
 };
+
+/** Dónde se descarga. La de Apple lleva "/mx/" a propósito: la app solo está en la
+    tienda de México y sin el país el enlace da error 404. */
+export const TIENDAS = [
+  { equipo: "iPhone", tienda: "App Store", medir: "app_iphone", url: "https://apps.apple.com/mx/app/soluciones-en-arquitectura/id6851905716" },
+  { equipo: "Android", tienda: "Google Play", medir: "app_android", url: `https://play.google.com/store/apps/details?id=${APP.identificador}` },
+] as const;

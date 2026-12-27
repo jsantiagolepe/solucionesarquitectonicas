@@ -5,6 +5,7 @@ import SiteEffects from "@/components/site/SiteEffects";
 import HomeEffects from "@/components/home/HomeEffects";
 import { Splash } from "@/components/home/Splash";
 import { Hero } from "@/components/home/Hero";
+import { DescargaApp } from "@/components/home/DescargaApp";
 import { Estudio, Caminos } from "@/components/home/Estudio";
 import { Proyectos, Lightbox } from "@/components/home/Proyectos";
 import { Venta } from "@/components/home/Venta";
@@ -39,6 +40,7 @@ export default async function Home() {
       <Header home />
       <main>
         <Hero slides={hero} casas={casas} />
+        <DescargaApp />
         <Estudio />
         <Caminos />
         <Proyectos proyectos={proyectos} />
