@@ -75,8 +75,11 @@ export function cuando(m: Multimedia, hoy: string, siguiente: string | null): st
   return m._id === siguiente ? "Es el que sigue" : "En la fila";
 }
 
+export type FiltroTipo = "todo" | TipoMultimedia;
+export const TIPOS: [FiltroTipo, string][] = [["todo", "Todo"], ["imagen", "Posts"], ["reel", "Reels"]];
+export const deTipo = (lista: Multimedia[], t: FiltroTipo) => (t === "todo" ? lista : lista.filter((m) => m.tipo === t));
 export type Filtro = "todo" | EstadoMultimedia;
-export const FILTROS: [Filtro, string][] = [["todo", "Todo"], ["listo", "Listos"], ["enviado", "Enviados"], ["publicado", "Publicados"], ["borrador", "Borradores"], ["error", "No se publicaron"]];
+export const FILTROS: [Filtro, string][] = [["todo", "Todos"], ["listo", "Listos"], ["enviado", "Enviados"], ["publicado", "Publicados"], ["borrador", "Borradores"], ["error", "No se publicaron"]];
 
 const RANGO: Record<EstadoMultimedia, number> = { error: 0, enviado: 1, listo: 2, borrador: 3, publicado: 4 };
 /** Arriba lo que pide atención; los listos en el orden en que van a salir; lo publicado, del más reciente al más viejo. */

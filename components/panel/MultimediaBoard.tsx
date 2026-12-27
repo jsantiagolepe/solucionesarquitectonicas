@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { anotarPublicado, borrarMultimedia, desconectarDrive, guardarMultimedia, quitarPublicacion } from "@/app/(portal)/admin/actions";
 import {
-  AVISO_DRIVE, ESTADO, FILTROS, MAX_TEXTO, POSTS_URL, REDES, REELS_URL, clavePost, cuando, dia, diaDe, nombreRed, ordenar, peso, postsQueFaltan, reelsQueFaltan, textoCompleto, textoRepetido, ultimoPost,
-  type DatosMultimedia, type DriveEstado, type Filtro, type Multimedia, type PostHecho, type Red, type ReelHecho,
+  AVISO_DRIVE, ESTADO, FILTROS, MAX_TEXTO, POSTS_URL, REDES, REELS_URL, TIPOS, clavePost, cuando, deTipo, dia, diaDe, nombreRed, ordenar, peso, postsQueFaltan, reelsQueFaltan, textoCompleto, textoRepetido, ultimoPost,
+  type DatosMultimedia, type DriveEstado, type Filtro, type FiltroTipo, type Multimedia, type PostHecho, type Red, type ReelHecho,
 } from "@/lib/panel/multimedia";
 import { medir, subirMultimedia, type Medido } from "@/lib/panel/subir-multimedia";
 import Drawer from "./Drawer";
@@ -25,6 +25,7 @@ const duracion = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math
 export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: { datos: DatosMultimedia; superadmin: boolean; aviso: string | null }) {
   const { drive, lista, siguiente, hoy } = datos;
   const [aviso, setAviso] = useState<Aviso | null>(inicial && Object.hasOwn(AVISO_DRIVE, inicial) ? AVISO_DRIVE[inicial] : null);
+  const [tipo, setTipo] = useState<FiltroTipo>("todo");
   const [filtro, setFiltro] = useState<Filtro>("todo");
   const [abierta, setAbierta] = useState<string | null>(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -32,8 +33,9 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
   // El aviso de Google llega en la dirección: se quita para que no salga otra vez al recargar.
   useEffect(() => { if (inicial) history.replaceState(null, "", "/admin/multimedia"); }, [inicial]);
 
-  const cuenta = (e: Filtro) => (e === "todo" ? lista.length : lista.filter((m) => m.estado === e).length);
-  const visibles = useMemo(() => ordenar(filtro === "todo" ? lista : lista.filter((m) => m.estado === filtro)), [lista, filtro]);
+  const cuenta = (e: Filtro, de = lista) => (e === "todo" ? de.length : de.filter((m) => m.estado === e).length);
+  const delTipo = useMemo(() => deTipo(lista, tipo), [lista, tipo]);
+  const visibles = useMemo(() => ordenar(filtro === "todo" ? delTipo : delTipo.filter((m) => m.estado === filtro)), [delTipo, filtro]);
   const actual = lista.find((m) => m._id === abierta);
   const sigue = lista.find((m) => m._id === siguiente);
   const subir = drive.conectado && <button className="btn sm" onClick={() => setSubiendo(true)}>Subir reel o imagen <i>+</i></button>;
@@ -57,12 +59,19 @@ export default function MultimediaBoard({ datos, superadmin, aviso: inicial }: {
             <Kpi label="Publicados" value={cuenta("publicado")} sub="En total" />
             <Kpi label="Borradores" value={cuenta("borrador")} sub="Falta tu visto bueno" />
           </div>
-          <nav className="seg mm-f" aria-label="Filtrar">
-            {FILTROS.filter(([f]) => f !== "error" || cuenta("error")).map(([f, nombre]) => (
-              <button key={f} className={filtro === f ? "on" : ""} aria-pressed={filtro === f} onClick={() => setFiltro(f)}>{nombre} <em>{cuenta(f)}</em></button>
-            ))}
-          </nav>
-          {visibles.length === 0 ? <Vacio title="Nada por aquí" text="No hay contenido con ese estado." /> : (
+          <div className="mm-fs">
+            <nav className="mm-tipos" aria-label="Ver posts o reels">
+              {TIPOS.map(([t, nombre]) => (
+                <button key={t} className={tipo === t ? "on" : ""} aria-pressed={tipo === t} onClick={() => setTipo(t)}>{nombre} <em>{deTipo(lista, t).length}</em></button>
+              ))}
+            </nav>
+            <nav className="seg mm-f" aria-label="Filtrar por estado">
+              {FILTROS.filter(([f]) => f !== "error" || cuenta("error")).map(([f, nombre]) => (
+                <button key={f} className={filtro === f ? "on" : ""} aria-pressed={filtro === f} onClick={() => setFiltro(f)}>{nombre} <em>{cuenta(f, delTipo)}</em></button>
+              ))}
+            </nav>
+          </div>
+          {visibles.length === 0 ? <Vacio title="Nada por aquí" text={`No hay ${tipo === "reel" ? "reels" : tipo === "imagen" ? "posts" : "contenido"} con ese estado.`} /> : (
             <div className="mm-g">{visibles.map((m) => <Tarjeta key={m._id} m={m} hoy={hoy} siguiente={siguiente} abrir={() => setAbierta(m._id)} />)}</div>
           )}
         </>
@@ -147,7 +156,7 @@ function Tarjeta({ m, hoy, siguiente, abrir }: { m: Multimedia; hoy: string; sig
       <div className="mm-bd">
         <div className="mm-et">
           <span className={`pill ${ESTADO[m.estado].tono}`}>{ESTADO[m.estado].nombre}</span>
-          <small>{m.tipo === "reel" ? `Reel${m.segundos ? ` ${duracion(m.segundos)}` : ""}` : "Imagen"}</small>
+          <small>{m.tipo === "reel" ? `Reel${m.segundos ? ` ${duracion(m.segundos)}` : ""}` : "Post"}</small>
         </div>
         <h3>{m.titulo}</h3>
         <p>{cuando(m, hoy, siguiente)}</p>

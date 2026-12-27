@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cuando, dia, diaDe, ordenar, peso, postsQueFaltan, reelsQueFaltan, textoCompleto, textoRepetido, type Multimedia } from "./multimedia";
+import { cuando, deTipo, dia, diaDe, ordenar, peso, postsQueFaltan, reelsQueFaltan, textoCompleto, textoRepetido, type Multimedia } from "./multimedia";
 
 const HOY = "2026-12-26";
 const m = (x: Partial<Multimedia>): Multimedia => ({
@@ -63,6 +63,13 @@ describe("multimedia", () => {
     expect(textoRepetido("tienes terreno", lista, "1")).toBeUndefined(); // es él mismo
     expect(textoRepetido("¿Ya tienes terreno?", lista)).toBeUndefined();
     expect(textoRepetido("", lista)).toBeUndefined();
+  });
+
+  it("separa posts y reels", () => {
+    const lista = [m({ _id: "1" }), m({ _id: "2", tipo: "imagen" }), m({ _id: "3" })];
+    expect(deTipo(lista, "reel").map((x) => x._id)).toEqual(["1", "3"]);
+    expect(deTipo(lista, "imagen").map((x) => x._id)).toEqual(["2"]);
+    expect(deTipo(lista, "todo")).toHaveLength(3);
   });
 
   it("texto y peso", () => {
