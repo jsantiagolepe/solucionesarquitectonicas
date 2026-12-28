@@ -10,6 +10,7 @@
      en Vercel: entonces un error deja la última versión buena en vez de la local. */
 
 import type { Casa } from "@/data/casas";
+import { amuebladoListo, type FotoAmueblada } from "@/lib/amueblado";
 import { HERO, PROYECTOS, type Proyecto } from "@/data/proyectos";
 
 export const API_URL = (
@@ -46,6 +47,7 @@ export interface ApiPropiedad {
   resume?: string;
   details?: string[];
   photos?: string[];
+  amueblado?: Partial<FotoAmueblada>[];
 }
 
 export interface ApiProyecto {
@@ -86,6 +88,7 @@ export function aCasa(p: ApiPropiedad): Casa | null {
   const st = ESTADOS[p.saleStatus as SaleStatus] ?? "disp";
   const old = numero(p.oldPrice);
   const entrega = texto(p.delivery);
+  const amueblado = amuebladoListo(p.amueblado, images, fotoValida);
   return {
     slug,
     code: texto(p.code),
@@ -105,6 +108,7 @@ export function aCasa(p: ApiPropiedad): Casa | null {
     desc: texto(p.resume),
     ams: (p.details ?? []).map(texto).filter(Boolean),
     ...(p.top ? { feature: true } : {}),
+    ...(amueblado.length ? { amueblado } : {}),
   };
 }
 

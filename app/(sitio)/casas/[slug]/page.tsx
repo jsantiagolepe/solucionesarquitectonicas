@@ -57,7 +57,7 @@ export default async function CasaPage({ params }: Props) {
           </nav>
         </div>
         <article className="f-body">
-          <Gallery images={c.images} title={c.title} />
+          <Gallery images={c.images} title={c.title} amueblado={c.amueblado} />
           <div className="f-info">
             <span className={`badge-st ${e.cls}`} style={{ position: "static" }}>{e.label}</span>
             <h1>{c.title}</h1>

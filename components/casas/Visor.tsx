@@ -7,8 +7,8 @@ import { acercar, acotar, INICIO, ZOOM_CLIC, ZOOM_MAX, type Medidas, type Vista 
 
 /** Foto a pantalla completa: zoom con rueda, clic, doble toque, pellizco o botones;
     se arrastra al acercar, se desliza para cambiar y se cierra con × o Esc.
-    Las flechas del teclado las maneja la galería. */
-export default function Visor({ images, title, i, go, onClose }: { images: string[]; title: string; i: number; go: (k: number) => void; onClose: () => void }) {
+    Las flechas del teclado y los muebles virtuales los maneja la galería. */
+export default function Visor({ images, title, i, go, onClose, muebles, estilos }: { images: string[]; title: string; i: number; go: (k: number) => void; onClose: () => void; muebles?: React.ReactNode; estilos?: React.ReactNode }) {
   const caja = useRef<HTMLDivElement>(null);
   const foto = useRef<HTMLImageElement>(null);
   const raiz = useRef<HTMLDivElement>(null);
@@ -142,16 +142,16 @@ export default function Visor({ images, title, i, go, onClose }: { images: strin
   return createPortal(
     <div className="vz" role="dialog" aria-modal="true" aria-label={`Fotos de ${title}`} ref={raiz}>
       <div className="vz-caja" ref={caja} onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={sube}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={images[i]}
-          ref={foto}
-          src={cld(images[i], 2560)}
-          alt={`${title} · foto ${i + 1} de ${n}`}
-          draggable={false}
+        <div
+          className="vz-foto"
           style={{ transform: `translate(${v.x}px,${v.y}px) scale(${v.k})`, transition: moviendo ? "none" : undefined, cursor: v.k > 1 ? (moviendo ? "grabbing" : "grab") : "zoom-in" }}
-        />
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={images[i]} ref={foto} src={cld(images[i], 2560)} alt={`${title} · foto ${i + 1} de ${n}`} draggable={false} />
+          {muebles}
+        </div>
       </div>
+      {estilos}
       <span className="vz-n mono" aria-live="polite">{String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
       <div className="vz-b">
         <button type="button" aria-label="Alejar" disabled={v.k <= 1} onClick={() => zoom(v.k / 1.5)}>−</button>

@@ -4,17 +4,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { borrarCasa, guardarCasa } from "@/app/(portal)/admin/actions";
+import { seguirFotos } from "@/lib/amueblado";
+import type { IaMuebles } from "@/lib/panel/amueblado-servidor";
 import { identidadCasa, partirLote, unirLote } from "@/lib/panel/alta-casa";
 import { casaAForm, casaVacia, validarCasa, type CasaForm as Form } from "@/lib/panel/forms";
 import type { LogosConfig } from "@/lib/panel/logos";
 import { ESTADO_CASA, SALE_STATUSES, type Casa, type Colonia } from "@/lib/panel/tipos";
 import { Campo, Chips, Errores, Numero, Radios, Toggle } from "./campos";
 import FotosCasa from "./FotosCasa";
+import MueblesCasa from "./MueblesCasa";
 
 const SUGERIDAS = ["Doble altura", "Jardín", "Cochera techada", "Cocina integral", "Cuarto de servicio", "Roof garden", "Acepta Infonavit", "Acepta Fovissste", "Crédito bancario"];
 
 /** Alta y edición de una casa en venta (como "Nuevo" del panel de Inmo Js). */
-export default function CasaForm({ casa, existentes, orden, colonias, logos }: { casa: Casa | null; existentes: { code: string; slug: string }[]; orden: number; colonias: Colonia[]; logos: LogosConfig }) {
+export default function CasaForm({ casa, existentes, orden, colonias, logos, ia }: { casa: Casa | null; existentes: { code: string; slug: string }[]; orden: number; colonias: Colonia[]; logos: LogosConfig; ia: IaMuebles | null }) {
   const router = useRouter();
   const [f, setF] = useState<Form>(casa ? casaAForm(casa) : casaVacia(orden));
   const [errores, setErrores] = useState<string[]>([]);
@@ -126,7 +129,7 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos }: {
         <div className="form">
           <section className="fs">
             <header><h2>Fotos</h2></header>
-            <FotosCasa value={f.photos} onChange={(v) => set("photos", v)} logos={logos} />
+            <FotosCasa value={f.photos} onChange={(v) => setF((x) => ({ ...x, photos: v, amueblado: seguirFotos(x.photos, v, x.amueblado) }))} logos={logos} />
           </section>
           <section className="fs">
             <header><h2>Publicación</h2></header>
@@ -136,6 +139,12 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos }: {
           </section>
         </div>
       </div>
+      {ia && (
+        <section className="fs">
+          <header><h2>Muebles virtuales</h2></header>
+          <MueblesCasa fotos={f.photos} value={f.amueblado} onChange={(v) => set("amueblado", v)} ia={ia} />
+        </section>
+      )}
       <div className="form-bar">
         {casa && <button className="btn sm danger" onClick={eliminar} disabled={pendiente}>Eliminar</button>}
         <span className="sp" />

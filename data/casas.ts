@@ -5,6 +5,8 @@
    es la misma que cargó el seed (backColimaApp/scripts/solucionesarquitectonicas.data.json).
    st: "disp" (disponible) | "pre" (preventa) | "res" (apartada) | "sold" (vendida)
    ========================================================= */
+import type { FotoAmueblada } from "@/lib/amueblado";
+
 export type EstadoCasa = "disp" | "pre" | "res" | "sold";
 
 export type Casa = {
@@ -26,6 +28,7 @@ export type Casa = {
   desc: string;
   ams: string[];
   feature?: boolean;
+  amueblado?: FotoAmueblada[]; // fotos que se pueden ver con muebles virtuales
 };
 
 export const CASAS: Casa[] = [

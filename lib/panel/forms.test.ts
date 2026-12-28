@@ -67,6 +67,14 @@ describe("validarCasa", () => {
     expect(vieja).not.toHaveProperty("city");
   });
 
+  it("muebles virtuales: solo viajan si hay, o para borrar los que ya estaban", () => {
+    const foto = llena().photos[0];
+    const muebles = [{ photo: foto, espacio: "sala" as const, minimalista: "https://res.cloudinary.com/x/image/upload/m.jpg" }];
+    expect(validarCasa({ ...llena(), amueblado: muebles }).datos).toMatchObject({ amueblado: muebles });
+    expect(validarCasa({ ...llena(), amueblado: [{ photo: foto, espacio: "sala" }] }).datos).not.toHaveProperty("amueblado");
+    expect(validarCasa({ ...llena(), teniaMuebles: true }).datos).toMatchObject({ amueblado: [] });
+  });
+
   it("terreno: frente y fondo juntos", () => {
     expect(validarCasa({ ...llena(), lotSize: "12 × 25" }).datos).toMatchObject({ lotSize: "12 × 25" });
     expect(validarCasa({ ...llena(), lotSize: "12 ×" }).errores).toHaveLength(1);

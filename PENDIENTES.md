@@ -204,3 +204,12 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - Obras nuevas nacen con 10 partidas por defecto; en el editor de la obra se agregan o quitan.
 - Oficial y admin pueden corregir la partida de un registro. El cliente filtra la galería por partida y ve cuántas fotos tiene cada barra de "Así va tu casa".
 - En la Mac, después del `git pull`: `npm run soluciones:seed` en backColimaApp asigna partida a los avances de ejemplo.
+
+## Muebles virtuales (dic 2026)
+
+- [x] Ficha: botones Vacía · Minimalista · Contemporáneo y la línea que pone los muebles (también a pantalla completa y en celular)
+- [x] Panel → cada casa → Muebles virtuales: buscar qué fotos sirven, amueblar, revisar, repetir, quitar o subir a mano
+- [x] Backend (`backColimaApp`, `src/solucionesarquitectonicas/amueblado`)
+- [ ] Llave de Google AI Studio (`GEMINI_API_KEY`) en el servidor y publicar el backend
+- [ ] Probar la primera foto con la IA de verdad (hasta ahora solo se probó con respuestas simuladas)
+- [ ] Amueblar Punto Rioja 01 (fotos 2, 4, 5, 6, 7, 8 y 9) y 02 (fotos 2, 3, 5, 7, 8 y 9)

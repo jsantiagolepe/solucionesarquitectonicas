@@ -26,8 +26,9 @@ export default function SiteEffects() {
         c1.style.transform = `translate(${mx}px,${my}px)`;
       }, opt);
       document.addEventListener("mouseover", (e) => {
-        const big = (e.target as Element)?.closest?.(".card,.built figure,.browser,.lst,.path,.f-main");
-        c2.classList.toggle("big", !!big);
+        const el = e.target as Element;
+        const big = el?.closest?.(".card,.built figure,.browser,.lst,.path,.f-main");
+        c2.classList.toggle("big", !!big && !el.closest(".mb-linea"));
       }, opt);
     }
 

@@ -1,0 +1,16 @@
+/* Muebles virtuales en el panel (la vista previa usa components/casas/muebles.css) */
+.mc{display:grid;gap:1rem}
+.mc-acc{display:flex;flex-wrap:wrap;gap:.5rem}
+.mc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:1.2rem;align-items:start}
+.mc-g figure{display:grid;gap:.5rem;align-content:start}
+.mc-g figure:not(.on) .mc-foto{opacity:.55}
+.mc-foto{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--bone);transition:opacity .3s}
+.mc-foto > img{width:100%;height:100%;object-fit:cover}
+.mc-foto .mb-op{position:absolute;margin:0;bottom:.6rem}
+.mc-foto .mb-op button{flex:none;padding:.5rem .7rem;font-size:.78rem}
+.mc-g select{width:100%;border:1px solid var(--line);background:var(--paper);padding:.6rem .8rem;font-size:.9rem}
+.mc-fila{display:grid;grid-template-columns:1fr auto;gap:.35rem .6rem;align-items:baseline;padding:.6rem 0;border-top:1px solid var(--line)}
+.mc-fila b{font-weight:500;font-size:.9rem}
+.mc-fila > span{font-size:.8rem;color:var(--mute-2)}
+.mc-fila > div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem}
+.mc-fila > small{grid-column:1/-1;color:var(--bad)}

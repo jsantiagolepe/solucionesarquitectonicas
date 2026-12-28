@@ -1,5 +1,7 @@
 /* Lo que el panel recibe del backend (backColimaApp · /api/solucionesarquitectonicas). */
 
+import type { FotoAmueblada } from "@/lib/amueblado";
+
 export type SaleStatus = "disponible" | "preventa" | "apartada" | "vendida";
 export const SALE_STATUSES: SaleStatus[] = ["disponible", "preventa", "apartada", "vendida"];
 export const ESTADO_CASA: Record<SaleStatus, { label: string; pill: string }> = {
@@ -57,6 +59,7 @@ export interface Casa {
   resume?: string;
   details?: string[];
   photos?: string[];
+  amueblado?: FotoAmueblada[];
   createdAt?: string;
   updatedAt?: string;
 }

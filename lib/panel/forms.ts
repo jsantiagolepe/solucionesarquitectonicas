@@ -2,6 +2,7 @@
    El backend valida de todos modos; esto da mensajes claros antes de enviar
    y convierte los textos del formulario a lo que espera la API. */
 
+import { amuebladoListo, type FotoAmueblada } from "@/lib/amueblado";
 import { leerCoordenadas } from "./ubicacion";
 import type { Casa, Cliente, ClienteEstado, Modelo, Obra, ObraEtapa, Oficial, Proyecto, SaleStatus } from "./tipos";
 import {
@@ -65,6 +66,8 @@ export interface CasaForm {
   resume: string;
   details: string[];
   photos: string[];
+  amueblado: FotoAmueblada[];
+  teniaMuebles: boolean; // ya guardados: solo entonces una lista vacía los borra
   top: boolean;
   status: boolean;
   order: string;
@@ -73,7 +76,7 @@ export interface CasaForm {
 export const casaVacia = (orden: number): CasaForm => ({
   title: "", slug: "", code: "", saleStatus: "disponible", zone: "", city: "", colony: "", levels: "1", delivery: "",
   price: "", oldPrice: "", m2build: "", m2terrain: "", lotSize: "", rooms: "", toilets: "", parking: "",
-  resume: "", details: [], photos: [], top: false, status: true, order: String(orden),
+  resume: "", details: [], photos: [], amueblado: [], teniaMuebles: false, top: false, status: true, order: String(orden),
 });
 
 export const casaAForm = (c: Casa): CasaForm => ({
@@ -83,6 +86,7 @@ export const casaAForm = (c: Casa): CasaForm => ({
   m2build: c.m2build ? String(c.m2build) : "", m2terrain: c.m2terrain ? String(c.m2terrain) : "",
   lotSize: c.lotSize ?? "", rooms: c.rooms != null ? String(c.rooms) : "", toilets: c.toilets != null ? String(c.toilets) : "",
   parking: c.parking != null ? String(c.parking) : "", resume: c.resume ?? "", details: c.details ?? [], photos: c.photos ?? [],
+  amueblado: c.amueblado ?? [], teniaMuebles: !!c.amueblado?.length,
   top: !!c.top, status: c.status !== false, order: String(c.order ?? 0),
 });
 
@@ -107,6 +111,7 @@ export function validarCasa(f: CasaForm): Validacion<Record<string, unknown>> {
   if (lote && !/^\d+(\.\d+)? × \d+(\.\d+)?$/.test(lote)) errores.push("Escribe el frente y el fondo del terreno, o deja los dos vacíos.");
   if (lista(f.photos).length === 0) errores.push("Agrega al menos una foto.");
   if (errores.length) return { errores };
+  const amueblado = amuebladoListo(f.amueblado, lista(f.photos));
   const entero = (v: string, def?: number) => {
     const n = numero(v);
     return n === undefined ? def : Math.round(n);
@@ -133,6 +138,7 @@ export function validarCasa(f: CasaForm): Validacion<Record<string, unknown>> {
       resume: texto(f.resume),
       details: lista(f.details),
       photos: lista(f.photos),
+      ...(amueblado.length || f.teniaMuebles ? { amueblado } : {}),
       top: !!f.top,
       status: !!f.status,
       order: entero(f.order, 0),
