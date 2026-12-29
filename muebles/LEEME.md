@@ -14,7 +14,9 @@ son modelos hechos en Blender, a la escala real del cuarto, y la foto no se toca
    (las direcciones de Cloudinary están en `.f-main img`), en tamaño completo.
    - Si `curl` alcanza `res.cloudinary.com`, bájalas directo.
    - Si no, en el navegador integrado: ventana de 1200×1800, la foto a 2400×3600 y
-     una captura por cuarto; se unen y se dejan en 1707×2560.
+     una captura por cuarto; se unen y se dejan en 1707×2560. Luego
+     `python3 muebles/tono.py <nombre>`: las capturas salen un poco más oscuras que la
+     foto de la página y esto les regresa su tono.
    - O las que Julio pase en el chat, siempre que sean las MISMAS de la página (con
      su logo): si no calzan exacto, la línea brinca.
    Van en `muebles/trabajo/<slug>-<número de foto>.png` (esa carpeta no se sube).
