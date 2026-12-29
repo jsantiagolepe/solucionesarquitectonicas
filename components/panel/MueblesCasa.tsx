@@ -91,7 +91,7 @@ export default function MueblesCasa({ fotos, value, onChange, ia }: { fotos: str
   if (!fotos.length) return <small className="note">Primero sube las fotos de la casa.</small>;
   return (
     <div className="mc">
-      <p className="note">Dile a cada foto qué espacio es. Las de fachada, baño o pasillo se dejan sin muebles.</p>
+      <p className="note">Dile a cada foto qué espacio es y sube su versión con muebles. Las de fachada, baño o pasillo se dejan sin muebles.</p>
       <div className="mc-acc">
         {ia.revisar && <button type="button" className="chip-btn" disabled={trabajando} onClick={buscar}>{revisando ? "Revisando fotos…" : "Buscar qué fotos sirven"}</button>}
         {ia.amueblar && faltan.length > 0 && (
@@ -102,7 +102,6 @@ export default function MueblesCasa({ fotos, value, onChange, ia }: { fotos: str
         {avance && <button type="button" className="chip-btn" onClick={() => { detener.current = true; }}>Detener</button>}
       </div>
       {aviso && <small className="note" role="status">{aviso}</small>}
-      {!ia.amueblar && <small className="note">Falta la llave de Google en el servidor para que se amueblen solas. Mientras, copia la instrucción, haz la foto en la app de Gemini y súbela aquí.</small>}
 
       <div className="mc-g">
         {fotos.map((photo, i) => {
@@ -131,7 +130,6 @@ export default function MueblesCasa({ fotos, value, onChange, ia }: { fotos: str
               {f && ESTILOS.map(([e, nombre]) => (
                 <Fila key={e} nombre={nombre} hay={!!f[e]} ocupada={ocupadas.has(clave(photo, e))} error={errores[clave(photo, e)]} bloqueada={avance !== null}
                   amueblar={ia.amueblar ? () => amueblar(photo, f.espacio, e) : undefined}
-                  instruccion={ia.instrucciones[f.espacio]?.[e]}
                   subir={(file) => hacer(photo, e, () => subirFoto(file, "casas"))}
                   quitar={() => poner(photo, { [e]: undefined })} />
               ))}
@@ -144,12 +142,11 @@ export default function MueblesCasa({ fotos, value, onChange, ia }: { fotos: str
   );
 }
 
-function Fila({ nombre, hay, ocupada, bloqueada, error, amueblar, instruccion, subir, quitar }: {
+function Fila({ nombre, hay, ocupada, bloqueada, error, amueblar, subir, quitar }: {
   nombre: string; hay: boolean; ocupada: boolean; bloqueada: boolean; error?: string;
-  amueblar?: () => void; instruccion?: string; subir: (f: File) => void; quitar: () => void;
+  amueblar?: () => void; subir: (f: File) => void; quitar: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const [copiada, setCopiada] = useState(false);
   const inactivo = ocupada || bloqueada;
   return (
     <div className="mc-fila">
@@ -157,11 +154,6 @@ function Fila({ nombre, hay, ocupada, bloqueada, error, amueblar, instruccion, s
       <span role="status">{ocupada ? "Poniendo muebles…" : hay ? "Lista" : "Falta"}</span>
       <div>
         {amueblar && <button type="button" className="chip-btn" disabled={inactivo} onClick={amueblar}>{hay ? "Repetir" : "Amueblar"}</button>}
-        {!amueblar && instruccion && (
-          <button type="button" className="chip-btn" onClick={() => navigator.clipboard.writeText(instruccion).then(() => { setCopiada(true); setTimeout(() => setCopiada(false), 2000); })}>
-            {copiada ? "Copiada" : "Copiar instrucción"}
-          </button>
-        )}
         <button type="button" className="chip-btn" disabled={inactivo} onClick={() => input.current?.click()}>Subir</button>
         {hay && <button type="button" className="chip-btn" disabled={inactivo} aria-label={`Quitar ${nombre}`} onClick={quitar}>Quitar</button>}
       </div>

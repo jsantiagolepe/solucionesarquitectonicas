@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AMUEBLADO } from "@/data/amueblado";
 import { HERO, PROYECTOS } from "@/data/proyectos";
 import { API_URL, CACHE_TAG, REVALIDATE, aCasa, aHero, aProyecto, getCasa, getCasas, getHero, getProyectos, type ApiPropiedad, type ApiProyecto } from "./api";
 
@@ -37,6 +38,15 @@ const apiProyecto = (cambios: Partial<ApiProyecto> = {}): ApiProyecto => ({
 });
 
 describe("aCasa (backend → web)", () => {
+  it("muebles virtuales: junta los del panel con los hechos por Claude, y gana el panel", () => {
+    const [una, otra] = AMUEBLADO;
+    const muebles = (cambios: Partial<ApiPropiedad>) => aCasa(apiCasa({ photos: [una.photo, otra.photo], ...cambios }))?.amueblado;
+    expect(muebles({})).toEqual([una, otra]);
+    const delPanel = { photo: una.photo, espacio: "recamara" as const, minimalista: `${CLD}/panel.webp` };
+    expect(muebles({ amueblado: [delPanel] })).toEqual([delPanel, otra]);
+    expect(aCasa(apiCasa())).not.toHaveProperty("amueblado");
+  });
+
   it("convierte todos los campos", () => {
     expect(aCasa(apiCasa())).toEqual({
       slug: "residencia-volados",

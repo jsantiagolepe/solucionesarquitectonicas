@@ -10,3 +10,6 @@ out
 next-env.d.ts
 # variables de entorno
 .env*.local
+# muebles virtuales: fotos y pruebas de trabajo
+muebles/trabajo
+__pycache__

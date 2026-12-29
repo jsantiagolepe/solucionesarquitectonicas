@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { AMUEBLADO } from "./amueblado";
 import { CASAS } from "./casas";
 import { HERO, PROYECTOS } from "./proyectos";
 
@@ -16,7 +17,7 @@ describe("datos locales de respaldo", () => {
   });
 
   it("toda foto referida existe en public/img", () => {
-    const fotos = [...CASAS.flatMap((c) => c.images), ...PROYECTOS.flatMap((p) => p.images), ...HERO.map((h) => h.img)];
+    const fotos = [...CASAS.flatMap((c) => c.images), ...PROYECTOS.flatMap((p) => p.images), ...HERO.map((h) => h.img), ...AMUEBLADO.flatMap((f) => [f.minimalista, f.contemporaneo]).filter((f) => f !== undefined)];
     expect(fotos.filter((f) => !existsSync(join(publico, f)))).toEqual([]);
   });
 

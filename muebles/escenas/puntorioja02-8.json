@@ -1,0 +1,27 @@
+{
+ "foto": "https://res.cloudinary.com/ubnt3unc/image/upload/v1798057580/solucionesarquitectonicas/casas/gdsrg9etj5zfoijmydrq.jpg",
+ "espacio": "sala-comedor",
+ "lineas": {},
+ "origen": [
+  510.50467289719626,
+  2359.089953271028
+ ],
+ "nota": "Calibrada con las juntas del piso (60 x 60 cm).",
+ "camara": {
+  "f": 1178.9745961589995,
+  "cx": 849.2642367919291,
+  "cy": 1372.3853092739162,
+  "r": [
+   1.5054274675491537,
+   -0.42186848676937677,
+   0.4251486447795458
+  ],
+  "t": [
+   -0.6003677640770813,
+   1.8904848678386357,
+   1.3523640520425115
+  ],
+  "ancho": 1707,
+  "alto": 2560
+ }
+}

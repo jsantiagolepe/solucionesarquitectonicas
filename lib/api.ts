@@ -9,6 +9,7 @@
      quede vacía. Cuando el CRM ya sea la fuente real, pon SOLUCIONES_FALLBACK=off
      en Vercel: entonces un error deja la última versión buena en vez de la local. */
 
+import { AMUEBLADO } from "@/data/amueblado";
 import type { Casa } from "@/data/casas";
 import { amuebladoListo, type FotoAmueblada } from "@/lib/amueblado";
 import { HERO, PROYECTOS, type Proyecto } from "@/data/proyectos";
@@ -88,7 +89,8 @@ export function aCasa(p: ApiPropiedad): Casa | null {
   const st = ESTADOS[p.saleStatus as SaleStatus] ?? "disp";
   const old = numero(p.oldPrice);
   const entrega = texto(p.delivery);
-  const amueblado = amuebladoListo(p.amueblado, images, fotoValida);
+  const delPanel = amuebladoListo(p.amueblado, images, fotoValida);
+  const amueblado = [...delPanel, ...amuebladoListo(AMUEBLADO, images, fotoValida).filter((f) => !delPanel.some((x) => x.photo === f.photo))];
   return {
     slug,
     code: texto(p.code),
