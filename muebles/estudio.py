@@ -1,8 +1,8 @@
 """Pone muebles 3D en una foto ya calibrada (ver LEEME.md).
 
-    python3 estudio.py <nombre> <minimalista|contemporaneo> [escala] [muestras]
+    python3 estudio.py <nombre> <minimalista|contemporaneo|los-dos> [escala] [muestras]
 
-escala 0.35 y 24 muestras para revisar rápido; 1 y 96 para la buena.
+escala 0.3 y 16 muestras para revisar rápido; 0.75 y 80 para la buena.
 Deja trabajo/<nombre>-<estilo>.png. Cada foto tiene escenas/<nombre>.json (la
 cámara) y escenas/<nombre>.py (el cuarto, las luces y dónde va cada mueble).
 Medidas en metros; giros en radianes.
@@ -351,7 +351,8 @@ class Estudio:
         b.inputs["Roughness"].default_value = 0.6
         marco, g = (S.mad if S.MIN else S.pata), 0.022
         # Se arma viendo hacia -x y luego se gira a su muro.
-        for dy, dz, ww, hh in ((0, h / 2, w + g, g), (0, -h / 2, w + g, g), (w / 2, 0, g, h + g), (-w / 2, 0, g, h + g)):
+        # Los largueros van entre los travesaños: si se enciman, las esquinas salen negras.
+        for dy, dz, ww, hh in ((0, h / 2, w + g, g), (0, -h / 2, w + g, g), (w / 2, 0, g, h - g), (-w / 2, 0, g, h - g)):
             S.caja(0.035, ww, hh, marco, (-0.018, dy, z + dz), bis=0.002)
         S.caja(0.01, w - g, h - g, mat("paspartu", "#F4F0E8", 0.9), (-0.014, 0, z), bis=0)
         a, c = w * 0.36, h * 0.38
@@ -377,6 +378,79 @@ class Estudio:
             a, b = k * math.pi / 2 + 0.785, (k + 1) * math.pi / 2 + 0.785
             S.tubo((r0 * math.cos(a), r0 * math.sin(a), 0.63), (r1 * math.cos(a), r1 * math.sin(a), 0), g, g * 0.85, S.pata)
             S.tubo((rh * math.cos(a), rh * math.sin(a), 0.23), (rh * math.cos(b), rh * math.sin(b), 0.23), 0.008, 0.008, S.pata)
+        S.girar(i0, x, y, rz)
+
+    def silla(self, x, y, rz=0):
+        """Mira hacia +y cuando rz = 0."""
+        S, i0 = self, len(self.muebles)
+        t = S.sofa_t if S.MIN else S.sillon_t
+        S.cojin(0.46, 0.45, 0.075, t, (0, 0, 0.455), e1=0.35, e2=0.25, arr=0.003)
+        S.cojin(0.44, 0.055, 0.32, t, (0, -0.215, 0.73), rot=(0.12, 0, 0), e1=0.4, e2=0.25, arr=0.003)
+        for s in (-1, 1):
+            S.tubo((s * 0.19, 0.18, 0.43), (s * 0.21, 0.2, 0), 0.015, 0.011, S.pata)
+            S.tubo((s * 0.19, -0.19, 0.60), (s * 0.21, -0.22, 0), 0.015, 0.011, S.pata)
+        S.girar(i0, x, y, rz)
+
+    def comedor(self, x, y, r=0.55, sillas=4, giro=0.0):
+        """Mesa redonda con sillas alrededor."""
+        S = self
+        S.disco(r, 0.035, S.mad, (x, y, 0.715), 0.012)
+        if S.MIN:
+            S.torno([(0, 0), (0.3, 0), (0.29, 0.03), (0.12, 0.08), (0.09, 0.3), (0.1, 0.62), (0.2, 0.715)], S.mad, (x, y, 0))
+        else:
+            for k in range(3):
+                a = giro + 0.5 + k * 2.094
+                S.tubo((x + 0.1 * math.cos(a), y + 0.1 * math.sin(a), 0.71), (x + 0.36 * math.cos(a), y + 0.36 * math.sin(a), 0), 0.022, 0.016, S.pata)
+        for k in range(sillas):
+            a = giro + k * 2 * math.pi / sillas
+            S.silla(x + (r + 0.16) * math.cos(a), y + (r + 0.16) * math.sin(a), a + math.pi / 2)
+        S.florero(x + 0.05, y, 0.75, 1.0)
+
+    def frutero(self, x, y, z):
+        S = self
+        S.torno([(0, 0), (0.06, 0), (0.065, 0.012), (0.12, 0.05), (0.145, 0.085), (0.138, 0.085), (0.11, 0.055), (0.05, 0.02), (0, 0.018)], S.ceramica if S.MIN else S.metal, (x, y, z))
+        frutas = [mat("limon", "#D9B33A", 0.45), mat("lima", "#7E9A3C", 0.45), mat("naranja", "#D07A2C", 0.5)]
+        for k, (dx, dy, dz) in enumerate(((-0.05, 0.02, 0.07), (0.05, 0.03, 0.07), (0, -0.05, 0.07), (0.01, 0.01, 0.115))):
+            S.cojin(0.075, 0.075, 0.072, frutas[k % 3], (x + dx, y + dy, z + dz), e1=1, e2=1, arr=0.003)
+
+    def tablas(self, x, y, z, rz=0):
+        """Tablas de cortar recargadas en el muro que queda en -x."""
+        S, i0 = self, len(self.muebles)
+        S.caja(0.02, 0.24, 0.36, S.madv, (0.06, 0, z + 0.178), (0, -0.14, 0), 0.006)
+        S.disco(0.13, 0.018, S.marmol, (0, 0, 0), 0.004)
+        S.muebles[-1].location, S.muebles[-1].rotation_euler = (0.075, 0.13, z + 0.128), (0, math.pi / 2 - 0.16, 0)
+        S.girar(i0, x, y, rz)
+
+    def tetera(self, x, y, z):
+        S = self
+        m = S.ceramica if S.MIN else S.pata
+        S.torno([(0, 0), (0.075, 0), (0.09, 0.02), (0.085, 0.1), (0.06, 0.15), (0.025, 0.165), (0, 0.165)], m, (x, y, z))
+        S.torno([(0, 0), (0.012, 0), (0.014, 0.02), (0, 0.024)], S.metal, (x, y, z + 0.163))
+        S.tubo((x + 0.07, y, z + 0.06), (x + 0.145, y, z + 0.135), 0.016, 0.01, m)
+        p = [(x - 0.06, y, z + 0.14), (x - 0.12, y, z + 0.15), (x - 0.135, y, z + 0.09), (x - 0.085, y, z + 0.04)]
+        for a, b in zip(p, p[1:]):
+            S.tubo(a, b, 0.008, 0.008, m, 10)
+
+    def parrilla(self, x, y, z, w=0.56, d=0.46):
+        """Parrilla de vidrio, para el hueco de la cubierta."""
+        S = self
+        S.caja(w, d, 0.014, mat("vidrio", "#0D0E0F", 0.08), (x, y, z + 0.006), bis=0.003)
+        aro = mat("aro", "#4A4C4E", 0.35)
+        for dx, dy, r in ((-0.15, -0.1, 0.075), (0.15, -0.1, 0.09), (-0.15, 0.11, 0.09), (0.15, 0.11, 0.075)):
+            S.torno([(r - 0.004, 0), (r, 0.0008), (r - 0.0065, 0.0008)], aro, (x + dx, y + dy, z + 0.0135))
+
+    def tele(self, x, y, rz=0, w=1.45):
+        """Mueble bajo y pantalla en el muro. La espalda en el origen, mira a +x."""
+        S, i0 = self, len(self.muebles)
+        S.caja(0.38, w, 0.34, S.mad, (0.2, 0, 0.32), bis=0.008)
+        for k in (-1, 0, 1):
+            S.caja(0.012, w / 3 - 0.012, 0.31, S.madv, (0.392, k * w / 3, 0.32), bis=0.004)
+        for sy in (-1, 1):
+            for sx in (0.07, 0.33):
+                S.tubo((sx, sy * (w / 2 - 0.1), 0.16), (sx, sy * (w / 2 - 0.08), 0), 0.014, 0.01, S.pata)
+        S.caja(0.03, 1.12, 0.64, mat("tele", "#0A0B0C", 0.12), (0.045, 0, 1.12), bis=0.004)
+        S.libros(0.2, w / 2 - 0.26, 0.49, 1.4)
+        S.florero(0.2, -w / 2 + 0.2, 0.49, 0.85)
         S.girar(i0, x, y, rz)
 
     # -------- recámara
@@ -514,7 +588,9 @@ class Estudio:
         self.escena.camera = o
         r.resolution_x, r.resolution_y = W, H
 
-    def calcular(self, escala, muestras):
+    def calcular(self, escala, muestras, sin=None):
+        """Regresa con muebles, sin muebles y la silueta. `sin` es igual para los
+        dos estilos: se calcula una vez."""
         s, r = self.escena, self.escena.render
         r.engine, r.film_transparent, r.resolution_percentage = "CYCLES", True, round(100 * escala)
         s.cycles.device, s.cycles.max_bounces = "CPU", 6
@@ -536,9 +612,11 @@ class Estudio:
         mascara = hacer(16, False)[..., 3:4]
         for q in self.cuarto:
             q.is_holdout = False
-        for q in self.muebles + self.focos:
-            q.hide_render = True
-        return con, hacer(muestras), np.clip(mascara, 0, 1)
+        if sin is None:
+            for q in self.muebles + self.focos:
+                q.hide_render = True
+            sin = hacer(max(16, muestras // 2))
+        return con, sin, np.clip(mascara, 0, 1)
 
 
 def componer(foto, con, sin, mascara, muestras_px, reflejo=0.8):
@@ -566,15 +644,17 @@ def componer(foto, con, sin, mascara, muestras_px, reflejo=0.8):
 
 if __name__ == "__main__":
     nombre, estilo = sys.argv[1:3]
-    escala, muestras = float(sys.argv[3]) if len(sys.argv) > 3 else 0.35, int(sys.argv[4]) if len(sys.argv) > 4 else 24
+    escala, muestras = float(sys.argv[3]) if len(sys.argv) > 3 else 0.3, int(sys.argv[4]) if len(sys.argv) > 4 else 16
     datos = json.loads((AQUI / "escenas" / f"{nombre}.json").read_text())
     spec = importlib.util.spec_from_file_location("escena", AQUI / "escenas" / f"{nombre}.py")
     esc = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(esc)
-    e = Estudio(estilo)
-    esc.armar(e)
-    e.camara(datos["camara"])
     foto = cv2.imread(str(TRABAJO / f"{nombre}.png"))
-    salida = componer(foto, *e.calcular(escala, muestras), esc.MUESTRAS, getattr(esc, "REFLEJO", 0.8))
-    cv2.imwrite(str(TRABAJO / f"{nombre}-{estilo}.png"), salida)
-    print("listo:", TRABAJO / f"{nombre}-{estilo}.png")
+    sin = None
+    for est in ("minimalista", "contemporaneo") if estilo == "los-dos" else (estilo,):
+        e = Estudio(est)
+        esc.armar(e)
+        e.camara(datos["camara"])
+        con, sin, mascara = e.calcular(escala, muestras, sin)
+        cv2.imwrite(str(TRABAJO / f"{nombre}-{est}.png"), componer(foto, con, sin, mascara, esc.MUESTRAS, getattr(esc, "REFLEJO", 0.8)))
+        print("listo:", f"{nombre}-{est}", flush=True)

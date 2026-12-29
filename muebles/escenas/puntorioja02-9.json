@@ -1,0 +1,27 @@
+{
+ "foto": "https://res.cloudinary.com/ubnt3unc/image/upload/v1798057583/solucionesarquitectonicas/casas/goexuwqxeenx4u5lnku0.jpg",
+ "espacio": "sala-comedor",
+ "lineas": {},
+ "origen": [
+  306.5420560747664,
+  1416.5595794392525
+ ],
+ "nota": "La misma toma que la foto 8, retocada: usa su camara y su acomodo.",
+ "camara": {
+  "f": 707.9372941200787,
+  "cx": 509.95655694887364,
+  "cy": 824.0743655569795,
+  "r": [
+   1.5054274675491537,
+   -0.42186848676937677,
+   0.4251486447795458
+  ],
+  "t": [
+   -0.6003677640770813,
+   1.8904848678386357,
+   1.3523640520425115
+  ],
+  "ancho": 1025,
+  "alto": 1535
+ }
+}

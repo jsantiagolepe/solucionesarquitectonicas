@@ -28,9 +28,11 @@ son modelos hechos en Blender, a la escala real del cuarto, y la foto no se toca
    `python3 muebles/estudio.py <nombre> minimalista` da una prueba en segundos.
    Que no tapen puertas ni pasos y que quepan de verdad. Si hace falta un mueble
    nuevo, se agrega a `estudio.py` para las siguientes casas.
-5. **Buena.** `python3 muebles/estudio.py <nombre> <estilo> 0.8 96` (unos 8 minutos
-   por imagen) y **míralas** antes de seguir.
-6. **Página.** `python3 muebles/a_la_pagina.py <nombre>`, agrega la foto en
+   Si dos fotos son del mismo cuarto, usa el mismo acomodo (como puntorioja01-2 y -4).
+5. **Buena.** `python3 muebles/estudio.py <nombre> los-dos 0.75 40` (unos 10 minutos
+   por foto, los dos estilos) y **míralas** antes de seguir.
+6. **Página.** `python3 muebles/a_la_pagina.py <nombre>` (busca la marca de agua en la
+   foto y la vuelve a poner encima de los muebles, en el mismo lugar), agrega la foto en
    `data/amueblado.ts`, `npm test`, y a una rama: Julio las ve en la vista previa de
    Vercel y, cuando dé el visto bueno, a `main`.
 

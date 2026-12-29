@@ -211,5 +211,5 @@ Se hace dentro de **backColimaApp** (como Inmo Js y Magenta), módulo `src/soluc
 - [x] Panel → cada casa → Muebles virtuales: buscar qué fotos sirven, amueblar, revisar, repetir, quitar o subir a mano
 - [x] Backend (`backColimaApp`, `src/solucionesarquitectonicas/amueblado`)
 - [x] Los muebles los pone Claude en 3D, sin IA de Google ni costo por foto (`muebles/LEEME.md`); la parte de Google del backend queda apagada (sin llave no hace nada)
-- [x] Muestra lista: Punto Rioja 01 foto 5 (recámara) y Punto Rioja 02 foto 8 (sala)
-- [ ] Faltan: Punto Rioja 01 (fotos 2, 4, 6, 7, 8 y 9) y 02 (fotos 2, 3, 5, 7 y 9)
+- [x] Punto Rioja 01: fotos 2, 4, 5, 6, 7, 8 y 9 (recámaras, sala-comedor y cocina)
+- [x] Punto Rioja 02: fotos 2, 3, 5, 7, 8 y 9 (sala, cocina, recámaras y sala-comedor)
