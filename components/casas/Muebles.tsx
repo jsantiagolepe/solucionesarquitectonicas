@@ -63,10 +63,10 @@ export default function Muebles({ src, alt, sizes, onError }: { src: string | nu
           aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.x)} aria-valuetext={`${Math.round(s.x)} % con muebles`}
           onKeyDown={(e) => {
             const paso = { ArrowLeft: s.x - 5, ArrowRight: s.x + 5, Home: 0, End: 100 }[e.key];
-            if (paso === undefined || s.fase !== "listo") return;
+            if (paso === undefined) return;
             e.preventDefault();
             parar(e); // las flechas también cambian de foto
-            mover(paso);
+            if (s.fase === "listo") mover(paso);
           }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg>
