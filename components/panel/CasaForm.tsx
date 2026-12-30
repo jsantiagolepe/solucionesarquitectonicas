@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { borrarCasa, guardarCasa } from "@/app/(portal)/admin/actions";
+import { useRef, useState, useTransition } from "react";
+import { agregarColonia, borrarCasa, guardarCasa } from "@/app/(portal)/admin/actions";
 import { seguirFotos } from "@/lib/amueblado";
 import type { IaMuebles } from "@/lib/panel/amueblado-servidor";
 import { identidadCasa, partirLote, unirLote } from "@/lib/panel/alta-casa";
+import { aplicarFicha, SIN_MARCAS, SUGERIDAS, type CampoFicha, type Ficha } from "@/lib/panel/ficha";
 import { casaAForm, casaVacia, validarCasa, type CasaForm as Form } from "@/lib/panel/forms";
 import type { LogosConfig } from "@/lib/panel/logos";
 import { ESTADO_CASA, SALE_STATUSES, type Casa, type Colonia } from "@/lib/panel/tipos";
 import { Campo, Chips, Errores, Numero, Radios, Toggle } from "./campos";
-import FotosCasa from "./FotosCasa";
+import FotosCasa, { type FotosCasaRef } from "./FotosCasa";
 import MueblesCasa from "./MueblesCasa";
-
-const SUGERIDAS = ["Doble altura", "Jardín", "Cochera techada", "Cocina integral", "Cuarto de servicio", "Roof garden", "Acepta Infonavit", "Acepta Fovissste", "Crédito bancario"];
+import TraerDeDrive from "./TraerDeDrive";
 
 /** Alta y edición de una casa en venta (como "Nuevo" del panel de Inmo Js). */
 export default function CasaForm({ casa, existentes, orden, colonias, logos, ia }: { casa: Casa | null; existentes: { code: string; slug: string }[]; orden: number; colonias: Colonia[]; logos: LogosConfig; ia: IaMuebles | null }) {
@@ -23,7 +23,44 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos, ia 
   const [errores, setErrores] = useState<string[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [pendiente, start] = useTransition();
-  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }));
+  // Lo que llenó la ficha de Drive (en rojo) y lo escrito a mano, que nunca se pisa.
+  const [marcas, setMarcas] = useState(SIN_MARCAS);
+  const [falta, setFalta] = useState<{ city: string; colony: string } | null>(null);
+  const aMano = useRef(new Set<string>());
+  const fotos = useRef<FotosCasaRef>(null);
+  const aManoDe = (k: string, vacio: boolean) => {
+    if (vacio) aMano.current.delete(k);
+    else aMano.current.add(k);
+    setMarcas((m) => (m.campos.has(k as CampoFicha) ? { ...m, campos: new Set([...m.campos].filter((c) => c !== k)) } : m));
+  };
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => {
+    aManoDe(k, v === "");
+    setF((x) => ({ ...x, [k]: v }));
+  };
+  const rojo = (k: CampoFicha) => marcas.campos.has(k);
+
+  // La ficha tarda unos segundos: se aplica sobre lo que haya en ese momento.
+  const aplicar = useRef<(ficha: Ficha) => boolean>(() => false);
+  aplicar.current = (ficha) => {
+    const r = aplicarFicha(f, ficha, { aMano: aMano.current, antes: marcas, colonias });
+    setF(r.form);
+    setMarcas(r.marcas);
+    setFalta(r.nuevo);
+    return r.marcas.campos.size > 0 || r.marcas.caracteristicas.size > 0 || !!r.nuevo;
+  };
+
+  function agregarFraccionamiento() {
+    if (!falta) return;
+    start(async () => {
+      const r = await agregarColonia(falta.city, falta.colony);
+      if (!r.ok) return setErrores([r.message]);
+      setErrores([]);
+      aManoDe("colony", false);
+      setF((x) => ({ ...x, ...falta }));
+      setFalta(null);
+    });
+  }
+
   const [frente, fondo] = partirLote(f.lotSize);
   // La casa nueva toma nombre, código y dirección de su fraccionamiento; una ya
   // publicada conserva los suyos (cambiar la dirección rompería sus enlaces).
@@ -69,25 +106,32 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos, ia 
           <section className="fs">
             <header><h2>Datos de la casa</h2></header>
             <div className="fr-col">
-              <Campo label="Fraccionamiento">
-                <select value={clave} onChange={(e) => { const c = opciones.find((x) => `${x.city}|${x.colony}` === e.target.value); setF((x) => ({ ...x, city: c?.city ?? x.city, colony: c?.colony ?? "" })); }}>
+              <Campo label="Fraccionamiento" revisar={rojo("colony")}>
+                <select value={clave} onChange={(e) => { const c = opciones.find((x) => `${x.city}|${x.colony}` === e.target.value); aManoDe("colony", !c); setFalta(null); setF((x) => ({ ...x, city: c?.city ?? x.city, colony: c?.colony ?? "" })); }}>
                   <option value="">{casa ? "Sin fraccionamiento" : "Elige uno…"}</option>
                   {opciones.map((c) => <option key={`${c.city}|${c.colony}`} value={`${c.city}|${c.colony}`}>{c.colony} · {c.city}</option>)}
                 </select>
               </Campo>
-              <Campo label="Niveles">
+              <Campo label="Niveles" revisar={rojo("levels")}>
                 <select value={f.levels} onChange={(e) => set("levels", e.target.value)}>
                   {[...new Set(["1", "2", "3", "4", f.levels])].map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </Campo>
             </div>
             <small className="note">¿No está en la lista? <Link href="/admin/fraccionamientos" style={{ textDecoration: "underline" }}>Agrégalo en Fraccionamientos</Link>.</small>
+            {falta && (
+              <div className="drive-f">
+                <span className="revisar-n">La ficha dice «{falta.colony}» ({falta.city}) y no está en tu lista.</span>
+                <button type="button" className="chip-btn" onClick={agregarFraccionamiento} disabled={pendiente}>+ Agregar {falta.colony}</button>
+              </div>
+            )}
             {casa && <Campo label="Nombre"><input value={f.title} onChange={(e) => set("title", e.target.value)} /></Campo>}
             <dl className="auto-c" aria-live="polite">
               {!casa && <div><dt>Nombre</dt><dd>{auto?.title ?? "—"}</dd></div>}
               <div><dt>Código</dt><dd>{casa ? f.code : auto?.code ?? "—"}</dd></div>
               <div><dt>Dirección en la página</dt><dd>/casas/{casa ? f.slug : auto?.slug ?? "…"}</dd></div>
             </dl>
+            {!casa && <TraerDeDrive hayMarcas={marcas.campos.size > 0 || marcas.caracteristicas.size > 0} onFicha={(x) => aplicar.current(x)} onFotos={async (x) => fotos.current?.traer(x)} />}
             <Radios label="Estado" value={f.saleStatus} options={SALE_STATUSES.map((s) => [s, ESTADO_CASA[s].label] as [typeof s, string])} onChange={(v) => set("saleStatus", v)} />
             {f.saleStatus === "preventa" && <Campo label="Entrega estimada"><input value={f.delivery} onChange={(e) => set("delivery", e.target.value)} placeholder="dic 2027" /></Campo>}
           </section>
@@ -95,7 +139,7 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos, ia 
           <section className="fs">
             <header><h2>Precio</h2><span className="mono">MXN</span></header>
             <div className="fr">
-              <Campo label="Precio"><div className="pre"><em>$</em><Numero modo="pesos" value={f.price} onChange={(v) => set("price", v)} placeholder="4,850,000" /></div></Campo>
+              <Campo label="Precio" revisar={rojo("price")}><div className="pre"><em>$</em><Numero modo="pesos" value={f.price} onChange={(v) => set("price", v)} placeholder="4,850,000" /></div></Campo>
               {f.saleStatus === "preventa" && <Campo label="Precio anterior (tachado)"><div className="pre"><em>$</em><Numero modo="pesos" value={f.oldPrice} onChange={(v) => set("oldPrice", v)} /></div></Campo>}
             </div>
           </section>
@@ -103,21 +147,21 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos, ia 
           <section className="fs">
             <header><h2>Medidas y espacios</h2></header>
             <div className="fr">
-              <Campo label="Construcción"><div className="suf"><Numero value={f.m2build} onChange={(v) => set("m2build", v)} /><em>m²</em></div></Campo>
-              <Campo label="Terreno"><div className="suf"><Numero value={f.m2terrain} onChange={(v) => set("m2terrain", v)} /><em>m²</em></div></Campo>
-              <Campo label="Frente × fondo"><div className="suf lote"><Numero aria-label="Frente en metros" value={frente} onChange={(v) => set("lotSize", unirLote(v, fondo))} placeholder="12" /><em>×</em><Numero aria-label="Fondo en metros" value={fondo} onChange={(v) => set("lotSize", unirLote(frente, v))} placeholder="25" /><em>m</em></div></Campo>
+              <Campo label="Construcción" revisar={rojo("m2build")}><div className="suf"><Numero value={f.m2build} onChange={(v) => set("m2build", v)} /><em>m²</em></div></Campo>
+              <Campo label="Terreno" revisar={rojo("m2terrain")}><div className="suf"><Numero value={f.m2terrain} onChange={(v) => set("m2terrain", v)} /><em>m²</em></div></Campo>
+              <Campo label="Frente × fondo" revisar={rojo("lotSize")}><div className="suf lote"><Numero aria-label="Frente en metros" value={frente} onChange={(v) => set("lotSize", unirLote(v, fondo))} placeholder="12" /><em>×</em><Numero aria-label="Fondo en metros" value={fondo} onChange={(v) => set("lotSize", unirLote(frente, v))} placeholder="25" /><em>m</em></div></Campo>
             </div>
             <div className="fr">
-              <Campo label="Recámaras"><Numero modo="entero" value={f.rooms} onChange={(v) => set("rooms", v)} /></Campo>
-              <Campo label="Baños"><Numero value={f.toilets} onChange={(v) => set("toilets", v)} placeholder="3.5" /></Campo>
-              <Campo label="Estacionamiento"><div className="suf"><Numero modo="entero" value={f.parking} onChange={(v) => set("parking", v)} /><em>autos</em></div></Campo>
+              <Campo label="Recámaras" revisar={rojo("rooms")}><Numero modo="entero" value={f.rooms} onChange={(v) => set("rooms", v)} /></Campo>
+              <Campo label="Baños" revisar={rojo("toilets")}><Numero value={f.toilets} onChange={(v) => set("toilets", v)} placeholder="3.5" /></Campo>
+              <Campo label="Estacionamiento" revisar={rojo("parking")}><div className="suf"><Numero modo="entero" value={f.parking} onChange={(v) => set("parking", v)} /><em>autos</em></div></Campo>
             </div>
           </section>
 
           <section className="fs">
             <header><h2>Descripción</h2></header>
-            <Campo label="Resumen"><textarea value={f.resume} onChange={(e) => set("resume", e.target.value)} placeholder="Cómo es la casa, qué la hace especial, para quién es…" /></Campo>
-            <Chips label="Características" value={f.details} onChange={(v) => set("details", v)} placeholder="Ej. Doble altura" />
+            <Campo label="Resumen" revisar={rojo("resume")}><textarea value={f.resume} onChange={(e) => set("resume", e.target.value)} placeholder="Cómo es la casa, qué la hace especial, para quién es…" /></Campo>
+            <Chips rojas={marcas.caracteristicas} label="Características" value={f.details} onChange={(v) => set("details", v)} placeholder="Ej. Doble altura" />
             <div className="chips" style={{ marginTop: "-.4rem" }}>
               {SUGERIDAS.filter((s) => !f.details.includes(s)).map((s) => (
                 <button type="button" key={s} className="chip-btn" onClick={() => set("details", [...f.details, s])}>+ {s}</button>
@@ -129,7 +173,7 @@ export default function CasaForm({ casa, existentes, orden, colonias, logos, ia 
         <div className="form">
           <section className="fs">
             <header><h2>Fotos</h2></header>
-            <FotosCasa value={f.photos} onChange={(v) => setF((x) => ({ ...x, photos: v, amueblado: seguirFotos(x.photos, v, x.amueblado) }))} logos={logos} />
+            <FotosCasa ref={fotos} value={f.photos} onChange={(v) => setF((x) => ({ ...x, photos: v, amueblado: seguirFotos(x.photos, v, x.amueblado) }))} logos={logos} />
           </section>
           <section className="fs">
             <header><h2>Publicación</h2></header>

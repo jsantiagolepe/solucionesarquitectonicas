@@ -9,9 +9,10 @@ import { Icon } from "./Icon";
 
 /* Campos reutilizables de los formularios del panel. */
 
-export function Campo({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+/** `revisar`: lo llenó la ficha; va en rojo hasta que se cambia a mano. */
+export function Campo({ label, hint, revisar, children }: { label: string; hint?: string; revisar?: boolean; children: React.ReactNode }) {
   return (
-    <label className="ff">
+    <label className={`ff${revisar ? " revisar" : ""}`}>
       <span>{label}</span>
       {children}
       {hint && <small>{hint}</small>}
@@ -80,7 +81,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 }
 
 /** Lista de características ("Doble altura", "Acepta Infonavit"…). */
-export function Chips({ value, onChange, label, placeholder }: { value: string[]; onChange: (v: string[]) => void; label: string; placeholder: string }) {
+export function Chips({ value, onChange, label, placeholder, rojas }: { rojas?: ReadonlySet<string>; value: string[]; onChange: (v: string[]) => void; label: string; placeholder: string }) {
   const [nuevo, setNuevo] = useState("");
   const agregar = () => {
     const t = nuevo.trim();
@@ -93,7 +94,7 @@ export function Chips({ value, onChange, label, placeholder }: { value: string[]
       {value.length > 0 && (
         <div className="chips">
           {value.map((c) => (
-            <span key={c}>
+            <span key={c} className={rojas?.has(c) ? "revisar" : undefined}>
               {c}
               <button type="button" aria-label={`Quitar ${c}`} onClick={() => onChange(value.filter((x) => x !== c))}>×</button>
             </span>

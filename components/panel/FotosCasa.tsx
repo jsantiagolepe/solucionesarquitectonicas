@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import type { DriveFile } from "@/lib/panel/carpeta-drive";
 import { prepararFoto, subirFoto } from "@/lib/panel/foto";
+import { bajarFoto } from "@/lib/panel/traer-drive";
 import { ahorro, enMB } from "@/lib/panel/peso";
 import { cargarImagen, ponerLogo, razon } from "@/lib/panel/logo-foto";
 import { ANCHO_LOGO, ANCHO_MAX, ANCHO_MIN, dentro, medidaLogo, POSICIONES, puntoDe, type LogosConfig, type LogoSlot, type Posicion, type Punto } from "@/lib/panel/logos";
@@ -26,8 +28,11 @@ interface Pendiente {
   error?: string;
 }
 
+/** Para que el formulario le pase las fotos de una carpeta de Drive. */
+export interface FotosCasaRef { traer: (fotos: DriveFile[]) => Promise<void> }
+
 /** Fotos de una casa: antes de subirlas se ve y se acomoda el logo (como en Inmo Js). */
-export default function FotosCasa({ value, onChange, logos }: { value: string[]; onChange: (v: string[]) => void; logos: LogosConfig }) {
+export default function FotosCasa({ value, onChange, logos, ref }: { value: string[]; onChange: (v: string[]) => void; logos: LogosConfig; ref?: Ref<FotosCasaRef> }) {
   const [lista, setLista] = useState<Pendiente[]>([]);
   const [preparando, setPreparando] = useState(0);
   const [avisos, setAvisos] = useState<string[]>([]);
@@ -40,26 +45,35 @@ export default function FotosCasa({ value, onChange, logos }: { value: string[];
 
   useEffect(() => () => listaRef.current.forEach((p) => URL.revokeObjectURL(p.vista)), []);
 
-  async function agregar(entradas: { nombre: string; pesaba?: number; leer: () => Promise<File>; reemplaza?: string }[]) {
+  type Entrada = { nombre: string; pesaba?: number; leer: () => Promise<File>; reemplaza?: string };
+
+  // De `aLaVez` en `aLaVez`, pero siempre en su orden.
+  async function agregar(entradas: Entrada[], aLaVez = 1) {
     setAvisos([]);
     setResumen(null);
     setPreparando((n) => n + entradas.length);
-    for (const e of entradas) {
+    const preparar = async (e: Entrada): Promise<Pendiente | null> => {
       let vista = "";
       try {
         const file = await e.leer();
         vista = URL.createObjectURL(file);
         const img = await cargarImagen(vista);
-        const nueva: Pendiente = { id: `${++siguiente.current}-${e.nombre}`, file, pesaba: e.pesaba ?? 0, vista, razon: razon(img), reemplaza: e.reemplaza };
-        setLista((l) => [...l, nueva]);
+        return { id: `${++siguiente.current}-${e.nombre}`, file, pesaba: e.pesaba ?? 0, vista, razon: razon(img), reemplaza: e.reemplaza };
       } catch (error) {
         if (vista) URL.revokeObjectURL(vista);
         setAvisos((a) => [...a, `${e.nombre}: ${(error as Error).message}`]);
-      } finally {
-        setPreparando((n) => n - 1);
+        return null;
       }
+    };
+    for (let i = 0; i < entradas.length; i += aLaVez) {
+      const grupo = await Promise.all(entradas.slice(i, i + aLaVez).map(preparar));
+      setLista((l) => [...l, ...grupo.filter((p) => p !== null)]);
+      setPreparando((n) => n - grupo.length);
     }
   }
+
+  // Las de Drive ya llegan a su medida: se comprimen una sola vez, al subirlas.
+  useImperativeHandle(ref, () => ({ traer: (fotos) => agregar(fotos.map((f) => ({ nombre: f.name, leer: () => bajarFoto(f) })), 4) }));
 
   const yaSubidas = (urls: string[]) =>
     agregar(urls.map((src) => ({

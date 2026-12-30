@@ -263,6 +263,17 @@ body{background:var(--paper)}
 .chip-add input{flex:1}
 .errs{border:1px solid rgba(169,74,63,.35);background:rgba(169,74,63,.06);color:var(--bad);padding:.8rem 1rem;font-size:.9rem;display:grid;gap:.25rem}
 .okmsg{border:1px solid rgba(63,125,88,.35);background:rgba(63,125,88,.07);color:var(--ok);padding:.8rem 1rem;font-size:.9rem}
+/* Traer de Drive: lo que llenó la ficha va en rojo hasta que se cambia a mano. */
+.drive-t{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:end;border-top:1px solid var(--line);padding-top:1rem}
+.drive-t .btn{white-space:nowrap}
+.drive-t .errs,.drive-e{grid-column:1/-1}
+.drive-e:empty{display:none}
+.drive-f{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.revisar-n{color:#C4161C;font-size:.88rem;line-height:1.5}
+.ff.revisar input,.ff.revisar select,.ff.revisar textarea{color:#C4161C;font-weight:400}
+.ff.revisar option{color:var(--ink)}
+.chips span.revisar{color:#C4161C;box-shadow:inset 0 0 0 1px #C4161C}
+@media (max-width:560px){.drive-t{grid-template-columns:1fr}}
 .form-bar{position:sticky;bottom:0;z-index:15;display:flex;gap:.6rem;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:1rem 0;background:linear-gradient(transparent,var(--paper) 30%)}
 .form-bar .sp{flex:1}
 /* ---- fotos ---- */
